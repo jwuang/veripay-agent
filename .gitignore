@@ -1,0 +1,27 @@
+# Local config and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tooling caches and installed binaries
+/.cache/
+/.tools/
+
+# TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python and generated proofs
+.venv/
+__pycache__/
+.pytest_cache/
+/zkml-service/artifacts/
+*.srs
+
+# Foundry build outputs and transaction logs
+/contracts/cache/
+/contracts/out/
+/contracts/broadcast/

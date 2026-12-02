@@ -1,0 +1,18 @@
+[project]
+name = "zkml-service"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "ezkl>=23.0.5",
+    "fastapi>=0.165.0",
+    "numpy>=2.4.6",
+    "torch>=2.15.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

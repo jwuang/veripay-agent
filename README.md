@@ -1,6 +1,6 @@
 # VeriPay-Agent
 
-Phase 0 sets up the TypeScript, Python, and Solidity toolchains. No payment, proof, or on-chain logic runs in these checks.
+Phase 0 sets up the TypeScript, Python, and Solidity toolchains. Phase 1 adds the TypeScript schemas, payment policy, and prompt firewall. Neither phase sends a transaction or generates a proof.
 
 ## Prerequisites
 
@@ -32,3 +32,16 @@ pnpm -r --if-present run typecheck
 ```
 
 These checks do not require a `.env` file. The public keys in `.env.example` are for local Anvil only.
+
+## Verify Phase 1
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @veripay/guardrail test
+pnpm -r --if-present run typecheck
+```
+
+- `@veripay/shared` validates risk requests and responses, policy configuration, and the fields of an x402 v2 quote needed by the payment policy. Shape validation does not verify a zk proof.
+- `PolicyEngine.evaluate(quote, { requestId, nonce })` takes a stable, client-generated UUID and an optional authorization nonce. Reuse the request ID on retries. The engine validates the quote and reserves allowed amounts in integer micro-USDC before returning approval. It only approves the returned quote, not unvalidated fields from the server. Required reputation checks use an injected registry lookup and deny on failure.
+- Keep one `SpendLedger` per wallet in the process. An approval counts against the hourly and daily windows even if no payment settles. Replay IDs remain recorded for the lifetime of that ledger. This phase does not persist state across restarts or coordinate multiple processes.
+- `PromptFirewall.inspect(text)` checks one untrusted field at a time. It uses deterministic text rules and inspects one layer of contiguous Base64 candidates. A flagged field is replaced with an empty string. A field that passes is still untrusted data and cannot grant payment authority.

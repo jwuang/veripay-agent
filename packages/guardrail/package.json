@@ -1,0 +1,19 @@
+{
+  "name": "@veripay/guardrail",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@veripay/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  }
+}

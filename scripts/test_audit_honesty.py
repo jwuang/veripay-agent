@@ -1,0 +1,105 @@
+"""Exercise the audit against a disposable Git index and test-report fixtures."""
+
+from contextlib import chdir, redirect_stdout
+from io import StringIO
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from audit_honesty import AuditError, check_sources, check_staged_secrets, check_verifier, git, passed_cases
+
+
+EXAMPLE = Path(__file__).resolve().parents[1] / ".env.example"
+
+
+class HonestyChecks(unittest.TestCase):
+    def setUp(self):
+        temp = self.enterContext(TemporaryDirectory())
+        self.enterContext(chdir(temp))
+        self.enterContext(redirect_stdout(StringIO()))
+        git("init", "-q")
+
+    def test_untracked_production_markers_and_test_fixtures(self):
+        source = Path("packages/example/src")
+        source.mkdir(parents=True)
+        (source / "example.test.ts").write_text("// TODO from a test fixture\n")
+        check_sources()
+        (source / "example.ts").write_text("// TODO in production\n")
+        with self.assertRaisesRegex(AuditError, "example.ts"):
+            check_sources()
+
+    def test_index_is_scanned_even_when_working_source_is_clean(self):
+        source = Path("src/example.ts")
+        source.parent.mkdir()
+        source.write_text("return true; // unfinished\n")
+        git("add", "--", str(source))
+        source.write_text("return value;\n")
+        with self.assertRaisesRegex(AuditError, "--cached"):
+            check_sources()
+
+    def test_benchmark_randomness(self):
+        script = Path("benchmarks/run.ts")
+        script.parent.mkdir()
+        script.write_text("const elapsed = performance.now();\n")
+        check_sources()
+        script.write_text("const elapsed = Math.random();\n")
+        with self.assertRaisesRegex(AuditError, "benchmarks/run.ts"):
+            check_sources()
+
+    def test_environment_file_is_blocked_by_name(self):
+        Path(".env").write_text("NETWORK_MODE=local\n")
+        git("add", ".env")
+        with self.assertRaisesRegex(AuditError, "forbidden staged path"):
+            check_staged_secrets()
+
+    def test_staged_key_is_detected_after_working_copy_is_scrubbed(self):
+        path = Path("config.ts")
+        for statement in ('const privateKey = "{}";', 'privateKeyToAccount("{}");', 'new Wallet("{}");'):
+            with self.subTest(statement=statement):
+                path.write_text(statement.format("0x" + "a5" * 32) + "\n")
+                git("add", str(path))
+                path.write_text("export {};\n")
+                with self.assertRaisesRegex(AuditError, "staged config.ts:1"):
+                    check_staged_secrets()
+
+    def test_only_known_public_anvil_examples_are_allowed(self):
+        path = Path(".env.example")
+        original = EXAMPLE.read_text()
+        path.write_text(original)
+        git("add", str(path))
+        check_staged_secrets()
+        path.write_text(re.sub(r"0x[0-9a-fA-F]{64}", "0x" + "a5" * 32, original, count=1))
+        git("add", str(path))
+        with self.assertRaisesRegex(AuditError, "value withheld"):
+            check_staged_secrets()
+
+    def test_junit_requires_executed_cases_and_zero_failures_or_skips(self):
+        path = Path("report.xml")
+        path.write_text('<testsuite><testcase name="one"/></testsuite>')
+        self.assertEqual(passed_cases(path), 1)
+        for content in ("", "<testcase><skipped/></testcase>", "<testcase><failure/></testcase>",
+                        "<testcase><error/></testcase>", '<testsuite skipped="1"><testcase/></testsuite>'):
+            with self.subTest(content=content), self.assertRaises(AuditError):
+                path.write_text(f"<testsuites>{content}</testsuites>")
+                passed_cases(path)
+
+    def test_phase_two_requires_verifier_and_more_than_200_lines(self):
+        check_verifier(0)
+        with self.assertRaisesRegex(AuditError, "missing Phase 2 verifier"):
+            check_verifier(2)
+        verifier = Path("contracts/src/Halo2Verifier.sol")
+        verifier.parent.mkdir(parents=True)
+        verifier.write_bytes(b"\n" * 200)
+        with self.assertRaisesRegex(AuditError, "200 lines"):
+            check_verifier(2)
+
+
+if __name__ == "__main__":
+    # A caller may be using a temporary index or running a Git hook.
+    for variable in git("rev-parse", "--local-env-vars").decode().splitlines():
+        os.environ.pop(variable, None)
+    result = unittest.main(exit=False).result
+    sys.exit(not result.wasSuccessful() or bool(result.skipped) or result.testsRun == 0)

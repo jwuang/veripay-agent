@@ -31,7 +31,9 @@ pnpm -r --if-present run typecheck
 (cd contracts && forge --version && anvil --version)
 ```
 
-These checks do not require a `.env` file. The public keys in `.env.example` are for local Anvil only.
+Run `bash scripts/audit_honesty.sh` from the repository root before each phase commit, with the intended files staged. It checks production sources and the Git index, runs the available suites, and rejects empty or skipped test reports. It finds the repo-local Foundry binaries automatically. The [phase record](PROGRESS.md) contains the measurements and the [Phase 0 guide](learning/phase-0-guide.md) includes two hands-on checks.
+
+These checks run without a `.env` file. The two example private keys in `.env.example` are publicly known Anvil defaults for local use only.
 
 ## Verify Phase 1
 

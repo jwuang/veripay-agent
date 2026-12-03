@@ -3,7 +3,7 @@
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
-- [ ] Phase 3 — PENDING · 合约与链上验证
+- [~] Phase 3 — IN_PROGRESS · 合约与链上验证（2026-12-03T14:45:07+08:00）
 - [ ] Phase 4 — PENDING · 端到端支付
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
@@ -128,3 +128,37 @@ Honesty audit: PASS
 ```
 
 按用例去重，累计通过 **130 项**。原样生成的 Solidity 第 7、208 行含上游行末空格，`git diff --cached --check` 对这两行返回 2。手写文件的空白检查通过，导出的合约保留与 EZKL 原件一致的字节和摘要。
+
+## Phase 3 验收
+
+2026-12-03T14:45:07+08:00 开始。实现本地 `MockUSDC`、Identity / Reputation / Validation 注册表，以及把 EZKL calldata 原样交给 Halo2 验证器的 Hook。部署脚本在链 ID `31337` 导出六个合约地址与一个示例 provider。下表的耗时为命令墙钟时间，除非另行注明。
+
+| 检查 | 实测结果 | 墙钟耗时 |
+| --- | --- | ---: |
+| `pnpm -r --if-present run typecheck` | shared、guardrail 通过 | 22.458 s |
+| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"` | EZKL 23.0.5，退出 0 | 15.158 s |
+| `forge --version && anvil --version` | 两者均为 1.10.1，合约用 solc 0.8.28、Cancun、`optimizer_runs=200` | 0.325 s |
+| `pnpm --filter @veripay/guardrail test` | 98/98 通过，Vitest 内部计时 6.77 s | 20.224 s |
+| `uv run python src/train_and_export.py` | 6,553 条训练、1,639 条留出测试，准确率 0.8804148871，ROC AUC 0.9562490217 | 24.558 s |
+| `uv run python src/setup_ezkl.py` | 重建后原生证明通过，`prove` 2,063.466 ms，`verify` 68.430 ms | 14.710 s |
+| `uv run pytest -v` | 23/23 通过，pytest 内部计时 31.78 s | 35.271 s |
+| `forge test -vv --gas-report` | 33/33 通过，0 跳过。四套用例分别为代币 12、身份及部署入口 7、信誉 6、ZK 8 | 1.515 s |
+| Anvil 本地部署与真实交易 | 部署 7.870 s，6/6 回执成功，六个地址均有 runtime bytecode | 11.103 s |
+| 两个隔离学习实验 | 修改过期边界和撤掉 proof byte mutation 后，各让对应的真实测试按预期失败 | 19.321 s |
+
+2026-12-03T15:00:05+08:00 至 15:00:16+08:00 使用一次性 loopback Anvil。部署与首次 agent 注册合计 **6,522,448 Gas**。下表的回执耗时从 `eth_sendTransaction` 开始，到 `eth_getTransactionReceipt` 返回已挖出的回执为止，包括轮询，均为单次本地观测。
+
+| Anvil 实测 | 回执 `gasUsed` | 其中 Halo2 `staticcall` | 回执耗时 |
+| --- | ---: | ---: | ---: |
+| 直接调用 `Halo2Verifier.verifyProof`，有效 | 548,999 | 不适用 | 46.859 ms |
+| `verifyAndRecord`，有效并写入 `true` | 634,284 | 480,270 | 37.895 ms |
+| `verifyAndRecord`，一字节篡改并写入 `false` | 173,991 | 20,110 | 17.086 ms |
+| `transferWithAuthorization`，由独立 relayer 结算 | 82,586 | 不适用 | 15.489 ms |
+
+**正反对照。** 同一份由 EZKL 官方编码的 **3,684 字节** calldata，直接调用验证器返回 `true`。在 proof 区中把第 100 字节（从 0 起算）翻转一位后，直接调用 revert，Hook 则成功记录 `false`。Forge 正例独立断言静态验证实测 **472,173 Gas > 100,000**。Forge `verifyProof` 表包含正反两类 10 次调用，中位数 **468,578 Gas**，不是 Anvil 完整交易回执。验证器仍为 Phase 2 生成的 **1,427 行**原始源码，重建前后 SHA-256 相同。
+
+Anvil 实际调用 `balanceOf`，付款方 `100,000 → 90,000`、收款方 `0 → 10,000`，差值恰为 `−10,000 / +10,000` 个最小单位。重复提交同一授权 revert。owner 自评在 RPC 核验中 revert，独立付款者评分后摘要为 1 条、100 分。Forge 另确认 owner 与不同地址的已验证 payee 均无法自评。Phase 3 的转账实测不含 HTTP 402，端到端支付留在 Phase 4。
+
+**自纠。** 固定版本依赖的首次下载因受限环境 DNS 失败，在获准的本机环境重试后成功。累计复验时，受限环境的 EZKL setup 停在 SRS 校验处，受限的 pytest 停在 FastAPI TestClient 用例，均中止等待，用相同命令在本机复跑。Anvil 首次烟测在提交后立即读回执得到 `null`，改为有截止时间的轮询后复跑通过。隔离实验的首次测试选择器忽略了 Forge 名称尾部的 `()`，修正选择器后才记录上述两个预期失败。各问题未触发五次熔断，正式用例无修改、无跳过。
+
+[Phase 3 中文学习指南](learning/phase-3-guide.md)

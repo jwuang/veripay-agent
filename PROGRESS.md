@@ -17,22 +17,23 @@
 
 ## Phase 0 验收
 
-2026-12-03T11:37:16+08:00 至 2026-12-03T11:37:54+08:00 在当前工作区顺序执行。墙钟耗时包含进程启动、导入与退出。
+验收提交 `6bfeb8864bc1d15e96086047f9b88c8e9aa5a439ce5133be6c0e9c3bc555e1d7`。以下数据来自 2026-12-03T12:20:35+08:00 至 2026-12-03T12:21:19+08:00 对完整暂存内容的顺序复验。墙钟耗时包含进程启动、导入与退出。
 
 | 检查 | 实际输出或计数 | 墙钟耗时 |
 | --- | --- | ---: |
-| `pnpm -r --if-present run typecheck` | shared、guardrail 各运行一次 `tsc --noEmit`，退出 0 | 22.599 s |
-| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"`（zkml-service） | `23.0.5`，退出 0 | 11.318 s |
-| `forge --version && anvil --version`（contracts） | 两者均为 `1.10.1`，退出 0 | 0.173 s |
-| `bash scripts/audit_honesty.sh` | 8 项审计自测、87 项 Vitest 全部通过，0 跳过 | 4.225 s |
+| `pnpm -r --if-present run typecheck` | shared、guardrail 各运行一次 `tsc --noEmit`，退出 0 | 29.859 s |
+| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"`（zkml-service） | `23.0.5`，退出 0 | 9.440 s |
+| `forge --version && anvil --version`（contracts） | 两者均为 `1.10.1`，退出 0 | 0.476 s |
+| `bash scripts/audit_honesty.sh` | 8 项审计自测、87 项 Vitest 全部通过，0 跳过 | 4.109 s |
 
-Vitest 本次内部计时 1.72 s。支付策略 35 项、防火墙 33 项、共享 schema 19 项。Phase 2 的 pytest 与 Phase 3 的 Forge 项目测试尚待实现。**Gas 为 N/A**，本次没有 EVM 合约执行或交易回执。
+Vitest 本次内部计时 1.85 s。支付策略 35 项、防火墙 33 项、共享 schema 19 项。Phase 2 的 pytest 与 Phase 3 的 Forge 项目测试尚待实现。**Gas 为 N/A**，本次没有 EVM 合约执行或交易回执。
 
 ```text
-Ran 8 tests in 0.292s
-Test Files  3 passed (3)
-     Tests  87 passed (87)
-Vitest packages/guardrail: 87 passed, 0 skipped (3.591s wall)
+Ran 8 tests in 0.297s
+Staged credentials: checked 8 changed path(s)
+ Test Files  3 passed (3)
+      Tests  87 passed (87)
+Vitest packages/guardrail: 87 passed, 0 skipped (3.507s wall)
 pytest: no project suite present (due in Phase 2)
 Forge: no project suite present (due in Phase 3)
 Honesty audit: PASS

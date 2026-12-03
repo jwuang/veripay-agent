@@ -3,7 +3,7 @@
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
-- [x] Phase 3 — VERIFIED · 合约与链上验证（2026-12-03T15:05:35+08:00）
+- [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:28:23+08:00）
 - [ ] Phase 4 — PENDING · 端到端支付
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
@@ -175,3 +175,50 @@ Honesty audit: PASS
 ```
 
 [Phase 3 中文学习指南](learning/phase-3-guide.md)
+
+## Phase 3 复核与完善
+
+本轮从已有记录提交 `aeefcec` 开始。原版单独执行 Forge 通过 **33/33**（6.913 s），重新生成的 Phase 2 产物在原版累计审计中通过 **164/164**（23.801 s）。该审计于 2026-12-03T16:19:03+08:00 结束。原版验收可以复现。
+
+同一 agent 和请求可有多名验证者，原事件缺少查询存储记录所需的验证者地址。现在每次写入会在规范要求的 `ValidationRecorded` 后发出 `ValidationEvidence`，载明验证者和原始 calldata 的 Keccak-256 摘要。Forge 核验了同一请求两个相反的结果各自属于谁。新增的另一组对照保持 proof 完全相同，仅改变一个公开输入，并断言完整密码学检查返回拒绝。审计要求 Python 的证明单字节反例、官方 calldata 一致性，以及 Forge 的公开输入和多验证者用例出现在实际运行的 JUnit 报告中。
+
+### 累计复验
+
+| 命令或检查 | 本轮实测结果 | 命令墙钟 |
+| --- | --- | ---: |
+| `pnpm -r --if-present run typecheck` | shared、guardrail 各执行一次，退出 0 | 36.184 s |
+| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"` | EZKL 23.0.5 | 32.262 s |
+| `forge --version && anvil --version` | 均为 1.10.1 | 0.031 s |
+| `pnpm --filter @veripay/guardrail test` | 98/98 通过 | 8.144 s |
+| `uv run python src/train_and_export.py` | 6,553 条训练、1,639 条留出，准确率 0.8804148871，ROC AUC 0.9562490217 | 25.191 s |
+| `uv run python src/setup_ezkl.py` | `logrows=12`，单次原生 prove 2,420.240 ms、verify 23.707 ms，返回 True | 19.674 s |
+| `uv run pytest -v` | 23/23 通过，pytest 内部计时 25.03 s | 27.009 s |
+| `forge test -vv --gas-report` | 代币 12、身份与部署 7、信誉 6、ZK 9，合计 34/34。含 solc 编译 23.77 s | 27.100 s |
+| 本地 Anvil 部署与回执核对 | 6/6 笔部署与注册回执成功，六个地址均有运行时代码。部署命令 12.707 s，合计 6,537,350 Gas | 15.693 s |
+| 两个指南实验 | 授权与重放 2/2 通过。公开输入实验先通过配对用例、改动副本使正例按预期失败、恢复后正例通过 | 46.603 s |
+| `bash scripts/audit_honesty.sh` | 审计自测 10、Vitest 98、pytest 23、Forge 34，**165 项通过，0 跳过** | 79.522 s |
+
+耗时来自单次运行，含进程启动与退出。独立命令部分并行执行，各行耗时不相加。重建仍生成 1,427 行 Solidity，源码 SHA-256 为 `15ef3b5686605a83d31027dcabbf02b577d04447e3a526b3ee125ce623faa1b2`。本轮新 proof 为 3,072 字节，经 EZKL 官方编码后的 calldata 为 3,684 字节，包含 14 个公开实例。实测原包的二进制 SHA-256 为 `4c196c7013b029c8a760cfc0343e149797042b7ef3f17736de483ef59f13127b`。
+
+### 本地链实测
+
+2026-12-03T16:24:10+08:00 至 16:24:25+08:00，在独立 loopback Anvil、链 ID 31337 上完成。三次 Hook 调用使用同一请求摘要和三个不同的验证者。逐笔核对了交易回执的两个事件、存储键、结果、验证段 Gas 与 calldata 摘要。回执耗时包括从提交到读到已挖出回执的轮询。
+
+| 操作 | 链上结果 | 整笔交易 Gas | Hook 计量的验证段 Gas | 回执耗时 |
+| --- | --- | ---: | ---: | ---: |
+| 直接调用 Halo2Verifier，原包 | 接受 | 548,963 | — | 42.486 ms |
+| Hook 验原包并记账 | `valid=true` | 636,466 | 480,270 | 35.771 ms |
+| Hook 验 proof 区单字节改动 | `valid=false` | 176,173 | 20,110 | 8.240 ms |
+| Hook 验原 proof，首个公开实例 72 → 73 | `valid=false` | 636,248 | 480,185 | 35.306 ms |
+| 独立 relayer 提交 EIP-3009 授权 | 转账成功 | 82,562 | — | 8.645 ms |
+
+两份改包直接送入验证器都触发 revert。Hook 成功记录两条拒绝，回执状态均为成功。公开实例改动这笔拒绝与有效交易只差 **218 Gas**，说明此次对照中失败也承担了几乎全部验证成本。付款前后两次 `balanceOf` 读到付款方 100,000 → 90,000、收款方 0 → 10,000，差额严格守恒。重复授权与 owner 自评均回滚，独立付款者提交反馈后链上摘要为 1 条、100 分。
+
+```text
+  Halo2 staticcall gas (valid proof): 472173
+  Halo2 staticcall gas (changed public input): 472088
+Ran 4 test suites in 208.97ms (458.90ms CPU time): 34 tests passed, 0 failed, 0 skipped (34 total tests)
+Honesty audit: PASS
+```
+
+**自纠与测量边界。** 新事件测试在旧合约上得到 7 通过、2 失败，单次和连续两次验证的日志条数断言分别是 `1 != 2` 和 `2 != 4`。补发证据事件后，原命令 9/9 通过。单独的审计反向实验用 pytest 只选择数据生成测试，拿到了 `1 passed, 22 deselected` 的真实报告。审计列出缺失的两个强制用例并退出 1。累计验收均使用完整套件。受限环境的 asyncio 唤醒探针超时，创建本地 TCP socket 返回 EPERM。获准在本机运行原生 EZKL 和一次性 Anvil 后通过。部署清单写入隔离副本。Phase 3 直接调用代币合约，HTTP 402 支付留在 Phase 4。

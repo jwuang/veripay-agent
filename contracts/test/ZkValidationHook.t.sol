@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Vm} from "forge-std/Vm.sol";
+import {Bytes} from "@openzeppelin/contracts/utils/Bytes.sol";
 import {IERC721Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {Halo2Verifier} from "../src/Halo2Verifier.sol";
 import {ZkValidationHook} from "../src/ZkValidationHook.sol";
@@ -48,7 +49,7 @@ contract ZkValidationHookTest is Test {
         assertGt(gasUsed, 100_000);
 
         Vm.Log[] memory logs = vm.getRecordedLogs();
-        assertEq(logs.length, 1);
+        assertEq(logs.length, 2);
         assertEq(logs[0].emitter, address(registry));
         assertEq(logs[0].topics.length, 3);
         assertEq(logs[0].topics[0], keccak256("ValidationRecorded(uint256,bytes32,bool,uint256)"));
@@ -70,6 +71,31 @@ contract ZkValidationHookTest is Test {
         assertFalse(valid);
         assertEq(calldataHash, keccak256(changed));
         assertNotEq(calldataHash, keccak256(fixture));
+    }
+
+    function testUnchangedProofRejectsChangedPublicInput() public {
+        bytes memory changed = fixture;
+        // The second ABI head word points to the instance array, relative to the arguments.
+        uint256 instancesOffset = abi.decode(Bytes.slice(changed, 36, 68), (uint256));
+        uint256 firstInstance = 4 + instancesOffset + 32;
+        changed[firstInstance + 31] ^= 0x01;
+
+        (bytes memory originalProof, uint256[] memory originalInputs) =
+            abi.decode(Bytes.slice(fixture, 4), (bytes, uint256[]));
+        (bytes memory sameProof, uint256[] memory changedInputs) =
+            abi.decode(Bytes.slice(changed, 4), (bytes, uint256[]));
+        assertEq(sameProof, originalProof);
+        originalInputs[0] ^= 1;
+        assertEq(changedInputs, originalInputs);
+
+        assertFalse(hook.verifyAndRecord(agentId, REQUEST, changed));
+        (bool exists, bool valid, uint256 gasUsed, bytes32 calldataHash) =
+            registry.validations(agentId, address(this), REQUEST);
+        assertTrue(exists);
+        assertFalse(valid);
+        assertEq(calldataHash, keccak256(changed));
+        assertGt(gasUsed, 100_000);
+        emit log_named_uint("Halo2 staticcall gas (changed public input)", gasUsed);
     }
 
     function testUnknownSelectorCannotCreateARecord() public {
@@ -107,6 +133,7 @@ contract ZkValidationHookTest is Test {
         address other = makeAddr("other-validator");
         bytes memory changed = fixture;
         changed[FIRST_PROOF_BYTE] ^= 0x01;
+        vm.recordLogs();
         vm.prank(other);
         assertFalse(hook.verifyAndRecord(agentId, REQUEST, changed));
         assertTrue(hook.verifyAndRecord(agentId, REQUEST, fixture));
@@ -114,6 +141,21 @@ contract ZkValidationHookTest is Test {
         (bool ownExists, bool ownValid,,) = registry.validations(agentId, address(this), REQUEST);
         assertTrue(otherExists && ownExists && ownValid);
         assertFalse(otherValid);
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        assertEq(logs.length, 4);
+        _assertEvidence(logs[1], other, keccak256(changed));
+        _assertEvidence(logs[3], address(this), keccak256(fixture));
+    }
+
+    function _assertEvidence(Vm.Log memory evidence, address validator, bytes32 calldataHash) private view {
+        assertEq(evidence.emitter, address(registry));
+        assertEq(evidence.topics.length, 4);
+        assertEq(evidence.topics[0], keccak256("ValidationEvidence(uint256,bytes32,address,bytes32)"));
+        assertEq(evidence.topics[1], bytes32(agentId));
+        assertEq(evidence.topics[2], REQUEST);
+        assertEq(evidence.topics[3], bytes32(uint256(uint160(validator))));
+        assertEq(evidence.data, abi.encode(calldataHash));
     }
 
     function testRejectsUnknownAgentAndEmptyRequest() public {

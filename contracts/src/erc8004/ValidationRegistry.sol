@@ -23,6 +23,9 @@ contract ValidationRegistry is IValidationRecorder {
     error ValidationAlreadyRecorded(uint256 agentId, address validator, bytes32 requestHash);
 
     event ValidationRecorded(uint256 indexed agentId, bytes32 indexed requestHash, bool valid, uint256 gasUsed);
+    event ValidationEvidence(
+        uint256 indexed agentId, bytes32 indexed requestHash, address indexed validator, bytes32 calldataHash
+    );
 
     constructor(IdentityRegistry identity_, address verifier) {
         identity = identity_;
@@ -45,5 +48,6 @@ contract ValidationRegistry is IValidationRecorder {
         }
         validations[agentId][validator][requestHash] = Validation(true, valid, gasUsed, calldataHash);
         emit ValidationRecorded(agentId, requestHash, valid, gasUsed);
+        emit ValidationEvidence(agentId, requestHash, validator, calldataHash);
     }
 }

@@ -115,7 +115,7 @@ if [ -x "$PWD/.tools/solc/solc" ]; then export FOUNDRY_SOLC="$PWD/.tools/solc/so
 bash scripts/audit_honesty.sh
 ```
 
-The tests load `calldata.hex` from the current verifier's Phase 2 generation. They verify those bytes as-is and reject a one-byte change inside the proof. The `Halo2 staticcall gas (valid proof)` line measures the verification call, while Forge's per-function table aggregates successful and rejected calls. Neither is an entire Anvil transaction receipt.
+The tests load `calldata.hex` from the current verifier's Phase 2 generation. They accept the original packet, reject a one-byte change in the proof, and reject the original proof when one public input changes. The `Halo2 staticcall gas` lines measure individual verification calls. Forge's per-function table aggregates successful and rejected calls. An Anvil receipt measures the complete transaction.
 
 To deploy, start `anvil --host 127.0.0.1 --chain-id 31337 --silent` in one terminal. Use the same Foundry and solc settings in a second terminal.
 
@@ -128,4 +128,6 @@ cat contracts/deployments/local.json
 
 Use the manifest after a successful broadcast. It identifies the six contracts and the example provider registered to the deployer. It is local state and must be regenerated when the Anvil chain is reset. `MockUSDC` implements the EOA `transferWithAuthorization` path with six decimals and the EIP-712 domain `MockUSDC` / `2`.
 
-The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. A feedback reference does not prove that payment occurred. A validation record is immutable per agent, validator and request hash. Its `valid` flag establishes only that the verifier accepted those calldata bytes. It does not authenticate the HTTP request, the provider, or whether any payment settled. The [Phase 3 guide](learning/phase-3-guide.md) explains the contracts and the measured Gas boundaries.
+The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. A feedback reference labels the payment. Establishing settlement requires its receipt.
+
+Each validation writes one immutable record keyed by agent, validator and request hash. The registry emits `ValidationRecorded` with the verdict and verification Gas, then `ValidationEvidence` with the indexed validator and the calldata digest. This lets a log reader locate the individual record even when several validators check the same request. The verdict covers the proof and its public instances. The client must also match the inputs, prediction and payment to its HTTP request. [Phase 3 guide](learning/phase-3-guide.md)

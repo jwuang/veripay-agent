@@ -160,8 +160,12 @@ def check_suites(phase, temp):
     python_tests = any(p.is_relative_to("zkml-service") and (p.match("test_*.py") or p.match("*_test.py")) for p in files)
     if phase >= 2 or python_tests:
         report = temp / "pytest.xml"
+        required = (
+            "test_native_proof_and_one_byte_mutation",
+            "test_verifier_and_calldata_match_the_active_bundle",
+        ) if phase >= 2 else ()
         run_suite("pytest", ["uv", "run", "--locked", "python", "-m", "pytest", "-v",
-                  f"--junitxml={report}"], "zkml-service", report)
+                  f"--junitxml={report}"], "zkml-service", report, required_cases=required)
     else:
         print("pytest: no project suite present (due in Phase 2)")
     forge_tests = any(p.is_relative_to("contracts") and p.suffix == ".sol"
@@ -173,6 +177,8 @@ def check_suites(phase, temp):
             "testVerifiedWalletCannotRateOwnAgent",
             "testRealEzklCalldataRecordsSuccessAndCostsOver100kGas",
             "testOneByteMutationIsRejectedByVerifierAndRecordedFalse",
+            "testUnchangedProofRejectsChangedPublicInput",
+            "testValidatorsHaveSeparateImmutableRecords",
         ) if phase >= 3 else ()
         run_suite("Forge", ["forge", "test", "--junit"], "contracts", temp / "forge.xml", junit_stdout=True,
                   required_cases=required)

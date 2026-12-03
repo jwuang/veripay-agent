@@ -3,7 +3,7 @@
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
-- [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:28:23+08:00）
+- [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
 - [ ] Phase 4 — PENDING · 端到端支付
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
@@ -180,6 +180,8 @@ Honesty audit: PASS
 
 本轮从已有记录提交 `aeefcec` 开始。原版单独执行 Forge 通过 **33/33**（6.913 s），重新生成的 Phase 2 产物在原版累计审计中通过 **164/164**（23.801 s）。该审计于 2026-12-03T16:19:03+08:00 结束。原版验收可以复现。
 
+本轮验收提交 `95863d41995a629266607dfda2465c9927f6364288437c4b5b2faee7b98b881f`，提交时间为 2026-12-03T16:33:39+08:00。提交前对全部六个暂存文件重新运行 `bash scripts/audit_honesty.sh`，于 2026-12-03T16:33:16+08:00 返回 `Honesty audit: PASS`。墙钟 **27.307 s**，10 项审计自测、98 项 Vitest、23 项 pytest、34 项 Forge 全部通过，合计 **165/165，0 跳过**。
+
 同一 agent 和请求可有多名验证者，原事件缺少查询存储记录所需的验证者地址。现在每次写入会在规范要求的 `ValidationRecorded` 后发出 `ValidationEvidence`，载明验证者和原始 calldata 的 Keccak-256 摘要。Forge 核验了同一请求两个相反的结果各自属于谁。新增的另一组对照保持 proof 完全相同，仅改变一个公开输入，并断言完整密码学检查返回拒绝。审计要求 Python 的证明单字节反例、官方 calldata 一致性，以及 Forge 的公开输入和多验证者用例出现在实际运行的 JUnit 报告中。
 
 ### 累计复验
@@ -196,7 +198,7 @@ Honesty audit: PASS
 | `forge test -vv --gas-report` | 代币 12、身份与部署 7、信誉 6、ZK 9，合计 34/34。含 solc 编译 23.77 s | 27.100 s |
 | 本地 Anvil 部署与回执核对 | 6/6 笔部署与注册回执成功，六个地址均有运行时代码。部署命令 12.707 s，合计 6,537,350 Gas | 15.693 s |
 | 两个指南实验 | 授权与重放 2/2 通过。公开输入实验先通过配对用例、改动副本使正例按预期失败、恢复后正例通过 | 46.603 s |
-| `bash scripts/audit_honesty.sh` | 审计自测 10、Vitest 98、pytest 23、Forge 34，**165 项通过，0 跳过** | 79.522 s |
+| `bash scripts/audit_honesty.sh` | 工作树复验和提交前复验各有 **165 项通过，0 跳过** | 工作树 79.522 s，暂存后 27.307 s |
 
 耗时来自单次运行，含进程启动与退出。独立命令部分并行执行，各行耗时不相加。重建仍生成 1,427 行 Solidity，源码 SHA-256 为 `15ef3b5686605a83d31027dcabbf02b577d04447e3a526b3ee125ce623faa1b2`。本轮新 proof 为 3,072 字节，经 EZKL 官方编码后的 calldata 为 3,684 字节，包含 14 个公开实例。实测原包的二进制 SHA-256 为 `4c196c7013b029c8a760cfc0343e149797042b7ef3f17736de483ef59f13127b`。
 

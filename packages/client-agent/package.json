@@ -1,0 +1,19 @@
+{
+  "name": "@veripay/client-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@veripay/shared": "workspace:*",
+    "viem": "2.58.8",
+    "@veripay/guardrail": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@veripay/server-gateway": "workspace:*",
+    "@veripay/local-facilitator": "workspace:*"
+  }
+}

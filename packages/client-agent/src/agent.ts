@@ -1,0 +1,134 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { keccak256, parseEventLogs, stringToHex, toFunctionSelector, type Address, type Hash } from "viem";
+import { guardedX402Fetch, PolicyEngine, type PaidContext } from "@veripay/guardrail";
+import { type RiskRequest, type RiskResponse } from "@veripay/shared";
+import { hookAbi, identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
+import { chainReader, chainWallet, repoRoot, type Runtime } from "@veripay/shared/runtime";
+
+export const exampleFeatures = [0.42, 0.85, 0.12, 0, 0.67, 0.31, 0.90, 0.15, 0.05, 0.44, 0.23, 0.78];
+export type Scenario = "overcharge" | "fake_proof" | "prompt_injection";
+type Evidence = {
+  http: number[]; signatures: number; reputationBefore?: number; settlementGas?: number; validationGas?: number;
+  verifierGas?: number; feedbackGas?: number; nativeValid?: boolean; onchainValid?: boolean; reportedProveMs?: number;
+  requestHash?: Hash; validationTx?: Hash; feedbackTx?: Hash;
+};
+
+export async function createAgent(runtime: Runtime, selected?: Address) {
+  const reader = await chainReader(runtime);
+  const wallet = await chainWallet(runtime, "client", selected);
+  const payer = wallet.account.address;
+  const provider = runtime.manifest;
+  const id = BigInt(provider.providerAgentId);
+  const denied = join(process.env.DENYLIST_DIR || join(repoRoot, ".cache", "denylist"),
+    runtime.network.replace(":", "-"), provider.identityRegistry, payer.toLowerCase(), provider.providerWallet);
+  async function discover(recipient: Address) {
+    const [agentId, , exists] = await reader.readContract({ address: provider.identityRegistry, abi: identityAbi,
+      functionName: "getAgentByWallet", args: [recipient] });
+    if (!exists || agentId !== id) return { registered: false as const };
+    const [feedbackCount, score] = await reader.readContract({ address: provider.reputationRegistry, abi: reputationAbi,
+      functionName: "getReputationSummary", args: [agentId] });
+    return { registered: true as const, score: Number(score), feedbackCount };
+  }
+  const policy = new PolicyEngine({
+    allowedNetworks: [runtime.network], allowedAssets: [runtime.asset], allowedRecipients: [provider.providerWallet],
+    blockedRecipients: [], requireErc8004Registration: true,
+    minReputationScore: Number(process.env.MIN_REPUTATION_SCORE || 60),
+    maxSingleRequestUsd: 0.05, maxHourlySpendUsd: 0.5, maxDailySpendUsd: 2,
+    requireZkVerification: true, enablePromptFirewall: true,
+  }, { trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : undefined, lookupReputation: async (_network, recipient) => {
+    const found = await discover(recipient);
+    if (statSync(denied, { throwIfNoEntry: false })) policy.blockRecipient(provider.providerWallet);
+    return found;
+  } });
+  async function mined(hash: Hash) {
+    const receipt = await reader.waitForTransactionReceipt({ hash, timeout: 60_000 });
+    if (receipt.status !== "success") throw new Error("On-chain transaction reverted: " + hash);
+    return receipt;
+  }
+  return {
+    payer,
+    async run(request: RiskRequest, scenario?: Scenario, requestId: string = randomUUID()) {
+      const evidence: Evidence = { http: [], signatures: 0 };
+      const found = await discover(provider.providerWallet);
+      if (!found.registered) throw new Error("Provider identity does not match the deployment");
+      evidence.reputationBefore = found.score;
+      if (statSync(denied, { throwIfNoEntry: false })) policy.blockRecipient(provider.providerWallet);
+      const url = new URL("/api/v1/risk-score", runtime.gatewayUrl);
+      if (scenario) {
+        if (runtime.mode !== "local") throw new Error("Scenarios require local mode");
+        url.searchParams.set("attack", scenario);
+      }
+
+      async function confirmSettlement(payment: PaidContext) {
+        const receipt = await mined(payment.txHash);
+        const logs = receipt.logs.filter((log) => log.address.toLowerCase() === runtime.asset);
+        const transfers = parseEventLogs({ abi: tokenAbi, logs, eventName: "Transfer" }).filter(({ args }) =>
+          args.from.toLowerCase() === payer.toLowerCase() && args.to.toLowerCase() === payment.quote.payTo &&
+          args.value === BigInt(payment.quote.amount));
+        const used = parseEventLogs({ abi: tokenAbi, logs, eventName: "AuthorizationUsed" }).filter(({ args }) =>
+          args.authorizer.toLowerCase() === payer.toLowerCase() && args.nonce === payment.nonce);
+        if (transfers.length !== 1 || used.length !== 1) throw new Error("Settlement did not consume this authorized transfer");
+        evidence.settlementGas = Number(receipt.gasUsed);
+      }
+
+      async function verifyProof(payment: PaidContext, data: RiskResponse) {
+        const { prediction, zk } = data;
+        const check = await fetch(new URL("/verify", runtime.zkUrl), { method: "POST", redirect: "error",
+          headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(60_000),
+          body: JSON.stringify({ features: payment.request.features, prediction, zk }),
+        });
+        if (check.status === 422) evidence.nativeValid = false;
+        else {
+          if (!check.ok) throw new Error("Trusted EZKL verifier unavailable");
+          const verdict = await check.json();
+          if (typeof verdict.verified !== "boolean") throw new Error("Invalid trusted verifier response");
+          evidence.nativeValid = verdict.verified;
+        }
+        evidence.reportedProveMs = zk.provingTimeMs;
+        if (!zk.calldataHex.startsWith(toFunctionSelector("verifyProof(bytes,uint256[])"))) return false;
+        const calldata = zk.calldataHex as Hash;
+        const digest = keccak256(calldata);
+        const requestHash = keccak256(stringToHex(JSON.stringify([runtime.network, provider.identityRegistry,
+          provider.providerAgentId, payer.toLowerCase(), payment.quote.payTo, payment.requestId, payment.request.walletAddress,
+          payment.request.features, payment.request.requireZkProof, payment.txHash, digest])));
+        // A short gas limit could let the Hook record a failed subcall even for a valid proof.
+        const hash = await wallet.writeContract({ address: provider.zkValidationHook, abi: hookAbi, functionName: "verifyAndRecord",
+          args: [id, requestHash, calldata], gas: 2_000_000n });
+        const receipt = await mined(hash);
+        const [exists, valid, verificationGas, recordedDigest] = await reader.readContract({
+          address: provider.validationRegistry, abi: validationAbi, functionName: "validations", args: [id, payer, requestHash],
+          blockNumber: receipt.blockNumber,
+        });
+        if (!exists || recordedDigest !== digest) throw new Error("Validation record mismatch");
+        Object.assign(evidence, { requestHash, validationTx: hash, onchainValid: valid,
+          verifierGas: Number(verificationGas), validationGas: Number(receipt.gasUsed) });
+        return evidence.nativeValid === true && valid;
+      }
+
+      const result = await guardedX402Fetch(url.href, request, {
+        policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
+        signer: { address: payer, signTypedData: async (message) => {
+          const signed = await wallet.signTypedData(message as Parameters<typeof wallet.signTypedData>[0]);
+          evidence.signatures++;
+          return signed;
+        } },
+        onResponse: (status) => evidence.http.push(status), confirmSettlement, verifyProof,
+      }, requestId);
+      if (result.status !== "blocked") {
+        if (result.status === "rejected") {
+          policy.blockRecipient(result.payment.quote.payTo);
+          mkdirSync(denied, { recursive: true });
+        }
+        const positive = result.status === "accepted";
+        const feedback = await wallet.writeContract({ address: provider.reputationRegistry, abi: reputationAbi,
+          functionName: "submitFeedback", args: [id, positive ? 100 : 0, positive ? "verified" : result.reason, result.payment.txHash] });
+        const receipt = await mined(feedback);
+        evidence.feedbackGas = Number(receipt.gasUsed);
+        evidence.feedbackTx = feedback;
+      }
+      return { result, evidence };
+    },
+  };
+}

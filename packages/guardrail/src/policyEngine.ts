@@ -1,4 +1,4 @@
-import { PaymentQuoteSchema, PolicyConfigSchema, type PolicyConfig } from "@veripay/shared";
+import { AddressSchema, PaymentQuoteSchema, PolicyConfigSchema, type Address, type PaymentQuote, type PolicyConfig } from "@veripay/shared";
 import { SpendLedger } from "./spendLedger.js";
 import {
   ReputationRecordSchema,
@@ -6,6 +6,7 @@ import {
   type PolicyDecision,
   type PolicyRejection,
   type ReputationLookup,
+  type SpendAttempt,
 } from "./types.js";
 
 function microUsdc(usd: number): bigint {
@@ -24,14 +25,16 @@ export class PolicyEngine {
   private readonly dailyCap: bigint;
   private readonly ledger: SpendLedger;
   private readonly lookupReputation?: ReputationLookup;
+  private readonly trustedUnratedRecipient?: Address;
 
-  constructor(config: unknown, options: { ledger?: SpendLedger; lookupReputation?: ReputationLookup } = {}) {
+  constructor(config: unknown, options: { ledger?: SpendLedger; lookupReputation?: ReputationLookup; trustedUnratedRecipient?: Address } = {}) {
     this.policy = PolicyConfigSchema.parse(config);
     this.singleCap = microUsdc(this.policy.maxSingleRequestUsd);
     this.hourlyCap = microUsdc(this.policy.maxHourlySpendUsd);
     this.dailyCap = microUsdc(this.policy.maxDailySpendUsd);
     this.ledger = options.ledger ?? new SpendLedger();
     this.lookupReputation = options.lookupReputation;
+    this.trustedUnratedRecipient = AddressSchema.optional().parse(options.trustedUnratedRecipient);
   }
 
   // The caller supplies a stable local request ID, never an ID taken from the server's quote.
@@ -58,14 +61,26 @@ export class PolicyEngine {
         const record = ReputationRecordSchema.safeParse(await this.lookupReputation(quote.network, quote.payTo));
         if (!record.success) return deny("REPUTATION_UNAVAILABLE");
         if (!record.data.registered) return deny("RECIPIENT_NOT_REGISTERED");
-        if (record.data.score < policy.minReputationScore) return deny("REPUTATION_BELOW_MINIMUM");
+        const firstReview = record.data.feedbackCount === 0n && record.data.score === 0 && quote.payTo === this.trustedUnratedRecipient;
+        if (!firstReview && record.data.score < policy.minReputationScore) return deny("REPUTATION_BELOW_MINIMUM");
       } catch {
         return deny("REPUTATION_UNAVAILABLE");
       }
+      if (policy.blockedRecipients.includes(quote.payTo)) return deny("RECIPIENT_BLOCKED");
     }
 
     const rejection = this.ledger.reserve(attempt.data, amount, this.hourlyCap, this.dailyCap);
     if (rejection) return deny(rejection);
     return { allowed: true, quote: Object.freeze(quote) };
+  }
+
+  blockRecipient(input: string): void {
+    const address = AddressSchema.parse(input);
+    if (!this.policy.blockedRecipients.includes(address)) this.policy.blockedRecipients.push(address);
+  }
+
+  bindSigningNonce(quote: Readonly<PaymentQuote>, attempt: SpendAttempt): PolicyRejection | null {
+    if (this.policy.blockedRecipients.includes(quote.payTo)) return "RECIPIENT_BLOCKED";
+    return this.ledger.bindNonce(attempt);
   }
 }

@@ -201,6 +201,51 @@ describe("rolling authorization and replay state", () => {
     expect(await engine.evaluate(quote, attempt(2, NONCE))).toEqual({ allowed: false, reason: "NONCE_REPLAY" });
   });
 
+  it("binds the SDK nonce to one existing reservation without charging it twice", async () => {
+    const ledger = new SpendLedger(() => START);
+    expect(ledger.bindNonce(attempt(1, NONCE))).toBe("INVALID_RESERVATION");
+    expect(ledger.reserve(attempt(1), 1n, 2n, 2n)).toBeNull();
+    expect(ledger.bindNonce(attempt(1, NONCE))).toBeNull();
+    expect(ledger.bindNonce(attempt(1, SECOND_NONCE))).toBe("REQUEST_REPLAY");
+    expect(ledger.reserve(attempt(2), 1n, 2n, 2n)).toBeNull();
+    expect(ledger.bindNonce(attempt(2, NONCE))).toBe("NONCE_REPLAY");
+    expect(ledger.bindNonce(attempt(2, SECOND_NONCE))).toBeNull();
+    expect(ledger.reserve(attempt(3), 1n, 2n, 2n)).toBe("HOURLY_BUDGET_EXCEEDED");
+  });
+
+  it("limits cold start to the pinned, registered recipient while it has exactly zero reviews", async () => {
+    let record: ReputationRecord = { registered: true, score: 0, feedbackCount: 0n };
+    const policy = { ...config, allowedRecipients: [PAYEE, OTHER], minReputationScore: 60, requireErc8004Registration: true };
+    const lookupReputation: ReputationLookup = async () => record;
+    const engine = new PolicyEngine(policy, { lookupReputation, trustedUnratedRecipient: PAYEE });
+    const low = { allowed: false, reason: "REPUTATION_BELOW_MINIMUM" };
+    expect(await new PolicyEngine(policy, { lookupReputation }).evaluate(quote, attempt(1))).toEqual(low);
+    expect(await engine.evaluate(quote, attempt(1))).toMatchObject({ allowed: true });
+    expect(await engine.evaluate({ ...quote, payTo: OTHER }, attempt(2))).toEqual(low);
+    record = { registered: true, score: 0 };
+    expect(await engine.evaluate(quote, attempt(2))).toEqual(low);
+    record = { registered: true, score: 0, feedbackCount: 1n };
+    expect(await engine.evaluate(quote, attempt(2))).toEqual(low);
+    record = { registered: false };
+    expect(await engine.evaluate(quote, attempt(2))).toEqual({ allowed: false, reason: "RECIPIENT_NOT_REGISTERED" });
+  });
+
+  it("rechecks the denylist after a pending reputation lookup and before a reserved request signs", async () => {
+    let release!: (record: ReputationRecord) => void;
+    const pending = new Promise<ReputationRecord>((resolve) => { release = resolve; });
+    const engine = new PolicyEngine({ ...config, requireErc8004Registration: true }, { lookupReputation: () => pending });
+    const approval = engine.evaluate(quote, attempt(1));
+    engine.blockRecipient(PAYEE);
+    release({ registered: true, score: 100 });
+    expect(await approval).toEqual({ allowed: false, reason: "RECIPIENT_BLOCKED" });
+
+    const ready = new PolicyEngine(config);
+    const decision = await ready.evaluate(quote, attempt(2));
+    if (!decision.allowed) throw new Error(decision.reason);
+    ready.blockRecipient(PAYEE);
+    expect(ready.bindSigningNonce(decision.quote, attempt(2, NONCE))).toBe("RECIPIENT_BLOCKED");
+  });
+
   it("fails closed if its clock goes backwards", async () => {
     const { engine, setTime } = timed({});
     expect(await engine.evaluate(quote, attempt(1))).toMatchObject({ allowed: true });

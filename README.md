@@ -1,6 +1,6 @@
 # VeriPay-Agent
 
-VeriPay combines a deterministic payment policy and prompt firewall with a Python service that proves credit-risk inference. The local on-chain trust layer verifies those proofs, stores validation results, and settles signed test-token authorizations.
+VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockUSDC transfer on Anvil, and verifies the result with EZKL and an on-chain Halo2 verifier. The client checks the quote before signing and records a rating after checking the response.
 
 ## Prerequisites
 
@@ -131,3 +131,43 @@ Use the manifest after a successful broadcast. It identifies the six contracts a
 The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. A feedback reference labels the payment. Establishing settlement requires its receipt.
 
 Each validation writes one immutable record keyed by agent, validator and request hash. The registry emits `ValidationRecorded` with the verdict and verification Gas, then `ValidationEvidence` with the indexed validator and the calldata digest. This lets a log reader locate the individual record even when several validators check the same request. The verdict covers the proof and its public instances. The client must also match the inputs, prediction and payment to its HTTP request. [Phase 3 guide](learning/phase-3-guide.md)
+
+## Verify Phase 4
+
+After installing the workspace dependencies, Foundry, native solc and the Solidity libraries above, run this from the repo root.
+
+```sh
+pnpm run demo:local
+bash scripts/audit_honesty.sh
+```
+
+The demo starts a fresh loopback Anvil and FastAPI, deploys in a temporary directory, and serves the facilitator and gateway on separate loopback ports. It trains the model if needed and builds missing EZKL artifacts. The first build needs the public ceremony SRS. Each JSON scenario row reports observed HTTP statuses and the number of wallet signatures. Paid rows also report both balance changes, receipt hashes, verification Gas and the registry score.
+
+| Scenario | Expected observation |
+| --- | --- |
+| Normal request | 402 → 200, one signature, 10,000 atomic units transferred, native and on-chain verification succeed, score 100 |
+| Overcharge | A 100,000-unit quote exceeds the 50,000-unit single-request cap, zero signatures and zero balance change |
+| Changed proof byte | Payment settles, both verifiers reject, score 0 and the client persists a denylist entry |
+| Flagged advisory text | Payment settles, both verifiers accept the proof, the firewall quarantines the response, score 0 |
+
+The gateway uses the x402 v2 `upfront` flow. It verifies the authorization through the facilitator, settles it, and then requests inference. A paid response failure can therefore leave the transfer mined. A third wallet makes an independent verified purchase. The two negative cases each reopen their buyer and confirm that the denylist prevents a second signature. When the average falls to 50, the independent buyer is blocked by its 60-point reputation threshold. On a new local deployment, the client permits its explicitly configured registered recipient to receive its first review. The spending windows and request replay ledger are scoped to one agent instance. The local denylist survives restarts.
+
+For a persistent local development chain, follow Phase 3 to deploy and start the Phase 2 FastAPI service. With Anvil defaults, account 0 owns the token, account 1 buys, and account 2 relays. From the repo root, mint 0.10 MockUSDC for the buyer on that local chain.
+
+```sh
+rpc=http://127.0.0.1:8545
+owner=$(cast rpc --rpc-url "$rpc" eth_accounts | python3 -c 'import json,sys; print(json.load(sys.stdin)[0])')
+buyer=$(cast rpc --rpc-url "$rpc" eth_accounts | python3 -c 'import json,sys; print(json.load(sys.stdin)[1])')
+token=$(python3 -c 'import json; print(json.load(open("contracts/deployments/local.json"))["mockUSDC"])')
+cast send --rpc-url "$rpc" --unlocked --from "$owner" "$token" 'mint(address,uint256)' "$buyer" 100000
+```
+
+Run each command in its own terminal.
+
+```sh
+pnpm --filter @veripay/local-facilitator start
+pnpm --filter @veripay/server-gateway start
+pnpm --filter @veripay/client-agent start
+```
+
+The CLI accepts an optional JSON risk request and an optional local `--scenario=overcharge|fake_proof|prompt_injection` argument. A blocked or rejected request exits 2. Set `LOCAL_FAULTS=1` when starting the local gateway to enable the `attack` query parameter or `x-veripay-fault` header. The demo creates its own short-lived state. For configuration and a packet-by-packet walkthrough, see the [environment example](.env.example) and [Phase 4 guide](learning/phase-4-guide.md).

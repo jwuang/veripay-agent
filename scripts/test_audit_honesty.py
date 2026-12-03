@@ -2,6 +2,7 @@
 
 from contextlib import chdir, redirect_stdout
 from io import StringIO
+import json
 import os
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from audit_honesty import AuditError, check_sources, check_staged_secrets, check_verifier, git, passed_cases
+from audit_honesty import AuditError, check_sources, check_staged_secrets, check_verifier, git, passed_cases, passed_demo
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / ".env.example"
@@ -111,6 +112,16 @@ class HonestyChecks(unittest.TestCase):
         self.assertEqual(passed_cases(path, required_cases=("testPositive",)), 1)
         with self.assertRaisesRegex(AuditError, "missing mandatory test case.*testNegative"):
             passed_cases(path, required_cases=("testPositive", "testNegative"))
+
+    def test_demo_requires_every_scenario_and_both_restart_checks(self):
+        rows = [json.dumps({"scenario": name, "status": status}) for name, status in (
+            ("happy", "accepted"), ("overcharge", "blocked"), ("fake_proof", "rejected"),
+            ("prompt_injection", "rejected"), ("independent_happy", "accepted"), ("low_reputation", "blocked"), ("fake_proof_denylist_retry", "blocked"),
+            ("prompt_injection_denylist_retry", "blocked"))]
+        self.assertEqual(passed_demo("\n".join(rows)), 8)
+        for invalid in [rows[:-1], rows + rows[:1], [r.replace('"rejected"', '"accepted"') for r in rows]]:
+            with self.subTest(invalid=invalid), self.assertRaises(AuditError):
+                passed_demo("\n".join(invalid))
 
 
 if __name__ == "__main__":

@@ -134,6 +134,26 @@ def run_suite(label, command, cwd, report, *, junit_stdout=False, minimum_cases=
     print(f"{label}: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
 
+def passed_demo(transcript):
+    expected = {
+        "happy": "accepted", "overcharge": "blocked", "fake_proof": "rejected", "prompt_injection": "rejected",
+        "fake_proof_denylist_retry": "blocked", "prompt_injection_denylist_retry": "blocked",
+        "independent_happy": "accepted", "low_reputation": "blocked",
+    }
+    seen = {}
+    for line in transcript.splitlines():
+        if not line.startswith('{"scenario":'):
+            continue
+        row = json.loads(line)
+        name = row["scenario"]
+        if name in seen:
+            raise AuditError(f"duplicate demo scenario: {name}")
+        seen[name] = row.get("status")
+    if seen != expected:
+        raise AuditError(f"incomplete or unexpected Phase 4 demo verdicts: {seen}")
+    return len(seen)
+
+
 def check_suites(phase, temp):
     files = git_paths("ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate", "-z")
     packages = {p.parent for p in files if p.name == "package.json" and p.is_file()}
@@ -184,6 +204,15 @@ def check_suites(phase, temp):
                   required_cases=required)
     else:
         print("Forge: no project suite present (due in Phase 3)")
+
+    if phase >= 4:
+        print("$ pnpm run demo:local", flush=True)
+        start = monotonic()
+        demo = subprocess.run(["pnpm", "run", "demo:local"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        print(demo.stdout, end="")
+        demo.check_returncode()
+        count = passed_demo(demo.stdout)
+        print(f"Anvil HTTP E2E: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
 
 def main():

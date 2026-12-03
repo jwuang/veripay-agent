@@ -77,6 +77,7 @@ export const PaymentQuoteSchema = z.object({
 });
 
 export type Address = z.infer<typeof AddressSchema>;
+export type Bytes32 = z.infer<typeof Bytes32Schema>;
 export type PolicyConfig = z.infer<typeof PolicyConfigSchema>;
 export type RiskRequest = z.infer<typeof RiskRequestSchema>;
 export type RiskResponse = z.infer<typeof RiskResponseSchema>;

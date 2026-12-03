@@ -47,23 +47,24 @@ Honesty audit: PASS
 
 ## Phase 1 验收
 
-2026-12-03T12:46:55+08:00 开始复核。初始版本的 87 项测试全部通过。以下是 2026-12-03T13:02:38+08:00 至 2026-12-03T13:04:01+08:00 在同一工作区顺序执行的累计检查，表中为墙钟耗时。
+2026-12-03T12:46:55+08:00 开始复核。初始版本的 87 项测试全部通过。验收提交 `c9c9c7923b36a4f5994ec1236fab49fe39c1f745bf68676b24cde0b41f83a2db`。以下是 2026-12-03T13:09:18+08:00 至 2026-12-03T13:10:45+08:00 对完整暂存内容顺序执行的累计检查，表中为墙钟耗时。
 
 | 检查 | 实测结果 | 墙钟耗时 |
 | --- | --- | ---: |
-| `pnpm -r --if-present run typecheck` | shared 与 guardrail 各执行一次 `tsc --noEmit`，退出 0 | 39.401 s |
-| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"`（zkml-service） | `23.0.5`，退出 0 | 22.702 s |
-| `forge --version && anvil --version`（contracts） | 两者均为 `1.10.1`，退出 0 | 0.876 s |
-| `pnpm --filter @veripay/guardrail test` | 3 个文件，98/98 通过，Vitest 内部计时 9.34 s | 12.131 s |
-| `bash scripts/audit_honesty.sh` | 9 项审计自测通过，重新执行 98 项 Vitest，0 跳过 | 8.301 s |
+| `pnpm -r --if-present run typecheck` | shared 与 guardrail 各执行一次 `tsc --noEmit`，退出 0 | 46.866 s |
+| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"`（zkml-service） | `23.0.5`，退出 0 | 21.351 s |
+| `forge --version && anvil --version`（contracts） | 两者均为 `1.10.1`，退出 0 | 0.537 s |
+| `pnpm --filter @veripay/guardrail test` | 3 个文件，98/98 通过，Vitest 内部计时 5.81 s | 9.723 s |
+| `bash scripts/audit_honesty.sh` | 9 项审计自测通过，重新执行 98 项 Vitest，0 跳过 | 8.399 s |
 
 共 107 个不同用例，含支付策略与账本 42 项、防火墙 37 项、共享 schema 19 项、审计自测 9 项。**Gas 为 N/A**。支付判定和文本检查均在本地执行，本阶段没有 EVM 调用或交易回执。依赖复验中，pnpm 冻结安装通过供应链检查，uv 离线锁定同步检查了 22 个已安装的包。
 
 ```text
  Test Files  3 passed (3)
       Tests  98 passed (98)
-Ran 9 tests in 1.152s
-Vitest packages/guardrail: 98 passed, 0 skipped (5.386s wall)
+Ran 9 tests in 0.716s
+Staged credentials: checked 8 changed path(s)
+Vitest packages/guardrail: 98 passed, 0 skipped (6.317s wall)
 Honesty audit: PASS
 ```
 

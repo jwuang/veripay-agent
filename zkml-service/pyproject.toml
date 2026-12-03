@@ -6,8 +6,18 @@ dependencies = [
     "ezkl>=23.0.5",
     "fastapi>=0.165.0",
     "numpy>=2.4.6",
+    "onnx",
+    "pydantic",
+    "scikit-learn",
     "torch>=2.15.0",
+    "uvicorn",
 ]
+
+[dependency-groups]
+dev = ["httpx", "pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }

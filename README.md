@@ -1,6 +1,6 @@
 # VeriPay-Agent
 
-Phase 0 sets up the TypeScript, Python, and Solidity toolchains. Phase 1 adds the TypeScript schemas, payment policy, and prompt firewall. Neither phase sends a transaction or generates a proof.
+VeriPay combines a deterministic payment policy and prompt firewall with a Python service that proves credit-risk inference. Phase 2 produces a Halo2 proof, its Solidity verifier, and the EVM calldata for the next phase.
 
 ## Prerequisites
 
@@ -49,3 +49,56 @@ pnpm -r --if-present run typecheck
 - `PromptFirewall.inspect(text)` checks one untrusted field at a time. Its text rules inspect one layer of contiguous Base64 candidates, including Unicode formatting characters in decoded UTF-8 text. A flagged field is replaced with an empty string. A field that passes is still untrusted data and cannot grant payment authority.
 
 The [Phase 1 guide](learning/phase-1-guide.md) traces a payment decision and includes experiments with the spending cap and text quarantine.
+
+## Verify Phase 2
+
+EZKL needs native `solc` to export its verifier. On Linux or WSL x86-64, install the pinned compiler from the repository root. Other platforms can put the equivalent native Solidity 0.8.28 binary on `PATH`.
+
+```sh
+mkdir -p .tools/solc
+curl -fL 'https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.28+commit.7893614a' -o .tools/solc/solc
+printf '%s  %s\n' '9a0fb7e0db2c0641dbae1c5cc645dc686820c83af516226abb1c0a2f76636f25' '.tools/solc/solc' | sha256sum --check && chmod +x .tools/solc/solc
+.tools/solc/solc --version
+
+cd zkml-service
+uv sync --locked
+uv run python src/train_and_export.py
+uv run python src/setup_ezkl.py
+uv run pytest -v
+uv run uvicorn --app-dir src app:app --host 127.0.0.1 --port 8000
+```
+
+Training holds out 20% of the seeded synthetic wallet data for accuracy and ROC AUC. See `artifacts/training.json` for the split and metrics. The first setup fetches the public KZG ceremony parameters for the calibrated circuit from `kzg.ezkl.xyz`. Later runs reuse the hash-checked local SRS. Each setup builds fresh keys and verifies a genuine proof before publishing the complete generation. Run these commands in `zkml-service/` to locate the files for the exported verifier.
+
+```sh
+digest=$(sha256sum ../contracts/src/Halo2Verifier.sol | cut -d' ' -f1)
+ls "artifacts/by-verifier/$digest"
+cat "artifacts/by-verifier/$digest/manifest.json"
+```
+
+`contracts/src/Halo2Verifier.sol` is the generated, tracked source. Its SHA-256 with an `0x` prefix identifies the fixed-weight verifier in API responses. The same generation holds the ONNX graph, settings, keys, sample proof, and official EZKL calldata as raw bytes (`calldata.bin`) and hex (`calldata.hex`).
+
+Send 12 numbers in `[0,1]`, in this order. The synthetic features represent wallet age over five years, collateral ratio relative to 3×, liquidation count out of ten, borrow utilization, collateral volatility, largest position share, stablecoin share, repayment rate, debt growth, liquid reserve share, protocol count out of ten, and active days out of 90. The exported ONNX also records the [feature names and order](zkml-service/src/model.py#L8).
+
+With the service running, use Python 3 in a second terminal to check a valid response and a tampered one.
+
+```sh
+python3 - <<'PY'
+import json
+from urllib.request import Request, urlopen
+
+base = "http://127.0.0.1:8000"
+def post(path, body):
+    req = Request(base + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urlopen(req) as res:
+        return json.load(res)
+
+print(json.load(urlopen(base + "/health")))
+features = [0.42, 0.85, 0.12, 0.0, 0.67, 0.31, 0.90, 0.15, 0.05, 0.44, 0.23, 0.78]
+for tamper in (False, True):
+    result = post("/infer-and-prove", {"features": features, "tamper_proof": tamper})
+    print(result["prediction"], post("/verify", {"features": features, **result}))
+PY
+```
+
+Both modes generate a fresh proof. The test flag changes one proof byte before exporting calldata. Verification checks the pinned verifier, native proof, requested inputs at circuit precision, prediction derived from the two public logits, and exact calldata. The 12 quantized inputs and both outputs are public. `provingTimeMs` measures the local prover call. The [Phase 2 guide](learning/phase-2-guide.md) walks through the proof and two experiments.

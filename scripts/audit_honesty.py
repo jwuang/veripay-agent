@@ -99,7 +99,7 @@ def check_verifier(phase):
     print(f"Halo2Verifier: {lines} lines")
 
 
-def passed_cases(report, minimum_cases=1):
+def passed_cases(report, minimum_cases=1, required_cases=()):
     root = ET.parse(report).getroot()
     cases = list(root.iter("testcase"))
     problems = ("skipped", "failure", "error", "disabled")
@@ -113,10 +113,13 @@ def passed_cases(report, minimum_cases=1):
                 raise AuditError(f"{suite.get('name', 'suite')}: {field}={suite.get(field)}")
     if len(cases) < minimum_cases:
         raise AuditError(f"expected at least {minimum_cases} executed test case(s), found {len(cases)}")
+    names = {case.get("name", "").partition("(")[0] for case in cases}
+    if missing := set(required_cases) - names:
+        raise AuditError(f"missing mandatory test case(s): {', '.join(sorted(missing))}")
     return len(cases)
 
 
-def run_suite(label, command, cwd, report, *, junit_stdout=False, minimum_cases=1):
+def run_suite(label, command, cwd, report, *, junit_stdout=False, minimum_cases=1, required_cases=()):
     print(f"$ (cd {cwd} && {shlex.join(command)})", flush=True)
     start = monotonic()
     if junit_stdout:
@@ -127,7 +130,7 @@ def run_suite(label, command, cwd, report, *, junit_stdout=False, minimum_cases=
         result.check_returncode()
     else:
         subprocess.run(command, cwd=cwd, check=True)
-    count = passed_cases(report, minimum_cases)
+    count = passed_cases(report, minimum_cases, required_cases)
     print(f"{label}: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
 
@@ -164,7 +167,15 @@ def check_suites(phase, temp):
     forge_tests = any(p.is_relative_to("contracts") and p.suffix == ".sol"
                       and (p.is_relative_to("contracts/test") or p.name.endswith(".t.sol")) for p in files)
     if phase >= 3 or forge_tests:
-        run_suite("Forge", ["forge", "test", "--junit"], "contracts", temp / "forge.xml", junit_stdout=True)
+        required = (
+            "testRelayerSettlesAndConservesExactBalances",
+            "testOwnerCannotRateOwnAgent",
+            "testVerifiedWalletCannotRateOwnAgent",
+            "testRealEzklCalldataRecordsSuccessAndCostsOver100kGas",
+            "testOneByteMutationIsRejectedByVerifierAndRecordedFalse",
+        ) if phase >= 3 else ()
+        run_suite("Forge", ["forge", "test", "--junit"], "contracts", temp / "forge.xml", junit_stdout=True,
+                  required_cases=required)
     else:
         print("Forge: no project suite present (due in Phase 3)")
 

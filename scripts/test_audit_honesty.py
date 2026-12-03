@@ -105,6 +105,13 @@ class HonestyChecks(unittest.TestCase):
         with self.assertRaisesRegex(AuditError, "200 lines"):
             check_verifier(2)
 
+    def test_missing_mandatory_forge_case_cannot_be_filtered_out(self):
+        path = Path("forge.xml")
+        path.write_text('<testsuite><testcase name="testPositive()"/></testsuite>')
+        self.assertEqual(passed_cases(path, required_cases=("testPositive",)), 1)
+        with self.assertRaisesRegex(AuditError, "missing mandatory test case.*testNegative"):
+            passed_cases(path, required_cases=("testPositive", "testNegative"))
+
 
 if __name__ == "__main__":
     # A caller may be using a temporary index or running a Git hook.

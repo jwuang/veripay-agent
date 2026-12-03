@@ -1,6 +1,6 @@
 # VeriPay-Agent
 
-VeriPay combines a deterministic payment policy and prompt firewall with a Python service that proves credit-risk inference. Phase 2 produces a Halo2 proof, its Solidity verifier, and the EVM calldata for the next phase.
+VeriPay combines a deterministic payment policy and prompt firewall with a Python service that proves credit-risk inference. The local on-chain trust layer verifies those proofs, stores validation results, and settles signed test-token authorizations.
 
 ## Prerequisites
 
@@ -102,3 +102,30 @@ PY
 ```
 
 Both modes generate a fresh proof. The test flag changes one proof byte before exporting calldata. Verification checks the pinned verifier, native proof, requested inputs at circuit precision, prediction derived from the two public logits, and exact calldata. The 12 quantized inputs and both outputs are public. `provingTimeMs` measures the local prover call. The [Phase 2 guide](learning/phase-2-guide.md) walks through the proof and two experiments.
+
+## Verify Phase 3
+
+Generate the Phase 2 artifacts first. From the repository root, install the Solidity dependencies once in a clean checkout and run the real verifier tests. The local `FOUNDRY_SOLC` setting is only needed when using the compiler installed above instead of Foundry's compiler cache.
+
+```sh
+export PATH="$PWD/.tools/foundry:$PATH"
+if [ -x "$PWD/.tools/solc/solc" ]; then export FOUNDRY_SOLC="$PWD/.tools/solc/solc"; fi
+(cd contracts && forge install OpenZeppelin/openzeppelin-contracts@tag=v5.4.0 foundry-rs/forge-std@tag=v1.9.7 --no-git --shallow)
+(cd contracts && forge test -vv --gas-report)
+bash scripts/audit_honesty.sh
+```
+
+The tests load `calldata.hex` from the current verifier's Phase 2 generation. They verify those bytes as-is and reject a one-byte change inside the proof. The `Halo2 staticcall gas (valid proof)` line measures the verification call, while Forge's per-function table aggregates successful and rejected calls. Neither is an entire Anvil transaction receipt.
+
+To deploy, start `anvil --host 127.0.0.1 --chain-id 31337 --silent` in one terminal. Use the same Foundry and solc settings in a second terminal.
+
+```sh
+rpc=http://127.0.0.1:8545
+sender=$(cast rpc --rpc-url "$rpc" eth_accounts | python3 -c 'import json, sys; print(json.load(sys.stdin)[0])')
+(cd contracts && forge script script/DeployLocal.s.sol:DeployLocal --rpc-url "$rpc" --chain 31337 --sender "$sender" --unlocked --broadcast)
+cat contracts/deployments/local.json
+```
+
+Use the manifest after a successful broadcast. It identifies the six contracts and the example provider registered to the deployer. It is local state and must be regenerated when the Anvil chain is reset. `MockUSDC` implements the EOA `transferWithAuthorization` path with six decimals and the EIP-712 domain `MockUSDC` / `2`.
+
+The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. A feedback reference does not prove that payment occurred. A validation record is immutable per agent, validator and request hash. Its `valid` flag establishes only that the verifier accepted those calldata bytes. It does not authenticate the HTTP request, the provider, or whether any payment settled. The [Phase 3 guide](learning/phase-3-guide.md) explains the contracts and the measured Gas boundaries.

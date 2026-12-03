@@ -25,3 +25,5 @@ __pycache__/
 /contracts/cache/
 /contracts/out/
 /contracts/broadcast/
+/contracts/lib/
+/contracts/deployments/local.json

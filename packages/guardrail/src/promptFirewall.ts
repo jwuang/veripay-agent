@@ -1,6 +1,7 @@
 const MAX_TEXT_LENGTH = 8_192;
 const HIDDEN = /[\p{Default_Ignorable_Code_Point}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/gu;
-const utf8 = new TextDecoder("utf-8", { fatal: true });
+// Keep the leading BOM visible to the same rules that inspect plain text.
+const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 const weights = {
   "instruction-override": 65,
@@ -67,12 +68,15 @@ export class PromptFirewall {
     if (input.length > MAX_TEXT_LENGTH) return result("", ["text-too-long"]);
 
     const { normalized, hits } = scan(input);
-    // Decode one layer of bounded, contiguous candidates, then run the same text rules.
-    for (const [token] of normalized.matchAll(/[A-Za-z0-9+/_-]{8,}={0,2}/gu)) {
+    // Two UTF-8 bytes (e.g. a soft hyphen) need only three Base64 symbols before padding.
+    for (const [token] of normalized.matchAll(/[A-Za-z0-9+/_-]{3,}={0,2}/gu)) {
       const decoded = decodeBase64(token);
       if (!decoded) continue;
       const decodedHits = scan(decoded).hits;
-      if (![...decodedHits].some((hit) => hit !== "hidden-unicode")) continue;
+      if (decodedHits.size === 0) continue;
+      // Binary data can decode as UTF-8 containing only C0/C1 control bytes.
+      if (decodedHits.size === 1 && decodedHits.has("hidden-unicode") &&
+          !/\p{Default_Ignorable_Code_Point}/u.test(decoded)) continue;
       hits.add("base64-injection");
       for (const hit of decodedHits) hits.add(hit);
     }

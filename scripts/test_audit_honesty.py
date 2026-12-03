@@ -86,6 +86,15 @@ class HonestyChecks(unittest.TestCase):
                 path.write_text(f"<testsuites>{content}</testsuites>")
                 passed_cases(path)
 
+    def test_phase_one_minimum_counts_executed_cases(self):
+        path = Path("report.xml")
+        cases = [f'<testcase name="case-{n}"/>' for n in range(20)]
+        path.write_text('<testsuite tests="20">' + "".join(cases[:-1]) + "</testsuite>")
+        with self.assertRaisesRegex(AuditError, "at least 20.*found 19"):
+            passed_cases(path, minimum_cases=20)
+        path.write_text('<testsuite tests="20">' + "".join(cases) + "</testsuite>")
+        self.assertEqual(passed_cases(path, minimum_cases=20), 20)
+
     def test_phase_two_requires_verifier_and_more_than_200_lines(self):
         check_verifier(0)
         with self.assertRaisesRegex(AuditError, "missing Phase 2 verifier"):

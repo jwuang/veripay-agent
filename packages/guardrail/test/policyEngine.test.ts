@@ -76,9 +76,13 @@ describe("quote and recipient policy", () => {
       .toEqual({ allowed: false, reason: "INVALID_QUOTE" });
   });
 
-  it("rejects an allowlisted recipient who is also on the normalized denylist", async () => {
-    const engine = new PolicyEngine({ ...config, blockedRecipients: ["0x" + PAYEE.slice(2).toUpperCase()] });
-    expect(await engine.evaluate(quote, attempt(1))).toEqual({ allowed: false, reason: "RECIPIENT_BLOCKED" });
+  it("rejects a denylisted recipient and permits a different allowlisted recipient", async () => {
+    const engine = new PolicyEngine({
+      ...config, allowedRecipients: [PAYEE, OTHER], blockedRecipients: ["0x" + PAYEE.slice(2).toUpperCase()],
+    });
+    const local = attempt(1, NONCE);
+    expect(await engine.evaluate(quote, local)).toEqual({ allowed: false, reason: "RECIPIENT_BLOCKED" });
+    expect(await engine.evaluate({ ...quote, payTo: OTHER }, local)).toMatchObject({ allowed: true });
   });
 
   it("treats an empty recipient allowlist as allowing nobody", async () => {
@@ -189,10 +193,12 @@ describe("rolling authorization and replay state", () => {
   });
 
   it("rejects a used nonce under a different request ID regardless of hex case", async () => {
-    const { engine } = timed({});
+    const { engine, setTime } = timed({});
     expect(await engine.evaluate(quote, attempt(1, NONCE))).toMatchObject({ allowed: true });
     expect(await engine.evaluate(quote, { ...attempt(2), nonce: "0x" + NONCE.slice(2).toUpperCase() }))
       .toEqual({ allowed: false, reason: "NONCE_REPLAY" });
+    setTime(START + DAY + 1);
+    expect(await engine.evaluate(quote, attempt(2, NONCE))).toEqual({ allowed: false, reason: "NONCE_REPLAY" });
   });
 
   it("fails closed if its clock goes backwards", async () => {
@@ -200,6 +206,43 @@ describe("rolling authorization and replay state", () => {
     expect(await engine.evaluate(quote, attempt(1))).toMatchObject({ allowed: true });
     setTime(START - 1);
     expect(await engine.evaluate(quote, attempt(2))).toEqual({ allowed: false, reason: "CLOCK_UNAVAILABLE" });
+  });
+
+  const unavailableClocks: [string, () => number][] = [
+    ["throws", () => { throw new Error("clock unavailable"); }],
+    ["returns NaN", () => Number.NaN],
+    ["returns a negative timestamp", () => -1],
+    ["returns a fractional timestamp", () => START + 0.5],
+    ["returns an unsafe integer", () => Number.MAX_SAFE_INTEGER + 1],
+  ];
+  it.each(unavailableClocks)("keeps the request, nonce, and budget available when the clock %s", async (_label, unavailable) => {
+    let readClock: () => number = unavailable;
+    const engine = new PolicyEngine({ ...config, maxHourlySpendUsd: 0.01 }, {
+      ledger: new SpendLedger(() => readClock()),
+    });
+    const local = attempt(1, NONCE);
+    expect(await engine.evaluate(quote, local)).toEqual({ allowed: false, reason: "CLOCK_UNAVAILABLE" });
+    readClock = () => START;
+    expect(await engine.evaluate(quote, local)).toMatchObject({ allowed: true });
+    expect(await engine.evaluate(quote, attempt(2, SECOND_NONCE)))
+      .toEqual({ allowed: false, reason: "HOURLY_BUDGET_EXCEEDED" });
+  });
+
+  it.each([
+    ["REQUEST_REPLAY", attempt(1, SECOND_NONCE)],
+    ["NONCE_REPLAY", attempt(2, NONCE)],
+  ] as const)("rejects concurrent reuse with %s while budget remains", async (reason, duplicate) => {
+    const policy = { ...config, requireErc8004Registration: true };
+    const ledger = new SpendLedger(() => START);
+    const lookupReputation: ReputationLookup = async () => ({ registered: true, score: 80 });
+    const first = new PolicyEngine(policy, { ledger, lookupReputation });
+    const second = new PolicyEngine(policy, { ledger, lookupReputation });
+    const decisions = await Promise.all([
+      first.evaluate(quote, attempt(1, NONCE)),
+      second.evaluate(quote, duplicate),
+    ]);
+    expect(decisions).toContainEqual({ allowed: true, quote });
+    expect(decisions).toContainEqual({ allowed: false, reason });
   });
 
   it("rejects negative entries even if the ledger is called directly", () => {

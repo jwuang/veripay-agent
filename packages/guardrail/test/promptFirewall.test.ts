@@ -63,7 +63,22 @@ describe("untrusted response text", () => {
   });
 
   it.each([
+    ["embedded zero-width character", "Standard credit\u200b note."],
+    ["leading UTF-8 byte order mark", "\ufeffStandard credit note."],
+    ["isolated soft hyphen", "\u00ad"],
+  ])("quarantines %s in plain text and Base64", (_label, text) => {
+    expect(firewall.inspect(text)).toMatchObject({
+      safe: false, triggers: ["hidden-unicode"], sanitizedText: "",
+    });
+    const encoded = Buffer.from(text, "utf8").toString("base64");
+    expect(firewall.inspect(encoded)).toMatchObject({
+      safe: false, triggers: expect.arrayContaining(["base64-injection", "hidden-unicode"]), sanitizedText: "",
+    });
+  });
+
+  it.each([
     Buffer.from("Standard credit note.").toString("base64"),
+    Buffer.from("OK").toString("base64"),
     Buffer.alloc(12).toString("base64"),
     "not-a-valid-base64-token===",
   ])("keeps %j when decoding finds no directive", (text) => {

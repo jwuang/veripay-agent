@@ -1,0 +1,184 @@
+"""Repository checks for scripts/audit_honesty.sh. Run from the Git root."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+import xml.etree.ElementTree as ET
+
+
+class AuditError(Exception):
+    pass
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def git_paths(*args):
+    return [Path(os.fsdecode(p)) for p in git(*args).split(b"\0") if p]
+
+
+def check_sources():
+    benchmark_code = [f":(glob)benchmarks/**/*.{ext}" for ext in ("py", "ts", "js", "mjs")]
+    production = [":(glob)**/src/**", *benchmark_code]
+    excluded = [f":(exclude,glob)**/{pattern}" for pattern in (
+        "test/**", "tests/**", "__tests__/**", "*.test.*", "*.spec.*", "*.t.sol", "test_*.py", "*_test.py",
+    )]
+    shortcuts = r"TODO|FIXME|stub|placeholder|hard[-_ ]?coded|return[[:space:]]+true[[:space:]]*;[[:space:]]*//"
+    payment_and_proof = ["src/**", "packages/**/src/**", "contracts/src/**", "zkml-service/src/**", *benchmark_code]
+    for view in ("--cached", "--untracked"):
+        for pattern, paths in [(shortcuts, production), (r"Math[[:space:]]*\.[[:space:]]*random\b", payment_and_proof)]:
+            cmd = ["git", "grep", view, "-IilE", "-e", pattern, "--", *paths, *excluded]
+            result = subprocess.run(cmd, stdout=subprocess.PIPE)
+            if result.returncode == 0:
+                raise AuditError(f"forbidden source marker ({view}) in {os.fsdecode(result.stdout).strip()}")
+            if result.returncode != 1:  # Git grep uses 1 for a successful scan with no matches.
+                result.check_returncode()
+    print("Source markers: clean (index and working tree)")
+
+
+# Fingerprints of the two public Anvil example keys, restricted to their labelled lines.
+ANVIL_EXAMPLES = {
+    b"DEPLOYER": "59891c96881dfbcf7d2ddc270b7813e666694fbbffe8ddd2736bf91c1b0e85d4",
+    b"CLIENT": "bca4c2c0761d850f0c403a699280f70f86ab6659a611ada431019203cd66098f",
+}
+HEX_KEY = rb"(?:0x)?[0-9a-fA-F]{64}\b"
+KEY_MATERIAL = re.compile(
+    rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|"
+    rb"(?:(?:private|secret|signer|deployer|wallet|client)[ _-]?key[\w\x22' \t:=-]*|"
+    rb"(?:privateKeyToAccount|new\s+Wallet)\s*\(\s*[\x22']?)" + HEX_KEY
+    + rb"|^\s*[\x22']?" + HEX_KEY + rb"[\x22']?\s*$", re.I,
+)
+
+
+def check_staged_secrets():
+    paths = git_paths("diff", "--cached", "--no-renames", "--name-only", "--diff-filter=ACMT", "-z")
+    for path in paths:
+        name = path.name.lower()
+        example = name == ".env.example"
+        env_file = name == ".env" or name.startswith(".env.")
+        if ((env_file and not example) or path.suffix.lower() in {".key", ".pem", ".p12", ".pfx", ".srs"}
+                or name in {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"}):
+            raise AuditError(f"forbidden staged path: {path}")
+        if git("ls-files", "--stage", "--", str(path)).startswith(b"160000 "):
+            continue  # A submodule entry stores a commit ID, not a file.
+        for number, line in enumerate(git("show", f":{path}").splitlines(), 1):
+            if path == Path(".env.example"):
+                item = re.fullmatch(rb"# LOCAL_ANVIL_ONLY_(DEPLOYER|CLIENT)_PRIVATE_KEY=0x([0-9a-fA-F]{64})", line)
+                if item and hashlib.sha256(bytes.fromhex(item[2].decode())).hexdigest() == ANVIL_EXAMPLES[item[1]]:
+                    continue
+            if KEY_MATERIAL.search(line) or (example and re.search(HEX_KEY, line)):
+                raise AuditError(f"possible private key in staged {path}:{number} (value withheld)")
+    print(f"Staged credentials: checked {len(paths)} changed path(s)")
+
+
+def active_phase():
+    rows = re.findall(r"^- \[([ x~])\] Phase ([0-6])\b", Path("PROGRESS.md").read_text(), re.M)
+    if sorted(int(n) for _, n in rows) != list(range(7)):
+        raise AuditError("PROGRESS.md must track Phase 0 through Phase 6")
+    return max((int(n) for mark, n in rows if mark != " "), default=0)
+
+
+def check_verifier(phase):
+    verifier = Path("contracts/src/Halo2Verifier.sol")
+    if phase < 2 and not verifier.exists() and not Path("zkml-service/src/setup_ezkl.py").exists():
+        print("Halo2Verifier: due in Phase 2")
+        return
+    if not verifier.is_file():
+        raise AuditError(f"missing Phase 2 verifier: {verifier}")
+    lines = len(verifier.read_bytes().splitlines())
+    if lines <= 200:
+        raise AuditError(f"{verifier} has {lines} lines; expected > 200")
+    print(f"Halo2Verifier: {lines} lines")
+
+
+def passed_cases(report):
+    root = ET.parse(report).getroot()
+    cases = list(root.iter("testcase"))
+    problems = ("skipped", "failure", "error", "disabled")
+    for case in cases:
+        for problem in problems:
+            if case.find(problem) is not None:
+                raise AuditError(f"{case.get('name')}: {problem}")
+    for suite in [*root.iter("testsuite"), *root.iter("testsuites")]:
+        for field in ("skipped", "failures", "errors", "disabled"):
+            if int(suite.get(field, 0)) != 0:
+                raise AuditError(f"{suite.get('name', 'suite')}: {field}={suite.get(field)}")
+    if not cases:
+        raise AuditError("empty test report")
+    return len(cases)
+
+
+def run_suite(label, command, cwd, report, *, junit_stdout=False):
+    print(f"$ (cd {cwd} && {shlex.join(command)})", flush=True)
+    start = monotonic()
+    if junit_stdout:
+        with report.open("wb") as output:
+            result = subprocess.run(command, cwd=cwd, stdout=output)
+        if result.returncode:
+            sys.stderr.buffer.write(report.read_bytes())
+        result.check_returncode()
+    else:
+        subprocess.run(command, cwd=cwd, check=True)
+    count = passed_cases(report)
+    print(f"{label}: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
+
+
+def check_suites(phase, temp):
+    files = git_paths("ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate", "-z")
+    packages = {p.parent for p in files if p.name == "package.json" and p.is_file()}
+    vitest = set()
+    for project in packages:
+        scripts = json.loads((project / "package.json").read_text()).get("scripts", {})
+        if "vitest" in scripts.get("test", ""):
+            vitest.add(project)
+    for path in files:
+        if re.search(r"\.(?:test|spec)\.[cm]?[jt]sx?$", path.name):
+            vitest.add(next(parent for parent in path.parents if parent in packages))
+    guardrail = Path("packages/guardrail")
+    if phase >= 1 or (guardrail / "package.json").exists():
+        vitest.add(guardrail)
+    for project in sorted(vitest):
+        report = temp / "vitest.xml"
+        report.unlink(missing_ok=True)
+        run_suite(f"Vitest {project}", ["pnpm", "exec", "vitest", "run", "--allowOnly=false",
+                  "--reporter=default", "--reporter=junit", f"--outputFile.junit={report}"], project, report)
+    if not vitest:
+        print("Vitest: no suite present")
+    python_tests = any(p.is_relative_to("zkml-service") and (p.match("test_*.py") or p.match("*_test.py")) for p in files)
+    if phase >= 2 or python_tests:
+        report = temp / "pytest.xml"
+        run_suite("pytest", ["uv", "run", "--locked", "python", "-m", "pytest", "-v",
+                  f"--junitxml={report}"], "zkml-service", report)
+    else:
+        print("pytest: no project suite present (due in Phase 2)")
+    forge_tests = any(p.is_relative_to("contracts") and p.suffix == ".sol"
+                      and (p.is_relative_to("contracts/test") or p.name.endswith(".t.sol")) for p in files)
+    if phase >= 3 or forge_tests:
+        run_suite("Forge", ["forge", "test", "--junit"], "contracts", temp / "forge.xml", junit_stdout=True)
+    else:
+        print("Forge: no project suite present (due in Phase 3)")
+
+
+def main():
+    check_sources()
+    check_staged_secrets()
+    phase = active_phase()
+    check_verifier(phase)
+    with TemporaryDirectory() as tmp:
+        check_suites(phase, Path(tmp))
+    print("Honesty audit: PASS")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (AuditError, OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"Honesty audit: FAIL: {exc}")

@@ -8,7 +8,7 @@ export const SpendAttemptSchema = z.strictObject({
 
 export const ReputationRecordSchema = z.discriminatedUnion("registered", [
   z.object({ registered: z.literal(false) }),
-  z.object({ registered: z.literal(true), score: z.number().min(0).max(100) }),
+  z.object({ registered: z.literal(true), score: z.number().min(0).max(100), feedbackCount: z.bigint().nonnegative().optional() }),
 ]);
 
 export type SpendAttempt = z.infer<typeof SpendAttemptSchema>;

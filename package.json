@@ -6,9 +6,11 @@
     "pnpm": ">=9"
   },
   "scripts": {
-    "typecheck": "pnpm -r --if-present run typecheck"
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "demo:local": "python3 scripts/demo_local.py"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "tsx": "4.20.6"
   }
 }

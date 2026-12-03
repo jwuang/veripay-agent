@@ -4,7 +4,7 @@
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
-- [ ] Phase 4 — PENDING · 端到端支付
+- [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:09:12+08:00）
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
 
@@ -224,3 +224,49 @@ Honesty audit: PASS
 ```
 
 **自纠与测量边界。** 新事件测试在旧合约上得到 7 通过、2 失败，单次和连续两次验证的日志条数断言分别是 `1 != 2` 和 `2 != 4`。补发证据事件后，原命令 9/9 通过。单独的审计反向实验用 pytest 只选择数据生成测试，拿到了 `1 passed, 22 deselected` 的真实报告。审计列出缺失的两个强制用例并退出 1。累计验收均使用完整套件。受限环境的 asyncio 唤醒探针超时，创建本地 TCP socket 返回 EPERM。获准在本机运行原生 EZKL 和一次性 Anvil 后通过。部署清单写入隔离副本。Phase 3 直接调用代币合约，HTTP 402 支付留在 Phase 4。
+
+## Phase 4 验收
+
+2026-12-03T16:37:49+08:00 从 Phase 3 记录提交 `7bb0a381e008` 开始。新建本地 x402 v2 facilitator、付费 Express 网关及规则驱动的 CLI，协议包锁定为 2.33.0。工作树累计审计于 17:06:31 通过，独立进程的 CLI 实验于 17:08:58 结束，最终五个包严格类型检查于 17:09:12 通过。以下时间均为 UTC+08:00。
+
+| 累计检查 | 实测结果 | 命令墙钟 |
+| --- | --- | ---: |
+| `pnpm install --frozen-lockfile --offline --store-dir .cache/pnpm/store` | 离线冻结锁文件复验通过。沙箱内 pnpm 的操作锁目录只读，获准后原命令退出 0 | 0.640 s |
+| `pnpm -r --if-present run typecheck` | shared、guardrail、local-facilitator、server-gateway、client-agent 全部通过，含第三方声明检查 | 158.708 s |
+| 导入 torch、ezkl、fastapi；Forge、Anvil 版本 | EZKL 23.0.5，Forge 和 Anvil 均为 1.10.1 | 导入 32.849 s，Foundry 版本 2.002 s |
+| `uv run python src/train_and_export.py` | 6,553 条训练、1,639 条留出，准确率 0.8804148871，ROC AUC 0.9562490217 | 50.665 s |
+| `uv run python src/setup_ezkl.py` | 重建并验真，`verified=true`。样本 prove 3,289.569 ms，native verify 61.069 ms | 16.477 s |
+| `pnpm --filter @veripay/guardrail test` | 4 个文件，117/117 通过 | 6.179 s |
+| `uv run pytest -v` | 23/23 通过，含真实证明与一字节篡改 | 27.787 s |
+| `forge test -vv --gas-report` | 34/34 通过，4 套，0 跳过。有效包 staticcall 472,173 Gas，改变公开输入 472,088 Gas | 0.878 s |
+| `pnpm run demo:local` | 4 个规定场景、1 笔独立购买、2 次拒绝名单重试、1 次低信誉拒付，共 8 项通过 | 72.874 s |
+| 分进程 CLI 学习实验 | 四次调用的退出码依次为 2、0、2、2。逐次读取双方的真实余额 | 134.622 s |
+| `bash scripts/audit_honesty.sh` 工作树运行 | 11 项审计自测、117 项 Vitest、23 项 pytest、34 项 Forge、8 项 Anvil HTTP 检查。193 项全部通过，0 跳过 | 73.865 s |
+
+耗时包含进程启动与退出，部分独立命令同时运行。部署编译、服务就绪及资源清理计入 demo 总墙钟。重建使用已缓存的公共 SRS，proof 3,072 字节、官方编码 calldata 3,684 字节、公开实例 14 个，生成的 Solidity 共 1,427 行。所有支付均发生在环回地址的一次性 Anvil，链 ID 31337。
+
+### 真实付款、验证与计分
+
+下表固定使用 17:03:16–17:04:29 的独立 `pnpm run demo:local` 输出。结算、验证和反馈三列来自不同交易的 `receipt.gasUsed`。验证段取自 ValidationRegistry，包含在同笔验证交易内。逐案耗时从客户端发现身份开始，到反馈回执读回或策略拒绝为止。部署与注册另有 6 笔成功回执，合计 6,537,350 Gas。
+
+| 请求 | HTTP / 授权签名数 | 原生 / 链上 | 结算 Gas | 验证交易 Gas（验证段） | 反馈 Gas | 逐案耗时 | 链上评价数 / 均分 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 正常购买 | 402→200 / 1 | 真 / 真 | 82,538 | 636,526（480,270） | 101,787 | 5,809.063 ms | 1 / 100 |
+| 超额报价 | 402 / 0 | 签名前拦截 | 0 | 0 | 0 | 79.099 ms | 1 / 100 |
+| 独立买方正常购买 | 402→200 / 1 | 真 / 真 | 65,426 | 636,526（480,270） | 67,587 | 3,597.134 ms | 2 / 100 |
+| 证明末字节翻转 | 402→200 / 1 | 假 / 假 | 65,438 | 176,269（20,110） | 64,835 | 2,765.123 ms | 3 / 66 |
+| 备注触发防火墙 | 402→200 / 1 | 真 / 真 | 65,438 | 636,502（480,270） | 64,871 | 2,754.197 ms | 4 / 50 |
+
+每个付费请求各命中 facilitator 的 HTTP `/verify` 和 `/settle` 一次。客户端在代币回执中核对 `Transfer` 和该笔 EIP-3009 nonce 的 `AuthorizationUsed`。首笔 `balanceOf` 为买方 100,000 → 90,000、收款方 0 → 10,000。其余三笔付款各自的余额变化也是 −10,000 / +10,000，收款方最终为 40,000。超额报价两方均变化 0。正常付款的本地交易为 `0x8a984bb9d27f835d4b3a8eeadc92c31f9738e4fd53c8d9c1fef293b0ca88723f`，对应的验证交易为 `0xe366c6a784f97d11de6762a473737e31ccf343fc31f9c0491c570e8d33276ebf`。
+
+两次有害响应都在 upfront 结算后被拒绝，客户端向注册表写入 0 分，并将收款方加入该买方的磁盘拒绝名单。两位买方分别重开后，均收到 `RECIPIENT_BLOCKED`。均分降到 50 时，仍信任该收款方的独立买方收到 `REPUTATION_BELOW_MINIMUM`。这三次均只收到 402，签名数为 0，facilitator 调用、余额和信誉均无变化。
+
+```text
+Tests  117 passed (117)
+Ran 4 test suites in 55.95ms (144.50ms CPU time): 34 tests passed, 0 failed, 0 skipped (34 total tests)
+Phase 4 E2E: 4 required scenarios, 1 independent purchase, 3 blocked retries, 0 skipped
+Anvil HTTP E2E: 8 passed, 0 skipped (28.355s wall)
+Honesty audit: PASS
+```
+
+**自纠与边界。** 首次安装的注册表查询在沙箱中遇到 DNS 失败，获准后使用项目缓存完成安装。类型检查暴露 SDK 的只读 resource 字段、viem signer 方法签名、以及可空验真值与布尔返回类型的不匹配。按实际安装版本适配后恢复了五个包的完整声明检查。初版演示在零分门槛下跑通，复核后把冷启动限定为清单中受信、已登记且链上零评价的本地收款方，后续按同一 60 分门槛判断。独立买方的好评对应真实的第二次付款、双重验真和反馈事件。预算窗口与 request ID 查重限定在单个代理实例，拒绝名单可跨进程保留。本轮验收覆盖本地链。Base Sepolia 的配置入口保留到后续测试网验收。[Phase 4 中文学习指南](learning/phase-4-guide.md)

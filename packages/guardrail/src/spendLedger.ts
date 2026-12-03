@@ -5,7 +5,7 @@ const DAY_MS = 24 * HOUR_MS;
 
 export class SpendLedger {
   private entries: { atMs: number; amount: bigint }[] = [];
-  private readonly requests = new Set<string>();
+  private readonly requests = new Map<string, string | undefined>();
   private readonly nonces = new Set<string>();
   private lastAtMs = -1;
 
@@ -43,8 +43,21 @@ export class SpendLedger {
     if (daily > dailyCap) return "DAILY_BUDGET_EXCEEDED";
 
     this.entries.push({ atMs: now, amount });
-    this.requests.add(attempt.requestId);
+    this.requests.set(attempt.requestId, attempt.nonce);
     if (attempt.nonce) this.nonces.add(attempt.nonce);
+    return null;
+  }
+
+  // x402 generates the nonce after the request budget is reserved, just before signing.
+  bindNonce(input: SpendAttempt): SpendRejection | null {
+    const parsed = SpendAttemptSchema.safeParse(input);
+    if (!parsed.success || !parsed.data.nonce) return "INVALID_RESERVATION";
+    const { requestId, nonce } = parsed.data;
+    if (!this.requests.has(requestId)) return "INVALID_RESERVATION";
+    if (this.requests.get(requestId) !== undefined) return "REQUEST_REPLAY";
+    if (this.nonces.has(nonce)) return "NONCE_REPLAY";
+    this.requests.set(requestId, nonce);
+    this.nonces.add(nonce);
     return null;
   }
 }

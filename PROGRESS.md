@@ -2,7 +2,7 @@
 
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
-- [ ] Phase 2 — PENDING · 模型与 EZKL 证明
+- [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
 - [ ] Phase 3 — PENDING · 合约与链上验证
 - [ ] Phase 4 — PENDING · 端到端支付
 - [ ] Phase 5 — PENDING · 定量实验
@@ -85,3 +85,44 @@ Honesty audit: PASS
 **自纠记录。** 对同一条备注做明文和 Base64 对照时，旧防火墙在零宽字符、前导 BOM 两例上错误放行，整套结果是 94 通过、2 失败。保留 BOM 并检查解码后的 Unicode 格式字符后，原命令通过 96/96。继续测最短候选时，单文件有 1 例失败。调整扫描长度覆盖两字节 UTF-8 字符后，同一命令通过 37/37，普通短文本和二进制零字节的对照仍通过。新增时钟测试表曾触发 TypeScript `TS7024`，补上 `[string, () => number][]` 类型后重新通过两个包的严格类型检查。
 
 **验收边界。** 审计从 Phase 1 起要求 guardrail 的 JUnit 报告包含至少 20 个实际执行的用例。注册与信誉数据经可注入接口提供。预算和防重放限定于同一进程内共享的每钱包账本，文本检查处理单个字段及一层连续 Base64。学习实验在临时副本中分别观察到 `SINGLE_REQUEST_BUDGET_EXCEEDED` 和带 `hidden-unicode` 的隔离结果。[Phase 1 中文学习指南](learning/phase-1-guide.md)
+
+## Phase 2 验收
+
+2026-12-03T13:18:11+08:00 开始，累计审计于 2026-12-03T14:01:34+08:00 通过。本阶段交付固定权重的 12→32→16→2 ReLU 模型、opset-10 静态 ONNX 导出、真实 Halo2 证明、生成的 Solidity 验证器，以及三个 FastAPI 接口。下表为本机命令墙钟时间，包含进程启动和退出。
+
+| 检查 | 实测结果 | 墙钟耗时 |
+| --- | --- | ---: |
+| `pnpm -r --if-present run typecheck` | shared、guardrail 通过 | 47.648 s |
+| `forge --version && anvil --version` | 两者均为 1.10.1 | 0.544 s |
+| `pnpm --filter @veripay/guardrail test` | 98/98 通过，Vitest 内部计时 2.47 s | 5.019 s |
+| `uv run python -c "import torch, ezkl, fastapi; print(ezkl.__version__)"` | EZKL 23.0.5，退出 0 | 32.919 s |
+| `uv run python src/train_and_export.py` | 6,553 条训练，1,639 条留出，准确率 0.8804148871，ROC AUC 0.9562490217 | 151.560 s |
+| `uv run python src/setup_ezkl.py` | 从 ONNX 重新构建到发布，公共 SRS 已缓存，原生验证返回 True | 45.065 s |
+| `uv run pytest -v` | 23/23 通过，pytest 内部计时 32.77 s | 39.354 s |
+| 两个学习实验 | 真实证明单字节变更被拒绝，同一量化格通过，相邻格被拒绝 | 17.251 s |
+| Uvicorn 本地 HTTP | `/health` 以及两对推理与验证响应均为 HTTP 200，验真结果依次为 True、False | 11.811 s |
+| `bash scripts/audit_honesty.sh` | 检查 12 个暂存文件，9 项审计自测、98 项 Vitest、23 项 pytest 全通过，0 跳过 | 80.477 s |
+| 从独立临时目录重训、重建与交叉验真 | 相同训练指标与 ONNX 摘要，重新生成的 VK、Solidity 与原件逐字节一致，新 proof 经原 VK 验证为 True | 61.531 s |
+
+**模型与证明。** 种子 42，留出集中 553 条高风险样本，分类正确 1,443/1,639。指标来自 PyTorch 对合成标签的预测。ONNX 的 SHA-256 为 `60d68cdcffc5d61d0a5a50e5aa4c0f3c87b98edb0ee59f0fc1e4f922151c4499`。输入与权重量化尺度均为 8，电路使用 2,746 行，`logrows=12`。本次 setup 样本的 `ezkl.prove` 单次计时 **2,081.530 ms**，原生 `ezkl.verify` 单次计时 **59.261 ms**。另外两个 HTTP 请求的 prover 分别为 3,488.870 ms 和 2,890.190 ms。上述数字保留各自的测量场景。
+
+原始 proof **3,072 字节**，官方编码 calldata **3,684 字节**，公开实例 **14 个**。EZKL 自动生成的 `contracts/src/Halo2Verifier.sol` 有 **1,427 行**，与本代产物逐字节相同，源码 SHA-256 为 `15ef3b5686605a83d31027dcabbf02b577d04447e3a526b3ee125ce623faa1b2`。**Gas 为 N/A**，本阶段生成了验证器与调用数据，实际 EVM 调用和 Gas 报告属于 Phase 3。
+
+**环境与自纠。** 首次同步依赖在沙箱内遇到 DNS 限制，联网同步安装了 20 个包，随后 `uv sync --locked --offline` 报告解析 45 个包、检查本平台 42 个已安装包。初始分解参数校准为 `logrows=15`，改用四位 base-256 分解后为 12，两次报告的校准平均绝对误差均为 0.017909117。两次受限环境的 setup 在获取 SRS 时等待，已中止，未发布部分产物。探针中，0.2 秒后跨线程提交的回调在 2 秒定时器唤醒时才返回。经授权取回官方 kzg12.srs（524,548 字节），其 SHA-256 与 EZKL 内置公共参数表一致，在标准本机环境重新执行完整 setup 和测试。PyTorch 对使用旧导出器发出弃用提示，生成的静态 opset-10 图通过 ONNX checker。实际完成验收的环境使用 Python 3.11.15、EZKL 23.0.5、CPU PyTorch 2.15.0 和原生 solc 0.8.28。
+
+**正反例。** 原生测试重新生成 proof，先验真，再只改变 JSON 中末个证明字节的一个数字，保证文件和解码后的证明都恰好相差一个字节。对照实验还验证了把请求首项从 0.42 改为同格的 0.421875 或下一格的 0.42578125。独立 HTTP 接口检查能拒绝被替换的预测、概率、公开输出、模型标识或 calldata。[Phase 2 中文学习指南](learning/phase-2-guide.md)
+
+```text
+EZKL rejection: Failed to run verify: [halo2] Multi-opening proof was invalid
+native valid=True, changed JSON bytes=1, changed proof bytes=1, rejected=True, prove=4123.8 ms
+same proof, feature[0]=0.421875, verified=True
+same proof, feature[0]=0.42578125, verified=False
+23 passed in 32.77s
+Staged credentials: checked 12 changed path(s)
+Halo2Verifier: 1427 lines
+Vitest packages/guardrail: 98 passed, 0 skipped (12.034s wall)
+pytest: 23 passed, 0 skipped (65.136s wall)
+Honesty audit: PASS
+```
+
+按用例去重，累计通过 **130 项**。原样生成的 Solidity 第 7、208 行含上游行末空格，`git diff --cached --check` 对这两行返回 2。手写文件的空白检查通过，导出的合约保留与 EZKL 原件一致的字节和摘要。

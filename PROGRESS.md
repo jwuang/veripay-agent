@@ -4,7 +4,7 @@
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
-- [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:09:12+08:00）
+- [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:12:52+08:00）
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
 
@@ -228,6 +228,8 @@ Honesty audit: PASS
 ## Phase 4 验收
 
 2026-12-03T16:37:49+08:00 从 Phase 3 记录提交 `7bb0a381e008` 开始。新建本地 x402 v2 facilitator、付费 Express 网关及规则驱动的 CLI，协议包锁定为 2.33.0。工作树累计审计于 17:06:31 通过，独立进程的 CLI 实验于 17:08:58 结束，最终五个包严格类型检查于 17:09:12 通过。以下时间均为 UTC+08:00。
+
+验收提交 `db4d39391be91ee1f6a97e5bb2677e722ec2513a913023fd1e35a60bf57f3795`，提交时间为 2026-12-03T17:13:16+08:00。提交前对全部 34 个暂存文件执行 `bash scripts/audit_honesty.sh`，17:12:05.066–17:12:52.494 共 **47.428 s**。193 项通过、0 跳过，审计报告 `Honesty audit: PASS`。其中 Vitest 3.506 s、pytest 22.084 s、Forge 0.672 s、8 项 Anvil HTTP 检查 19.410 s。
 
 | 累计检查 | 实测结果 | 命令墙钟 |
 | --- | --- | ---: |

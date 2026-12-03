@@ -99,7 +99,7 @@ def check_verifier(phase):
     print(f"Halo2Verifier: {lines} lines")
 
 
-def passed_cases(report):
+def passed_cases(report, minimum_cases=1):
     root = ET.parse(report).getroot()
     cases = list(root.iter("testcase"))
     problems = ("skipped", "failure", "error", "disabled")
@@ -111,12 +111,12 @@ def passed_cases(report):
         for field in ("skipped", "failures", "errors", "disabled"):
             if int(suite.get(field, 0)) != 0:
                 raise AuditError(f"{suite.get('name', 'suite')}: {field}={suite.get(field)}")
-    if not cases:
-        raise AuditError("empty test report")
+    if len(cases) < minimum_cases:
+        raise AuditError(f"expected at least {minimum_cases} executed test case(s), found {len(cases)}")
     return len(cases)
 
 
-def run_suite(label, command, cwd, report, *, junit_stdout=False):
+def run_suite(label, command, cwd, report, *, junit_stdout=False, minimum_cases=1):
     print(f"$ (cd {cwd} && {shlex.join(command)})", flush=True)
     start = monotonic()
     if junit_stdout:
@@ -127,7 +127,7 @@ def run_suite(label, command, cwd, report, *, junit_stdout=False):
         result.check_returncode()
     else:
         subprocess.run(command, cwd=cwd, check=True)
-    count = passed_cases(report)
+    count = passed_cases(report, minimum_cases)
     print(f"{label}: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
 
@@ -148,8 +148,10 @@ def check_suites(phase, temp):
     for project in sorted(vitest):
         report = temp / "vitest.xml"
         report.unlink(missing_ok=True)
+        minimum_cases = 20 if phase >= 1 and project == guardrail else 1
         run_suite(f"Vitest {project}", ["pnpm", "exec", "vitest", "run", "--allowOnly=false",
-                  "--reporter=default", "--reporter=junit", f"--outputFile.junit={report}"], project, report)
+                  "--reporter=default", "--reporter=junit", f"--outputFile.junit={report}"],
+                  project, report, minimum_cases=minimum_cases)
     if not vitest:
         print("Vitest: no suite present")
     python_tests = any(p.is_relative_to("zkml-service") and (p.match("test_*.py") or p.match("*_test.py")) for p in files)

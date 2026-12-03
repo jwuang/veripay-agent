@@ -3,7 +3,7 @@
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
-- [~] Phase 3 — IN_PROGRESS · 合约与链上验证（2026-12-03T14:45:07+08:00）
+- [x] Phase 3 — VERIFIED · 合约与链上验证（2026-12-03T15:05:35+08:00）
 - [ ] Phase 4 — PENDING · 端到端支付
 - [ ] Phase 5 — PENDING · 定量实验
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
@@ -133,6 +133,8 @@ Honesty audit: PASS
 
 2026-12-03T14:45:07+08:00 开始。实现本地 `MockUSDC`、Identity / Reputation / Validation 注册表，以及把 EZKL calldata 原样交给 Halo2 验证器的 Hook。部署脚本在链 ID `31337` 导出六个合约地址与一个示例 provider。下表的耗时为命令墙钟时间，除非另行注明。
 
+验收提交 `d425267299149d1e65a772124864f13fd0b1bf3b464885c9ff7d1b0c5d1e8545`，提交时间 2026-12-03T15:06:07+08:00。对该提交的全部 18 个暂存文件运行的反作弊审计于 2026-12-03T15:05:35+08:00 通过。按用例去重，Phase 0–3 累计 **164 项通过，0 跳过**。
+
 | 检查 | 实测结果 | 墙钟耗时 |
 | --- | --- | ---: |
 | `pnpm -r --if-present run typecheck` | shared、guardrail 通过 | 22.458 s |
@@ -145,6 +147,7 @@ Honesty audit: PASS
 | `forge test -vv --gas-report` | 33/33 通过，0 跳过。四套用例分别为代币 12、身份及部署入口 7、信誉 6、ZK 8 | 1.515 s |
 | Anvil 本地部署与真实交易 | 部署 7.870 s，6/6 回执成功，六个地址均有 runtime bytecode | 11.103 s |
 | 两个隔离学习实验 | 修改过期边界和撤掉 proof byte mutation 后，各让对应的真实测试按预期失败 | 19.321 s |
+| `bash scripts/audit_honesty.sh` | 10 项审计自测、98 项 Vitest、23 项 pytest、33 项 Forge 全通过 | 47.355 s |
 
 2026-12-03T15:00:05+08:00 至 15:00:16+08:00 使用一次性 loopback Anvil。部署与首次 agent 注册合计 **6,522,448 Gas**。下表的回执耗时从 `eth_sendTransaction` 开始，到 `eth_getTransactionReceipt` 返回已挖出的回执为止，包括轮询，均为单次本地观测。
 
@@ -159,6 +162,16 @@ Honesty audit: PASS
 
 Anvil 实际调用 `balanceOf`，付款方 `100,000 → 90,000`、收款方 `0 → 10,000`，差值恰为 `−10,000 / +10,000` 个最小单位。重复提交同一授权 revert。owner 自评在 RPC 核验中 revert，独立付款者评分后摘要为 1 条、100 分。Forge 另确认 owner 与不同地址的已验证 payee 均无法自评。Phase 3 的转账实测不含 HTTP 402，端到端支付留在 Phase 4。
 
-**自纠。** 固定版本依赖的首次下载因受限环境 DNS 失败，在获准的本机环境重试后成功。累计复验时，受限环境的 EZKL setup 停在 SRS 校验处，受限的 pytest 停在 FastAPI TestClient 用例，均中止等待，用相同命令在本机复跑。Anvil 首次烟测在提交后立即读回执得到 `null`，改为有截止时间的轮询后复跑通过。隔离实验的首次测试选择器忽略了 Forge 名称尾部的 `()`，修正选择器后才记录上述两个预期失败。各问题未触发五次熔断，正式用例无修改、无跳过。
+**自纠。** 固定版本依赖的首次下载因受限环境 DNS 失败，在获准的本机环境重试后成功。累计复验时，受限环境的 EZKL setup 停在 SRS 校验处，受限的 pytest 停在 FastAPI TestClient 用例，均中止等待，用相同命令在本机复跑。Anvil 首次烟测在提交后立即读回执得到 `null`，改为有截止时间的轮询后复跑通过。隔离实验的首次测试选择器忽略了 Forge 名称尾部的 `()`，修正选择器后才记录上述两个预期失败。各问题未触发五次熔断，未以删除用例、降低断言或跳过测试绕过失败。审计还在独立项目上读入实际含 `<skipped/>` 的 Forge JUnit，确认即使 Forge 退出为 0，审计也会拒绝该报告。
+
+```text
+Ran 10 tests in 1.641s
+Staged credentials: checked 18 changed path(s)
+Halo2Verifier: 1427 lines
+Vitest packages/guardrail: 98 passed, 0 skipped (13.931s wall)
+pytest: 23 passed, 0 skipped (28.168s wall)
+Forge: 33 passed, 0 skipped (1.517s wall)
+Honesty audit: PASS
+```
 
 [Phase 3 中文学习指南](learning/phase-3-guide.md)

@@ -1,0 +1,127 @@
+:root {
+  color-scheme: light;
+  font-family: Barlow, "Segoe UI", sans-serif;
+  color: #172f44;
+  background: #f4f7fa;
+  font-synthesis: none;
+  --ink: #16334c;
+  --teal: #216e72;
+  --line: #d5e0e8;
+  --quiet: #486174;
+  --mono: "IBM Plex Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; font-size: 17px; line-height: 1.45 }
+button, select { font: inherit }
+a { color: #245783; text-underline-offset: .18em }
+:focus-visible { outline: 3px solid #ae6205; outline-offset: 3px }
+.wrap { width: min(1120px, calc(100% - 80px)); margin: auto }
+.mast { background: #fff; border-bottom: 1px solid var(--line) }
+.mast-in, nav, .brand, .title-line, .connection, .section-title, .chart-title, .legend { display: flex; align-items: center }
+.mast-in, .title-line, .section-title, .chart-title { justify-content: space-between; gap: 16px }
+.mast-in { min-height: 68px }
+.brand { gap: 10px; color: var(--ink); font-size: 24px; text-decoration: none; letter-spacing: -.04em }
+.brand i { display: block; width: 27px; height: 28px; background: var(--teal); clip-path: polygon(0 14%,35% 14%,47% 46%,74% 0,100% 0,52% 100%,35% 100%) }
+nav { gap: clamp(12px, 3vw, 34px) }
+nav a { text-decoration: none; color: var(--ink); font-weight: 600 }
+nav a:hover { text-decoration: underline }
+.title-line { margin: 38px 0 24px }
+h1,h2,h3,p { margin: 0 }
+h1 { font-size: clamp(38px,5vw,64px); letter-spacing: -.055em; line-height: 1.06 }
+.title-line p { margin-top: 10px; color: var(--quiet) }
+.connection { gap: .55rem; white-space: nowrap; color: var(--quiet); font-size: 15px }
+.connection i { width: 9px; height: 9px; background: #9b8148; border-radius: 50% }
+.connection.live i { background: var(--teal); outline: 3px solid #d6eae8 }
+.warning { padding: 10px 14px; background: #fff1ca; color: #714804; margin-bottom: 12px }
+.desk { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); border-radius: 12px; overflow: hidden; border: 1px solid #bdd0db; background: #fff }
+.console { padding: clamp(20px, 3vw, 35px) }
+h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.035em }
+.console > p { color: var(--quiet); margin-top: 7px }
+.actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 22px 0 13px }
+.actions button { background: #f6f8fb; border: 1px solid #b8c9d5; text-align: left; min-height: 74px; border-radius: 5px; padding: 10px; color: var(--ink); cursor: pointer }
+.actions button.control { background: var(--teal); color: white; border-color: var(--teal) }
+.actions button span, .actions button small { display: block }
+.actions button span { font-weight: 700; line-height: 1.2 }
+.actions button small { font-size: 13px; margin-top: 4px }
+.actions button:hover:enabled { box-shadow: inset 0 -3px 0 currentColor }
+.actions button:disabled { cursor: default; opacity: .65 }
+.console .run-status { font-size: 14px; min-height: 1.45em }
+.chain { background: var(--ink); color: #fff; padding: 23px clamp(16px, 2.4vw, 32px); display: flex; flex-direction: column; justify-content: center }
+.chain-label { color: #d0e8eb; font-size: 16px }
+.chain strong { font: 400 clamp(32px, 4vw, 52px)/1.15 var(--mono); letter-spacing: -.07em }
+.chain dl { margin: 16px 0 0; border-top: 1px solid #496175; padding-top: 7px }
+.chain dl div { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; font-size: 14px }
+.chain dd { font-family: var(--mono); margin: 0 }
+.section { margin: 36px 0; scroll-margin-top: 20px }
+.section-title { margin-bottom: 14px; flex-wrap: wrap }
+.section-title > span, .source { color: var(--quiet); font-size: 15px }
+.log,.table-wrap,.bench,.empty { background: white }
+.log,.table-wrap,.bench { border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.empty { padding: 22px 20px; color: var(--quiet) }
+.receipt { border-left: 4px solid var(--quiet) }
+.receipt + .receipt { border-top: 1px solid var(--line) }
+.receipt.accepted { border-left-color: var(--teal) }
+.receipt.blocked { border-left-color: #ac6d18 }
+.receipt.rejected { border-left-color: #9a4260 }
+.receipt summary { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .6fr) 85px; align-items: center; gap: 12px; padding: 11px 18px; cursor: pointer }
+.receipt summary { position: relative; padding-right: 42px }
+.receipt summary::after { content: "+"; position: absolute; right: 15px; color: var(--quiet); font: 16px var(--mono) }
+.receipt[open] summary::after { content: "−" }
+.receipt summary:hover, .receipt[open] summary { background: #edf3f6 }
+.receipt-main { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
+.receipt-name { font-weight: 600 }
+.receipt code, .receipt time, .wallet, .hashes dd { font: 400 12px var(--mono) }
+.receipt code, .receipt time { color: var(--quiet) }
+.outcome { font-size: 15px }
+.receipt.accepted .outcome { color: #11605f }
+.receipt.blocked .outcome { color: #78470a }
+.receipt.rejected .outcome { color: #89334e }
+.receipt-body { padding: 4px 18px 13px }
+.fields { display: flex; flex-wrap: wrap; gap: 12px 26px }
+.fields dt, .hashes dt { color: var(--quiet); font-size: 14px }
+.fields dd, .hashes dd { margin: 2px 0 }
+.hashes { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 6px 16px; align-items: baseline }
+.hashes dd { overflow-wrap: anywhere }
+.table-wrap { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px }
+th,td { padding: 12px 14px; white-space: nowrap }
+th { background: #e8eff4; color: #37546a }
+tbody tr + tr { border-top: 1px solid var(--line) }
+.bench { padding: 20px clamp(16px, 3vw, 32px) }
+h3 { font-size: 23px; letter-spacing: -.025em }
+.chart-title { flex-wrap: wrap }
+.chart-title label { color: var(--quiet); font-size: 15px }
+select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color: var(--ink); background: #fff }
+.legend { gap: 18px; margin: 16px 0 0; font-size: 14px; color: var(--quiet) }
+.legend span::before { content: ""; background: var(--teal); width: 10px; height: 10px; display: inline-block; margin-right: 6px }
+.legend span + span::before { background: #4264aa }
+.chart { width: 100%; height: 240px; font-size: 13px }
+.source { margin: 6px 0 18px }
+.figures { border-top: 1px solid var(--line); padding-top: 12px }
+.figures summary { cursor: pointer; font-weight: 600 }
+.figures button { margin: 10px 5px 0 0; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer }
+.figures button[aria-pressed="true"] { border-color: var(--teal); color: #12535a; background: #e6f3f1 }
+.figures img { display: block; width: min(100%, 850px); margin: auto }
+@media (max-width: 780px) {
+  .wrap { width: calc(100% - 34px) }
+  .actions { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .actions button { min-height: 62px }
+  .desk { grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr) }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px }
+  .mast-in { min-height: 55px }
+  nav { gap: 10px; font-size: 14px }
+  .brand { font-size: 21px; gap: 5px }
+  .brand i { width: 20px }
+  .title-line { flex-direction: column; align-items: start; margin: 24px 0 15px; gap: 10px }
+  .desk { grid-template-columns: 1fr }
+  .chain { display: grid; grid-template-columns: 1fr 1.4fr; column-gap: 12px; padding: 12px 20px }
+  .chain strong { grid-area: 2/1 }
+  .chain dl { grid-area: 1/2/3/3; margin: 0; padding: 0; border: 0 }
+  .section { margin: 26px 0 }
+  .receipt summary { grid-template-columns: 1fr auto; gap: 3px 8px }
+  .receipt-main { grid-column: 1/-1 }
+  .hashes { display: block }
+  .hashes dd { margin-bottom: 6px }
+}

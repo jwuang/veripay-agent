@@ -13,6 +13,7 @@ type Evidence = {
   http: number[]; signatures: number; reputationBefore?: number; settlementGas?: number; validationGas?: number;
   verifierGas?: number; feedbackGas?: number; nativeValid?: boolean; onchainValid?: boolean; reportedProveMs?: number;
   requestHash?: Hash; validationTx?: Hash; feedbackTx?: Hash;
+  firewallRules?: string[];
 };
 
 export type TimedStep = "discovery" | "policyLookup" | "policyTotal" | "onchainVerify";
@@ -124,6 +125,9 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
           return signed;
         } },
         onPolicyEvaluated: (ms) => options.observe?.("policyTotal", ms),
+        onFirewallHit: (field, triggers) => {
+          (evidence.firewallRules ??= []).push(...triggers.map(trigger => field + "/" + trigger));
+        },
         onResponse: (status) => evidence.http.push(status), confirmSettlement, verifyProof,
       }, requestId);
       if (result.status !== "blocked") {

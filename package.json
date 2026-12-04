@@ -8,6 +8,9 @@
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
     "demo:local": "python3 scripts/demo_local.py",
+    "dashboard:local": "pnpm --filter @veripay/dashboard build && python3 scripts/demo_local.py --dashboard",
+    "dashboard:e2e": "python3 scripts/demo_local.py --dashboard-test",
+    "deploy:sepolia": "python3 scripts/deploy_sepolia.py",
     "bench:zkml": "uv run --project zkml-service --locked python benchmarks/run_zkml_bench.py",
     "bench:security": "tsx benchmarks/run_security_bench.ts",
     "bench:plots": "uv run --project zkml-service --locked python benchmarks/plot_results.py"

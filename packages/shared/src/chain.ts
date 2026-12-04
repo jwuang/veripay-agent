@@ -8,6 +8,9 @@ export const tokenAbi = parseAbi([
   "event AuthorizationUsed(address indexed authorizer,bytes32 indexed nonce)",
 ]);
 export const identityAbi = parseAbi([
+  "function register(string) returns (uint256)",
+  "function agentWallet(uint256) view returns (address)",
+  "event Registered(uint256 indexed agentId,string agentURI,address indexed owner)",
   "function getAgentByWallet(address) view returns (uint256 agentId,string uri,bool exists)",
 ]);
 export const reputationAbi = parseAbi([

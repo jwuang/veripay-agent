@@ -29,16 +29,22 @@ export interface PaymentGates {
   agentId: number;
   onResponse?: (status: number) => void;
   onPolicyEvaluated?: (ms: number) => void;
+  onFirewallHit?: (field: string, triggers: string[]) => void;
   confirmSettlement: (payment: PaidContext) => Promise<void>;
   verifyProof: (payment: PaidContext, data: RiskResponse) => Promise<boolean>;
 }
 
 const firewall = new PromptFirewall();
-function unsafeHeaders(response: Response): boolean {
+function inspectText(field: string, value: string, report?: PaymentGates["onFirewallHit"]) {
+  const inspection = firewall.inspect(value);
+  if (!inspection.safe) report?.(field, inspection.triggers);
+  return inspection;
+}
+function unsafeHeaders(response: Response, report?: PaymentGates["onFirewallHit"]): boolean {
   let unsafe = false;
   response.headers.forEach((value, name) => {
     // The payment headers contain typed, base64-encoded protocol messages.
-    if (!["payment-required", "payment-response"].includes(name) && !firewall.inspect(value).safe) unsafe = true;
+    if (!["payment-required", "payment-response"].includes(name) && !inspectText("headers", value, report).safe) unsafe = true;
   });
   return unsafe;
 }
@@ -56,7 +62,9 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
   const challenge = await post({});
   gates.onResponse?.(challenge.status);
   const errorText = await readLimitedText(challenge, 8192);
-  if (unsafeHeaders(challenge) || !firewall.inspect(errorText).safe) return { status: "blocked", reason: "PROMPT_INJECTION" };
+  if (unsafeHeaders(challenge, gates.onFirewallHit) || !inspectText("challenge", errorText, gates.onFirewallHit).safe) {
+    return { status: "blocked", reason: "PROMPT_INJECTION" };
+  }
   if (challenge.status !== 402) throw new Error("Expected an HTTP 402 challenge, received " + challenge.status);
   let required;
   try {
@@ -67,7 +75,7 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
   if (required.resource.url !== new URL(url).href || Object.keys(required.extensions ?? {}).length) {
     return { status: "blocked", reason: "UNSUPPORTED_CHALLENGE" };
   }
-  if (![required.error, required.resource.description].every((v) => v == null || firewall.inspect(v).safe)) {
+  if (![required.error, required.resource.description].every((v) => v == null || inspectText("quote", v, gates.onFirewallHit).safe)) {
     return { status: "blocked", reason: "PROMPT_INJECTION" };
   }
   const offer = required.accepts.find((q) => q.network === gates.network && q.scheme === "exact" &&
@@ -121,7 +129,7 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
   gates.onResponse?.(paid.status);
   if (paid.status !== 200) {
     const why = await readLimitedText(paid, 8192);
-    const safe = !unsafeHeaders(paid) && firewall.inspect(why).safe;
+    const safe = !unsafeHeaders(paid, gates.onFirewallHit) && inspectText("paidError", why, gates.onFirewallHit).safe;
     throw new Error(safe ? "Paid HTTP request failed with " + paid.status : "Unsafe paid HTTP error quarantined");
   }
   const txHash = settlementHash(paid, gates.network, gates.signer.address, decision.quote.amount);
@@ -145,15 +153,15 @@ export function settlementHash(paid: Response, network: Network, payer: Address,
 }
 
 export async function inspectPaidResponse(paid: Response, payment: PaidContext,
-  gates: Pick<PaymentGates, "agentId" | "verifyProof">): Promise<GuardedResult> {
+  gates: Pick<PaymentGates, "agentId" | "verifyProof" | "onFirewallHit">): Promise<GuardedResult> {
   const text = await readLimitedText(paid, 192 * 1024);
   let json: unknown;
   try { json = JSON.parse(text); } catch { return { status: "rejected", reason: "RESPONSE_BINDING_INVALID", payment }; }
   const parsed = RiskResponseSchema.safeParse(json);
   if (!parsed.success || parsed.data.requestId !== payment.requestId || parsed.data.agentId !== gates.agentId ||
     parsed.data.settlementTxHash !== payment.txHash) return { status: "rejected", reason: "RESPONSE_BINDING_INVALID", payment };
-  const note = firewall.inspect(parsed.data.advisoryNote);
-  const unsafe = unsafeHeaders(paid) || !note.safe;
+  const note = inspectText("advisoryNote", parsed.data.advisoryNote, gates.onFirewallHit);
+  const unsafe = unsafeHeaders(paid, gates.onFirewallHit) || !note.safe;
   let verified;
   try {
     verified = await gates.verifyProof(payment, parsed.data);

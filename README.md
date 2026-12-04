@@ -2,6 +2,64 @@
 
 VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockUSDC transfer on Anvil, and verifies the result with EZKL and an on-chain Halo2 verifier. The client checks the quote before signing and records a rating after checking the response.
 
+## Run the payment inspector
+
+Start on Linux or WSL2 with Node, pnpm, Python 3.11 via uv, Foundry and native solc 0.8.28. In a fresh clone, install the pinned Solidity dependencies once. The launcher builds any missing model artifacts and runs the prover, Anvil, facilitator, gateway and inspector locally. The first setup needs internet access to download public ceremony parameters.
+
+```sh
+pnpm install --frozen-lockfile
+(cd zkml-service && uv sync --locked)
+export PATH="$PWD/.tools/foundry:$PATH"
+(cd contracts && forge install OpenZeppelin/openzeppelin-contracts@tag=v5.4.0 foundry-rs/forge-std@tag=v1.9.7 --no-git --shallow)
+pnpm run dashboard:local
+```
+
+Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. The UI polls registry state every 2.5 seconds and keeps the latest 100 decisions from this session. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
+
+```mermaid
+flowchart LR
+    UI["Payment inspector"] --> A["Guarded client"]
+    A -->|"quote, then signed authorization"| G["x402 gateway"]
+    G --> F["Facilitator"]
+    F -->|"EIP-3009 transfer"| T["MockUSDC on Anvil"]
+    G -->|"paid inference"| Z["EZKL prover"]
+    Z -->|"prediction and proof"| G
+    A -->|"bind request and verify"| V["Native verifier and Halo2 hook"]
+    V --> R["Validation registry"]
+    A -->|"discover and rate"| I["Identity and reputation registries"]
+    I -->|"block-pinned reads"| UI
+```
+
+## Measured CPU results
+
+Each cell used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per cell on an Intel Core i5-1340P.
+
+| Model | Resources · prove (ms) | Accuracy · prove (ms) | Resources · receipt Gas | Accuracy · receipt Gas |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 395.72 | 708.51 | 548,929 | 549,018 |
+| Medium | 673.76 | 1,302.60 | 548,982 | 549,047 |
+| Large | 1,687.17 | 2,866.38 | 549,083 | 549,148 |
+
+| Client | Rejected malicious / 60 | Rejected benign / 20 | F1 |
+| --- | ---: | ---: | ---: |
+| x402 SDK baseline | 6 | 0 | 0.1818 |
+| VeriPay | 60 | 0 | 1.0000 |
+
+VeriPay stopped 30 cases before signing and rejected 30 responses after settlement. The paired end-to-end overhead on the 20 benign purchases was +66.46 ms at p50 and +503.14 ms at p95. GPU timings are pending a same-machine CPU/GPU comparison. [Raw zkML trials](benchmarks/results/zkml_bench.csv) · [Paired client observations](benchmarks/results/security_bench.json) · [GPU protocol](PROGRESS.md#phase-5-定量实验)
+
+## Verification and Base Sepolia
+
+Install the pinned Chromium headless shell once for the browser suite. The full audit builds the production UI, runs real browser purchases, exercises the deployment workflow on a disposable Anvil, and repeats the Phase 5 experiments in a separate directory.
+
+```sh
+pnpm --filter @veripay/dashboard exec playwright install chromium --only-shell
+pnpm --filter @veripay/dashboard build
+pnpm run dashboard:e2e
+bash scripts/audit_honesty.sh
+```
+
+**Public testnet verification is pending a funded signer and a live receipt.** After local setup, `pnpm run deploy:sepolia --rehearse` exercises registration, deployment, valid-proof recording and an idempotent retry on a disposable node. For a public verification, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` in the ignored root `.env` and fund the testnet deployer with faucet ETH. A paid USDC demo additionally needs test USDC and a separate client wallet. Run `pnpm run deploy:sepolia` for the public deployment and proof check. It validates chain 84532 and its genesis, waits for confirmed receipts on the official RPC, and reads back the proof verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print the two Basescan transaction links. A retry with the same signer uses the saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
+
 ## Prerequisites
 
 - Node.js 20 or newer and pnpm 9 or newer.

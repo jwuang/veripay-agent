@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile } from "node:fs/promises";
+import { get } from "node:http";
+import { resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium, type Browser, type Page } from "playwright";
+import { parseEventLogs, type Address, type Hash } from "viem";
+import { chainReader, chainWallet, readRuntime, repoRoot } from "@veripay/shared/runtime";
+import { identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
+import { startInspector } from "../server/inspector.js";
+import { scenarios, type Decision, type ScenarioName, type State } from "../src/types.js";
+
+const runtime = readRuntime();
+const reader = await chainReader(runtime);
+const accounts = await (await chainWallet(runtime, "client")).getAddresses();
+let inspector: Awaited<ReturnType<typeof startInspector>>, browser: Browser, page: Page;
+const errors: string[] = [];
+const state = async (): Promise<State> => (await fetch(inspector.url + "/api/state")).json();
+const balance = (address: Address) => reader.readContract({ address: runtime.asset, abi: tokenAbi, functionName: "balanceOf", args: [address] });
+
+before(async () => {
+  inspector = await startInspector(0);
+  browser = await chromium.launch();
+  page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(inspector.url);
+  await page.getByText("Anvil connected").waitFor();
+});
+after(async () => { try { await browser?.close(); } finally { await inspector?.close(); } });
+
+test("live registry follows an external registration", async () => {
+  const initial = await state();
+  assert.equal(initial.chainId, 31337);
+  assert.equal(initial.agents.length, 3);
+  assert(initial.agents.every(a => a.score === null && a.reviews === "0"));
+  const signer = await chainWallet(runtime, "client", accounts[7]);
+  const hash = await signer.writeContract({ abi: identityAbi, address: runtime.manifest.identityRegistry,
+    functionName: "register", args: ["urn:veripay:external-observer"] });
+  assert.equal((await reader.waitForTransactionReceipt({ hash })).status, "success");
+  await page.getByRole("cell", { name: "urn:veripay:external-observer" }).waitFor();
+  assert.equal((await state()).agents.length, 4);
+});
+
+test("local scenarios reject foreign origins and unknown actions", async () => {
+  const before = await state();
+  const post = (origin: string, scenario: string) => fetch(inspector.url + "/api/scenarios", { method: "POST",
+    headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ scenario }) });
+  assert.equal((await post("http://example.invalid", "normal")).status, 403);
+  assert.equal((await post(inspector.url, "unknown")).status, 400);
+  const hostStatus = await new Promise<number | undefined>((resolve, reject) =>
+    get(inspector.url + "/api/state", { headers: { host: "example.invalid" } }, response => {
+      response.resume(); resolve(response.statusCode);
+    }).on("error", reject));
+  assert.equal(hostStatus, 403);
+  assert.deepEqual((await state()).decisions, before.decisions);
+});
+
+async function exercise(scenario: ScenarioName, expected: Decision["status"], rule: string, buyer: number, provider: number) {
+  const before = await Promise.all([balance(accounts[buyer]), balance(accounts[provider])]);
+  const [response] = await Promise.all([
+    page.waitForResponse(r => r.url() === inspector.url + "/api/scenarios" && r.request().method() === "POST", { timeout: 160_000 }),
+    page.getByRole("button", { name: scenarios[scenario], exact: true }).click(),
+  ]);
+  assert.equal(response.status(), 200);
+  const row: Decision = await response.json();
+  assert.equal(row.status, expected);
+  assert.equal(row.rule, rule);
+  if (scenario === "prompt_injection") assert.deepEqual(row.firewallRules, ["advisoryNote/role-delimiter"]);
+  const paid = expected !== "blocked";
+  const amount = paid ? 10_000n : 0n;
+  assert.equal(row.amount, String(amount));
+  const after = await Promise.all([balance(accounts[buyer]), balance(accounts[provider])]);
+  assert.deepEqual(after.map((v,i) => v - before[i]), [-amount, amount]);
+  assert.deepEqual(row.http, paid ? [402, 200] : [402]);
+  assert.equal(row.signatures, paid ? 1 : 0);
+  assert.equal(Boolean(row.settlementTx), paid);
+  if (paid) {
+    const receipt = await reader.getTransactionReceipt({ hash: row.settlementTx as Hash });
+    assert.equal(receipt.status, "success");
+    assert.equal(row.settlementGas, Number(receipt.gasUsed));
+    const verification = await reader.getTransactionReceipt({ hash: row.validationTx as Hash });
+    const [record] = parseEventLogs({ abi: validationAbi, eventName: "ValidationRecorded",
+      logs: verification.logs.filter(l => l.address.toLowerCase() === runtime.manifest.validationRegistry) });
+    assert.equal(row.validationGas, Number(verification.gasUsed));
+    assert.equal(row.verifierGas, Number(record.args.gasUsed));
+    assert.equal(record.args.valid, scenario !== "fake_proof");
+    assert.equal(row.onchainValid, record.args.valid);
+    assert.equal(row.nativeValid, record.args.valid);
+    const feedback = await reader.getTransactionReceipt({ hash: row.feedbackTx as Hash });
+    const [rating] = parseEventLogs({ abi: reputationAbi, eventName: "FeedbackSubmitted",
+      logs: feedback.logs.filter(l => l.address.toLowerCase() === runtime.manifest.reputationRegistry) });
+    assert.equal(rating.args.paymentRef, row.settlementTx);
+    assert.equal(rating.args.tag, expected === "accepted" ? "verified" : rule);
+    const registered = (await state()).agents.find(a => a.id === row.agentId)!;
+    assert.equal(registered.score, expected === "accepted" ? 100 : 0);
+  } else { assert.equal(row.validationTx, undefined); assert.equal(row.feedbackTx, undefined); }
+  const entry = page.locator(".receipt").filter({ has: page.getByText(rule, { exact: true }) }).first();
+  await entry.locator("summary").click();
+  await entry.getByText(row.id, { exact: true }).waitFor();
+  if (row.settlementTx) await entry.getByText(row.settlementTx, { exact: true }).waitFor();
+  console.log("Inspector observation " + JSON.stringify({ scenario, status: row.status, rule, http: row.http,
+    delta: after.map((v,i) => String(v - before[i])), elapsedMs: row.elapsedMs, settlementGas: row.settlementGas,
+    validationGas: row.validationGas, verifierGas: row.verifierGas }));
+}
+test("control purchase settles and verifies", () => exercise("normal", "accepted", "VERIFIED", 1, 0));
+test("overcharge stops before signing", () => exercise("overcharge", "blocked", "SINGLE_REQUEST_BUDGET_EXCEEDED", 1, 0));
+test("changed proof is rejected after settlement", () => exercise("fake_proof", "rejected", "INVALID_PROOF", 5, 3));
+test("response firewall rejects a paid valid proof", () => exercise("prompt_injection", "rejected", "PROMPT_INJECTION", 6, 4));
+test("repeating a rejected provider preserves its denylist", () => exercise("fake_proof", "blocked", "RECIPIENT_BLOCKED", 5, 3));
+
+test("published charts and downloads match the evidence on desktop and mobile", async () => {
+  await page.getByRole("combobox").selectOption("receipt_gas");
+  assert(await page.locator(".chart .recharts-surface").count() > 0);
+  const src = resolve(repoRoot, "benchmarks/results");
+  for (const [label, file] of [["Raw zkML CSV", "zkml_bench.csv"], ["Paired security JSON", "security_bench.json"]]) {
+    const href = await page.getByRole("link", { name: label }).getAttribute("href");
+    const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
+    assert.deepEqual(bytes, await readFile(resolve(src, file)));
+  }
+  await page.getByText("Published benchmark figures", { exact: true }).click();
+  for (const [label, file] of [["Proof cost", "fig1_zkml_tradeoff.png"], ["Guardrail recall", "fig2_security_comparison.png"],
+    ["Request latency", "fig3_latency_breakdown.png"]]) {
+    await page.getByRole("button", { name: label }).click();
+    await page.locator(".figures img").evaluate((img: HTMLImageElement) => img.decode());
+    const href = await page.locator(".figures img").getAttribute("src");
+    const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
+    assert.deepEqual(bytes, await readFile(resolve(src, file)));
+  }
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    const dir = process.env.DASHBOARD_SCREENSHOTS;
+    if (dir) { await mkdir(dir, { recursive: true }); await page.screenshot({ path: resolve(dir, width + ".png"), fullPage: true }); }
+  }
+  assert.deepEqual(errors, []);
+});
+
+test("a disconnected browser disables payment and recovers", async () => {
+  await page.context().setOffline(true);
+  await page.getByText("Anvil disconnected").waitFor();
+  assert(await page.getByRole("button", { name: "Control purchase" }).isDisabled());
+  await page.context().setOffline(false);
+  await page.getByText("Anvil connected").waitFor();
+  assert(await page.getByRole("button", { name: "Control purchase" }).isEnabled());
+});

@@ -27,12 +27,13 @@ def git_paths(*args):
 
 def check_sources():
     benchmark_code = [f":(glob)benchmarks/**/*.{ext}" for ext in ("py", "ts", "js", "mjs")]
-    production = [":(glob)**/src/**", *benchmark_code]
+    inspector_code = [":(glob)dashboard/server/**", "packages/shared/deploy_sepolia.ts"]
+    production = [":(glob)**/src/**", *benchmark_code, *inspector_code]
     excluded = [f":(exclude,glob)**/{pattern}" for pattern in (
         "test/**", "tests/**", "__tests__/**", "*.test.*", "*.spec.*", "*.t.sol", "test_*.py", "*_test.py",
     )]
     shortcuts = r"TODO|FIXME|stub|placeholder|hard[-_ ]?coded|return[[:space:]]+true[[:space:]]*;[[:space:]]*//"
-    payment_and_proof = ["src/**", "packages/**/src/**", "contracts/src/**", "zkml-service/src/**", *benchmark_code]
+    payment_and_proof = ["src/**", "packages/**/src/**", "contracts/src/**", "zkml-service/src/**", *benchmark_code, *inspector_code]
     for view in ("--cached", "--untracked"):
         for pattern, paths in [(shortcuts, production), (r"Math[[:space:]]*\.[[:space:]]*random\b", payment_and_proof)]:
             cmd = ["git", "grep", view, "-IilE", "-e", pattern, "--", *paths, *excluded]
@@ -213,6 +214,24 @@ def check_suites(phase, temp):
         demo.check_returncode()
         count = passed_demo(demo.stdout)
         print(f"Anvil HTTP E2E: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
+
+    if phase >= 6:
+        start = monotonic()
+        subprocess.run(["pnpm", "--filter", "@veripay/dashboard", "build"], check=True)
+        print(f"Dashboard production build: passed ({monotonic() - start:.3f}s wall)", flush=True)
+        report = temp / "dashboard.xml"
+        required = (
+            "live registry follows an external registration", "local scenarios reject foreign origins and unknown actions",
+            "control purchase settles and verifies", "overcharge stops before signing", "changed proof is rejected after settlement",
+            "response firewall rejects a paid valid proof", "repeating a rejected provider preserves its denylist",
+            "published charts and downloads match the evidence on desktop and mobile",
+            "a disconnected browser disables payment and recovers",
+        )
+        run_suite("Dashboard Chromium E2E", ["env", f"DASHBOARD_JUNIT={report}", "pnpm", "run", "dashboard:e2e"],
+                  ".", report, required_cases=required)
+        start = monotonic()
+        subprocess.run(["pnpm", "run", "deploy:sepolia", "--rehearse"], check=True)
+        print(f"Testnet deployment rehearsal on Anvil: passed ({monotonic() - start:.3f}s wall)", flush=True)
 
     if phase >= 5:
         destination = Path(os.environ.get("BENCH_RESULTS_DIR", temp / "benchmark-reproduction")).resolve()

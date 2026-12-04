@@ -2,6 +2,7 @@
   "name": "@veripay/client-agent",
   "private": true,
   "type": "module",
+  "exports": "./src/agent.ts",
   "scripts": {
     "start": "tsx src/main.ts",
     "typecheck": "tsc --noEmit"

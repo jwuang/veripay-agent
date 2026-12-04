@@ -171,3 +171,21 @@ pnpm --filter @veripay/client-agent start
 ```
 
 The CLI accepts an optional JSON risk request and an optional local `--scenario=overcharge|fake_proof|prompt_injection` argument. A blocked or rejected request exits 2. Set `LOCAL_FAULTS=1` when starting the local gateway to enable the `attack` query parameter or `x-veripay-fault` header. The demo creates its own short-lived state. For configuration and a packet-by-packet walkthrough, see the [environment example](.env.example) and [Phase 4 guide](learning/phase-4-guide.md).
+
+## Reproduce the Phase 5 CPU benchmarks
+
+Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. The first sweep downloads the public SRS for each newly selected circuit size. Run the two workloads sequentially for comparable latency measurements.
+
+```sh
+unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
+pnpm run bench:zkml
+pnpm run bench:security
+pnpm run bench:plots
+uv run --project zkml-service --locked python benchmarks/check_results.py
+```
+
+The CSV contains one row per proof. Each row identifies the ONNX, calibrated settings, VK, SRS and generated Solidity by SHA-256. The settings digest omits the timestamp and sorts JSON object keys. Setup orders all calibrated range intervals before allocating tables. Each pair of calibration targets uses the same trained ONNX graph, candidate scales 6, 8 and 10, and 1,639 held-out wallets. Accuracy and ROC AUC use actual circuit witness outputs. Each of three selected wallets per configuration gets a fresh prover process, native verification, an Anvil verification transaction, and a changed-public-input check. Peak RSS is the Linux prover process high-water mark in decimal MB. Gas is reported separately for the estimate and the mined receipt.
+
+The security JSON contains both client observations for each labeled case, including the signing decision, token balances, timings and transaction evidence. The x402 baseline retains the SDK's network selection and explicitly allows the local MockUSDC token. The bounds for the rolling-budget cases use a 0.05 USDC hourly allowance and a real prior purchase. Replay cases repeat a business request ID after a successful purchase. Each client starts from the same funded Anvil snapshot and client order alternates. The median and 95th percentile overheads use paired end-to-end differences. A negative difference is possible when a client refuses before paying or when proving times fluctuate.
+
+The three figures and raw measurements are in [benchmarks/results](benchmarks/results). The honesty audit reruns both workloads and all plots in a separate directory, then reconciles the resulting configurations, metrics and verdicts. Set `BENCH_RESULTS_DIR` to an absolute directory to retain that independent run. Timings, randomized proofs, transaction hashes and transaction calldata Gas can vary. The Chinese guide includes interpretation, two data-integrity exercises and the pending GPU comparison. [Phase 5 guide](learning/phase-5-guide.md)

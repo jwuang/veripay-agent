@@ -1,6 +1,7 @@
 """Run the four Phase 4 HTTP scenarios on a disposable Anvil and a real EZKL service."""
 
 from contextlib import ExitStack, contextmanager
+import argparse
 from hashlib import sha256
 import json
 import os
@@ -66,7 +67,19 @@ def ready(proc, probe):
     raise RuntimeError("Local service failed readiness check")
 
 
-def run():
+@contextmanager
+def local_anvil(work, env):
+    port = local_port()
+    url = f"http://127.0.0.1:{port}"
+    with service(["anvil", "--host", "127.0.0.1", "--port", str(port), "--chain-id", "31337",
+                  "--silent"], ROOT, env, work / "anvil.log") as node:
+        ready(node, lambda: rpc(url, "web3_clientVersion").lower().startswith("anvil/"))
+        if int(rpc(url, "eth_chainId"), 16) != 31337 or int(rpc(url, "eth_blockNumber"), 16) != 0:
+            raise RuntimeError("Expected a fresh local Anvil chain")
+        yield url
+
+
+def run(benchmark=False):
     env = dict(os.environ, NETWORK_MODE="local",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     env.setdefault("UV_CACHE_DIR", str(ROOT / ".cache/uv"))
@@ -88,13 +101,7 @@ def run():
             shutil.copytree(ROOT / "contracts" / name, contracts / name)
         shutil.copyfile(ROOT / "contracts/foundry.toml", contracts / "foundry.toml")
         (contracts / "lib").symlink_to(ROOT / "contracts/lib", target_is_directory=True)
-        port = local_port()
-        url = f"http://127.0.0.1:{port}"
-        node = stack.enter_context(service(["anvil", "--host", "127.0.0.1", "--port", str(port), "--chain-id", "31337",
-                                           "--silent"], ROOT, env, work / "anvil.log"))
-        ready(node, lambda: rpc(url, "web3_clientVersion").lower().startswith("anvil/"))
-        if int(rpc(url, "eth_chainId"), 16) != 31337 or int(rpc(url, "eth_blockNumber"), 16) != 0:
-            raise RuntimeError("Expected a fresh local Anvil chain")
+        url = stack.enter_context(local_anvil(work, env))
         deployer = rpc(url, "eth_accounts")[0]
         subprocess.run(["forge", "script", "script/DeployLocal.s.sol:DeployLocal", "--rpc-url", url, "--chain", "31337",
                         "--sender", deployer, "--unlocked", "--broadcast"], cwd=contracts, env=env, check=True)
@@ -113,9 +120,13 @@ def run():
         ready(prover, healthy)
         env.update(LOCAL_RPC_URL=url, ZKML_SERVICE_URL=zk_url, DEPLOYMENTS_FILE=str(contracts / "deployments/local.json"),
                    DENYLIST_DIR=str(work / "denied"), MIN_REPUTATION_SCORE="60", LOCAL_CLIENT_ADDRESS="", LOCAL_RELAYER_ADDRESS="")
-        subprocess.run(["pnpm", "--filter", "@veripay/client-agent", "exec", "tsx", "demo.ts"], cwd=ROOT, env=env, check=True)
+        client = (["@veripay/benchmarks", "exec", "tsx", "run_security_bench.ts", "--local-stack"] if benchmark
+                  else ["@veripay/client-agent", "exec", "tsx", "demo.ts"])
+        subprocess.run(["pnpm", "--filter", *client], cwd=ROOT, env=env, check=True)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(143))
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--benchmark", action="store_true")
+    run(parser.parse_args().benchmark)

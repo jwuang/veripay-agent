@@ -16,14 +16,14 @@ from model import FEATURES, SEED, RiskMLP, wallet_dataset
 from ezkl_utils import ARTIFACTS
 
 
-def train_and_export(root=ARTIFACTS):
+def train_and_export(root=ARTIFACTS, hidden=(32, 16), *, heldout_path=None):
     torch.manual_seed(SEED)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     x, y = wallet_dataset()
     train, test = train_test_split(np.arange(len(y)), test_size=0.2, random_state=SEED, stratify=y)
     inputs, labels = torch.from_numpy(x[train]), torch.from_numpy(y[train])
-    model = RiskMLP()
+    model = RiskMLP(hidden)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.002)
     for _ in range(32):
         for batch in torch.randperm(len(train)).split(128):
@@ -36,6 +36,8 @@ def train_and_export(root=ARTIFACTS):
     with torch.no_grad():
         probabilities = model(torch.from_numpy(x[test])).softmax(dim=1).numpy()
     root.mkdir(parents=True, exist_ok=True)
+    if heldout_path is not None:
+        np.savez(heldout_path, features=x[test], labels=y[test], probabilities=probabilities, indices=test)
     with TemporaryDirectory(dir=root) as tmp:
         graph = Path(tmp) / "network.onnx"
         torch.onnx.export(model, (torch.zeros(1, len(FEATURES)),), graph, opset_version=10,

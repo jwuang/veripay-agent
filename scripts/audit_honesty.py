@@ -214,6 +214,18 @@ def check_suites(phase, temp):
         count = passed_demo(demo.stdout)
         print(f"Anvil HTTP E2E: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
+    if phase >= 5:
+        destination = Path(os.environ.get("BENCH_RESULTS_DIR", temp / "benchmark-reproduction")).resolve()
+        if destination == Path("benchmarks/results").resolve():
+            raise AuditError("independent benchmark output must be separate from the checked-in measurements")
+        env = dict(os.environ, BENCH_RESULTS_DIR=str(destination))
+        for name in ("bench:zkml", "bench:security", "bench:plots"):
+            print(f"$ pnpm run {name}", flush=True)
+            start = monotonic()
+            subprocess.run(["pnpm", "run", name], env=env, check=True)
+            print(f"{name}: reproduced ({monotonic() - start:.3f}s wall)", flush=True)
+        subprocess.run([sys.executable, "benchmarks/check_results.py", "--compare", str(destination)], check=True)
+
 
 def main():
     check_sources()

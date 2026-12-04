@@ -15,7 +15,10 @@ type Evidence = {
   requestHash?: Hash; validationTx?: Hash; feedbackTx?: Hash;
 };
 
-export async function createAgent(runtime: Runtime, selected?: Address) {
+export type TimedStep = "discovery" | "policyLookup" | "policyTotal" | "onchainVerify";
+export async function createAgent(runtime: Runtime, selected?: Address, options: {
+  maxHourlySpendUsd?: number; observe?: (step: TimedStep, ms: number) => void;
+} = {}) {
   const reader = await chainReader(runtime);
   const wallet = await chainWallet(runtime, "client", selected);
   const payer = wallet.account.address;
@@ -35,10 +38,12 @@ export async function createAgent(runtime: Runtime, selected?: Address) {
     allowedNetworks: [runtime.network], allowedAssets: [runtime.asset], allowedRecipients: [provider.providerWallet],
     blockedRecipients: [], requireErc8004Registration: true,
     minReputationScore: Number(process.env.MIN_REPUTATION_SCORE || 60),
-    maxSingleRequestUsd: 0.05, maxHourlySpendUsd: 0.5, maxDailySpendUsd: 2,
+    maxSingleRequestUsd: 0.05, maxHourlySpendUsd: options.maxHourlySpendUsd ?? 0.5, maxDailySpendUsd: 2,
     requireZkVerification: true, enablePromptFirewall: true,
   }, { trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : undefined, lookupReputation: async (_network, recipient) => {
+    const start = performance.now();
     const found = await discover(recipient);
+    options.observe?.("policyLookup", performance.now() - start);
     if (statSync(denied, { throwIfNoEntry: false })) policy.blockRecipient(provider.providerWallet);
     return found;
   } });
@@ -51,7 +56,9 @@ export async function createAgent(runtime: Runtime, selected?: Address) {
     payer,
     async run(request: RiskRequest, scenario?: Scenario, requestId: string = randomUUID()) {
       const evidence: Evidence = { http: [], signatures: 0 };
+      const discoveryStart = performance.now();
       const found = await discover(provider.providerWallet);
+      options.observe?.("discovery", performance.now() - discoveryStart);
       if (!found.registered) throw new Error("Provider identity does not match the deployment");
       evidence.reputationBefore = found.score;
       if (statSync(denied, { throwIfNoEntry: false })) policy.blockRecipient(provider.providerWallet);
@@ -94,6 +101,7 @@ export async function createAgent(runtime: Runtime, selected?: Address) {
           provider.providerAgentId, payer.toLowerCase(), payment.quote.payTo, payment.requestId, payment.request.walletAddress,
           payment.request.features, payment.request.requireZkProof, payment.txHash, digest])));
         // A short gas limit could let the Hook record a failed subcall even for a valid proof.
+        const verifyStart = performance.now();
         const hash = await wallet.writeContract({ address: provider.zkValidationHook, abi: hookAbi, functionName: "verifyAndRecord",
           args: [id, requestHash, calldata], gas: 2_000_000n });
         const receipt = await mined(hash);
@@ -101,6 +109,7 @@ export async function createAgent(runtime: Runtime, selected?: Address) {
           address: provider.validationRegistry, abi: validationAbi, functionName: "validations", args: [id, payer, requestHash],
           blockNumber: receipt.blockNumber,
         });
+        options.observe?.("onchainVerify", performance.now() - verifyStart);
         if (!exists || recordedDigest !== digest) throw new Error("Validation record mismatch");
         Object.assign(evidence, { requestHash, validationTx: hash, onchainValid: valid,
           verifierGas: Number(verificationGas), validationGas: Number(receipt.gasUsed) });
@@ -114,6 +123,7 @@ export async function createAgent(runtime: Runtime, selected?: Address) {
           evidence.signatures++;
           return signed;
         } },
+        onPolicyEvaluated: (ms) => options.observe?.("policyTotal", ms),
         onResponse: (status) => evidence.http.push(status), confirmSettlement, verifyProof,
       }, requestId);
       if (result.status !== "blocked") {

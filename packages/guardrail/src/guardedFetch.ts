@@ -28,6 +28,7 @@ export interface PaymentGates {
   domainName: string;
   agentId: number;
   onResponse?: (status: number) => void;
+  onPolicyEvaluated?: (ms: number) => void;
   confirmSettlement: (payment: PaidContext) => Promise<void>;
   verifyProof: (payment: PaidContext, data: RiskResponse) => Promise<boolean>;
 }
@@ -79,7 +80,9 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
     !Number.isSafeInteger(offer.maxTimeoutSeconds) || offer.maxTimeoutSeconds > 120) {
     return { status: "blocked", reason: "UNSUPPORTED_AUTHORIZATION" };
   }
+  const policyStart = performance.now();
   const decision = await gates.policy.evaluate(offer, { requestId });
+  gates.onPolicyEvaluated?.(performance.now() - policyStart);
   if (!decision.allowed) return { status: "blocked", reason: decision.reason };
   if (offer.network !== gates.network || decision.quote.asset !== gates.asset.toLowerCase()) {
     return { status: "blocked", reason: "SIGNER_NETWORK_OR_ASSET_MISMATCH" };

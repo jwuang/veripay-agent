@@ -49,6 +49,8 @@ VeriPay stopped 30 cases before signing and rejected 30 responses after settleme
 
 ## Verification and Base Sepolia
 
+For the funded testnet run, the two Basescan links to publish, and deployment of the prover on a GPU host, follow the [中文交接文档](docs/HANDOFF.md).
+
 Install the pinned Chromium headless shell once for the browser suite. The full audit builds the production UI, runs real browser purchases, exercises the deployment workflow on a disposable Anvil, and repeats the Phase 5 experiments in a separate directory.
 
 ```sh

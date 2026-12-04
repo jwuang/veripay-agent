@@ -6,7 +6,7 @@
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
 - [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:12:52+08:00）
 - [x] Phase 5 — VERIFIED · CPU 定量实验与独立复现（2026-12-04T10:52:01.508+08:00）
-- [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
+- [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过，公开测试网待实测）
 
 ## 既有实现
 
@@ -332,3 +332,54 @@ Honesty audit: PASS
 ```
 
 [Phase 5 中文学习指南及 GPU 后续实验](learning/phase-5-guide.md)
+
+## Phase 6 验收
+
+2026-12-04T11:12:22+08:00 从 Phase 5 记录提交 `304d66dff08a` 开始。本机没有项目 `.env`，也未配置 Base Sepolia RPC 或部署凭据。公开测试网交易待有资金的测试钱包到位后验证。
+
+### 本地验收数据
+
+`bash scripts/audit_honesty.sh` 于 2026-12-04T11:33:44.163+08:00 开始，2026-12-04T11:54:46.170+08:00 通过，墙钟 **1,262.009 s**。累计 **203 项通过、0 跳过**。其中审计自测 11 项，Vitest 117 项，pytest 24 项，Forge 34 项，Phase 4 真实支付检查 8 项，Phase 6 Chromium 端到端测试 9 项。独立基准复现和部署演练另计。前端从提交的 CSV 绘图，浏览器测试逐字节比对 CSV、JSON 和三张 PNG，在 1440 px 与 390 px 两种宽度运行，并实际断网、重连。英文 Markdown 报告按 A4、11 磅正文、20 mm 页边距打印为 3 页，已从排版结果读回六个章节和两张表。
+
+| 验证项 | 实测结果 | 墙钟 |
+| --- | --- | ---: |
+| 七个工作区类型检查 | 全部通过，含前后端、部署器及浏览器测试 | 296.674 s |
+| CPU 模型重训、setup | 重新生成有效 proof 和 1,427 行 Solidity 验证器 | 111.907 s |
+| Forge Gas 报告 | 正常 staticcall 472,173 Gas，改变公开输入 472,088 Gas | 1.278 s |
+| 仪表盘生产构建 | Vite 生产包与类型检查通过 | 46.908 s |
+| Chromium E2E | 外部注册实时可见、四种请求、拒绝名单、来源检查、原始数据与屏宽、断网恢复 | 36.589 s |
+| Base Sepolia 部署器的本地演练 | 错链停在签名前，完整有效验证交易 636,406 Gas，验证段 480,270 Gas，重试新增 0 区块 | 9.442 s |
+| 独立重跑 Phase 5 | 18 份证明、160 次客户端观测、3 张图，电路摘要、质量指标和逐案判定均对齐 | zkML 646.576 s，支付 417.446 s，绘图 6.943 s |
+| 从暂存文件创建空目录，离线冻结安装并构建 | 安装和生产构建均成功 | 60.993 s |
+| 学习实验 | 用正常启动命令启动全套服务、执行两个请求并验证关闭，第二个实验的部署演练计入上表 | 69.509 s |
+
+浏览器实测如下。余额变化按 6 位小数代币的最小单位计，左右分别是付款方与收款方。耗时从服务端调用生产客户端开始，到规则判定或反馈回执返回。结算与验证使用不同的交易回执。
+
+| 操作 | 实际结果与规则 | HTTP | 双方余额变化 | 结算 Gas | 验证交易 Gas | 耗时 ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 对照购买 | accepted · `VERIFIED` | 402 → 200 | -10,000 / +10,000 | 82,538 | 636,478 | 2,839.74 |
+| 超额报价 | blocked · `SINGLE_REQUEST_BUDGET_EXCEEDED` | 402 | 0 / 0 | — | — | 47.71 |
+| 改动证明 | rejected · `INVALID_PROOF` | 402 → 200 | -10,000 / +10,000 | 82,514 | 176,197 | 2,792.53 |
+| 受隔离的备注 | rejected · `PROMPT_INJECTION` | 402 → 200 | -10,000 / +10,000 | 82,526 | 636,454 | 3,659.86 |
+| 再次请求坏证明提供方 | blocked · `RECIPIENT_BLOCKED` | 402 | 0 / 0 | — | — | 32.31 |
+
+付款后的两个拒绝均已实际扣款。坏证明的原生与链上结果均为假。备注案例的证明在两处均为真，触发字段和规则为 `advisoryNote/role-delimiter`。两个场景各有独立登记的测试提供方和买方，因此首次运行顺序不影响彼此，重复运行则保留真实拒绝名单。
+
+**自纠。** 首次构建发现项目锁定的 viem 公共客户端没有 `getClientVersion()` 方法，改用标准 `web3_clientVersion` RPC。首轮浏览器测试有 8 项通过、1 项失败。Node fetch 改写了测试提供的 Host，服务器实际收到合法主机名。改用原生 HTTP 客户端发送指定 Host 后同一反例返回 403。部署器的严格类型检查要求区分交易编码，现显式创建 EIP-1559 交易，并在恢复签名文件时检查类型、链 ID、金额、调用内容和签名者。两次开发期辅助进程以 143 退出，未生成完整计时记录。表中采用后续完整运行的结果。以上修复均在五次同因失败前通过原检查。
+
+**公开链与 GPU。** 项目没有提供已注资的 Base Sepolia 钱包或公共交易回执。公开部署入口核对官方链创世区块，并在从官方 RPC 读回有效记录与摘要后生成 Basescan 链接。本轮的 Gas 来自 Anvil。GPU 后续实验仍采用 Phase 5 的同机对照、固定产物和 CUDA kernel 取证方案。 [GPU 复测计划](#phase-5-定量实验) · [技术报告](docs/TECHNICAL_REPORT.md) · [Phase 6 中文学习指南](learning/phase-6-guide.md)
+
+```text
+Vitest packages/guardrail: 117 passed, 0 skipped (9.826s wall)
+pytest: 24 passed, 0 skipped (41.390s wall)
+Forge: 34 passed, 0 skipped (1.720s wall)
+Anvil HTTP E2E: 8 passed, 0 skipped (38.980s wall)
+Dashboard production build: passed (46.908s wall)
+Dashboard Chromium E2E: 9 passed, 0 skipped (36.589s wall)
+Testnet deployment rehearsal on Anvil: passed (9.442s wall)
+bench:zkml: reproduced (646.576s wall)
+bench:security: reproduced (417.446s wall)
+bench:plots: reproduced (6.943s wall)
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```

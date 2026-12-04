@@ -68,18 +68,18 @@ def ready(proc, probe):
 
 
 @contextmanager
-def local_anvil(work, env):
+def local_anvil(work, env, chain_id=31337):
     port = local_port()
     url = f"http://127.0.0.1:{port}"
-    with service(["anvil", "--host", "127.0.0.1", "--port", str(port), "--chain-id", "31337",
+    with service(["anvil", "--host", "127.0.0.1", "--port", str(port), "--chain-id", str(chain_id),
                   "--silent"], ROOT, env, work / "anvil.log") as node:
         ready(node, lambda: rpc(url, "web3_clientVersion").lower().startswith("anvil/"))
-        if int(rpc(url, "eth_chainId"), 16) != 31337 or int(rpc(url, "eth_blockNumber"), 16) != 0:
+        if int(rpc(url, "eth_chainId"), 16) != chain_id or int(rpc(url, "eth_blockNumber"), 16) != 0:
             raise RuntimeError("Expected a fresh local Anvil chain")
         yield url
 
 
-def run(benchmark=False):
+def run(benchmark=False, dashboard=False, dashboard_test=False):
     env = dict(os.environ, NETWORK_MODE="local",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     env.setdefault("UV_CACHE_DIR", str(ROOT / ".cache/uv"))
@@ -120,13 +120,25 @@ def run(benchmark=False):
         ready(prover, healthy)
         env.update(LOCAL_RPC_URL=url, ZKML_SERVICE_URL=zk_url, DEPLOYMENTS_FILE=str(contracts / "deployments/local.json"),
                    DENYLIST_DIR=str(work / "denied"), MIN_REPUTATION_SCORE="60", LOCAL_CLIENT_ADDRESS="", LOCAL_RELAYER_ADDRESS="")
-        client = (["@veripay/benchmarks", "exec", "tsx", "run_security_bench.ts", "--local-stack"] if benchmark
-                  else ["@veripay/client-agent", "exec", "tsx", "demo.ts"])
+        if dashboard_test:
+            client = ["@veripay/dashboard", "exec", "node", "--import", "tsx", "--test",
+                      "--test-reporter=spec", "--test-reporter-destination=stdout"]
+            if report := env.get("DASHBOARD_JUNIT"):
+                client.extend(["--test-reporter=junit", "--test-reporter-destination=" + str(Path(report).resolve())])
+            client.append("e2e/run.ts")
+        elif dashboard:
+            client = ["@veripay/dashboard", "exec", "tsx", "server/main.ts"]
+        elif benchmark:
+            client = ["@veripay/benchmarks", "exec", "tsx", "run_security_bench.ts", "--local-stack"]
+        else:
+            client = ["@veripay/client-agent", "exec", "tsx", "demo.ts"]
         subprocess.run(["pnpm", "--filter", *client], cwd=ROOT, env=env, check=True)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(143))
     parser = argparse.ArgumentParser()
-    parser.add_argument("--benchmark", action="store_true")
-    run(parser.parse_args().benchmark)
+    mode = parser.add_mutually_exclusive_group()
+    for option in ("--benchmark", "--dashboard", "--dashboard-test"):
+        mode.add_argument(option, action="store_true")
+    run(**vars(parser.parse_args()))

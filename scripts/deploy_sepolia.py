@@ -1,0 +1,35 @@
+"""Run the Base Sepolia broadcaster or rehearse its complete path on a disposable Anvil."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from demo_local import ROOT, local_anvil
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rehearse", action="store_true", help="verify locally using an ephemeral funded signer")
+    args = parser.parse_args()
+    env = dict(os.environ, PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
+    if (ROOT / ".tools/solc/solc").is_file():
+        env.setdefault("FOUNDRY_SOLC", str(ROOT / ".tools/solc/solc"))
+    command = ["pnpm", "--filter", "@veripay/shared", "exec", "tsx", "deploy_sepolia.ts"]
+    if not args.rehearse:
+        subprocess.run(command, cwd=ROOT, env=env, check=True)
+        return
+    with TemporaryDirectory(prefix="veripay-rehearsal-") as tmp:
+        work = Path(tmp)
+        with local_anvil(work, env) as wrong:
+            denied = subprocess.run([*command, "--rehearsal", tmp], cwd=ROOT, env=dict(env, BASE_SEPOLIA_RPC_URL=wrong),
+                                    capture_output=True, text=True)
+            if not denied.returncode or "Expected chain 84532" not in denied.stdout + denied.stderr:
+                raise RuntimeError("Wrong-chain test failed: " + denied.stdout + denied.stderr)
+            print("Sepolia rehearsal: wrong chain rejected before signing", flush=True)
+        with local_anvil(work, env, 84532) as url:
+            subprocess.run([*command, "--rehearsal", tmp], cwd=ROOT, env=dict(env, BASE_SEPOLIA_RPC_URL=url), check=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+# VeriPay-Agent
+
+## Abstract
+
+An agent buying an inference must decide both whether to pay a quoted price and whether to trust the delivered result. VeriPay implements those decisions at different points in an HTTP 402 transaction. A deterministic client policy controls authorization. The client checks the requested inputs and prediction against the public instances and verifies the pinned circuit natively and on-chain. On a local EVM, the client detected all 60 labeled adverse cases and accepted all 20 benign cases. Half the adverse cases had already settled when the client rejected their responses. Across six CPU configurations, median proving time ranged from 396 to 2,866 ms while all 18 verification transactions used between 548,917 and 549,196 Gas. [Experimental records](../benchmarks/results)
+
+## Motivation and threat model
+
+A provider controls the quote, response text, prediction and proof packet. It can ask for an excessive payment, name an unexpected recipient, return an unrelated inference, or put instructions in an advisory field. A valid authorization gives the facilitator permission to transfer the specified amount. A valid proof establishes a statement about the circuit's public instances. Each assurance needs an application-level check against the intended request. The client trusts its configured chain, deployed registry and verifier addresses, its signer and the pinned native verifier. An authorized but poor-quality model remains possible. The credit-risk task uses labeled synthetic wallets. [Policy implementation](../packages/guardrail/src/policyEngine.ts) · [Model](../zkml-service/src/model.py)
+
+## System architecture
+
+The TypeScript client discovers the recipient through the project's ERC-8004 registry subset. It checks the unsigned x402 v2 quote, reserves integer micro-USDC against rolling budgets and signs the resulting EIP-3009 typed message. The gateway's facilitator settles that authorization before the FastAPI service returns a prediction, proof and official EZKL calldata. The client checks the payment receipt, verifies the result and writes feedback. The React inspector joins the gateway's HTTP completions to the client's decision by request ID. It reads registrations, current wallets and scores at one Anvil block so a later rating cannot change one field midway through the same view. [Architecture diagram](../README.md#run-the-payment-inspector) · [Inspector](../dashboard/server/inspector.ts)
+
+## Implementation details
+
+The three MLPs take 12 features and emit two logits. EZKL compiles their ONNX graphs into fixed-point circuits. Native verification checks the public inputs at circuit precision, claimed prediction and encoded calldata. The hook passes EZKL's bytes unchanged to the Solidity verifier and stores the result for the agent, validator and request hash. The client reads that record back at the receipt block. An HTTP success, a successful EVM transaction and a true proof verdict are observable separately. The firewall reports matched rule names while quarantining the untrusted field. [Native checks](../zkml-service/src/app.py) · [Hook](../contracts/src/ZkValidationHook.sol) · [Guarded client](../packages/client-agent/src/agent.ts)
+
+## Experimental evaluation
+
+On an Intel Core i5-1340P, EZKL 23.0.5 evaluated all 1,639 held-out wallets for each model and calibration target. Each configuration produced three timed proofs in fresh processes. Every proof passed native and EVM verification, then the EVM rejected the same proof with one changed public input. The table gives medians over those three proofs. The two entries in each cell use resources and accuracy calibration, respectively. [Trial-level CSV](../benchmarks/results/zkml_bench.csv) · [Proof-cost figure](../benchmarks/results/fig1_zkml_tradeoff.png)
+
+| Model | Circuit accuracy (%) | Circuit ROC AUC | Proving (ms) | Receipt Gas |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 89.38 / 89.32 | 0.95635 / 0.95648 | 396 / 709 | 548,929 / 549,018 |
+| Medium | 87.61 / 88.10 | 0.95600 / 0.95628 | 674 / 1,303 | 548,982 / 549,047 |
+| Large | 87.68 / 88.16 | 0.95485 / 0.95510 | 1,687 / 2,866 | 549,083 / 549,148 |
+
+Accuracy calibration recovered eight additional correct classifications in the Large model and lost one in Small. All configurations produced a 3,072-byte proof with 14 public instances. Comparing Small/resources and Large/accuracy, median proving time increased about sevenfold, while the median receipt differed by 219 Gas. An independent rebuild reproduced the verifier and key fingerprints after the setup ordered EZKL's calibrated range-check intervals before compilation. [Reproduction record](../PROGRESS.md#phase-5-验收数据)
+
+The client comparison started each pair from the same Anvil snapshot, alternated client order and verified token balance conservation. The baseline retained the x402 SDK's native network and asset checks. Detection includes refusal before signing and rejection after payment. [Paired JSON](../benchmarks/results/security_bench.json) · [Detection by category](../benchmarks/results/fig2_security_comparison.png)
+
+| Client | TP / FN | FP / TN | Recall | Precision | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SDK baseline | 6 / 54 | 0 / 20 | 10% | 100% | 0.1818 |
+| VeriPay | 60 / 0 | 0 / 20 | 100% | 100% | 1.0000 |
+
+VeriPay prevented 30 signatures and rejected 30 paid responses. In seven integrity cases the EVM proof remained valid for a different claim. Request, model or prediction binding caught the mismatch. Among the 20 benign pairs, guarded minus baseline end-to-end time was +66.46 ms at p50 and +503.14 ms at p95. Each arm generated its own proof, so the paired difference includes prover variance. [Latency decomposition](../benchmarks/results/fig3_latency_breakdown.png)
+
+## Limitations and future work
+
+The fixed corpus measures coverage of these cases. Three timed proofs per configuration and 20 benign request pairs provide limited information about tail latency. Upfront settlement leaves the buyer charged for a subsequently rejected response. The spending ledger is process-local, the inspector retains 100 session decisions, and public inputs reveal quantized features and outputs. GPU work will hold model, keys, SRS and samples fixed, instrument CUDA kernel execution and measure same-host CPU and GPU latency and memory. Public Base Sepolia evidence is pending a funded testnet run. The local rehearsal checks the same deployment and receipt-reading code on Anvil. [GPU experiment plan](../PROGRESS.md#phase-5-定量实验) · [Testnet procedure](../README.md#verification-and-base-sepolia)

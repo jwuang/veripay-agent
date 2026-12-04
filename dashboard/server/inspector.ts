@@ -1,0 +1,145 @@
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createServer, type RequestListener, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { resolve } from "node:path";
+import express from "express";
+import { parseEventLogs, type Address } from "viem";
+import { createAgent, exampleFeatures } from "@veripay/client-agent";
+import { createFacilitator } from "@veripay/local-facilitator";
+import { createGateway } from "@veripay/server-gateway";
+import { identityAbi, reputationAbi, tokenAbi } from "@veripay/shared/chain";
+import { chainReader, chainWallet, readRuntime, repoRoot, type Runtime } from "@veripay/shared/runtime";
+import { scenarios, type Decision, type ScenarioName, type State } from "../src/types.js";
+
+export async function startInspector(port: number) {
+  const runtime = readRuntime();
+  if (runtime.mode !== "local") throw new Error("The inspector requires local Anvil");
+  const reader = await chainReader(runtime);
+  if (!(await reader.request({ method: "web3_clientVersion" })).toLowerCase().startsWith("anvil/")) throw new Error("Expected Anvil");
+  const accounts = await (await chainWallet(runtime, "client")).getAddresses();
+  const owner = await chainWallet(runtime, "client", accounts[0]);
+  const servers: Server[] = [];
+  async function serve(handler: RequestListener, bindPort = 0) {
+    const server = createServer(handler);
+    servers.push(server);
+    server.listen(bindPort, "127.0.0.1");
+    await once(server, "listening");
+    return "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  }
+  async function close() {
+    await Promise.all(servers.filter(s => s.listening).map(s => new Promise<void>(done => {
+      s.close(() => done());
+      s.closeAllConnections();
+    })));
+  }
+
+  const decisions: Decision[] = [];
+  let running: ScenarioName | null = null;
+  let trace: { id: string; http: number[] } | null = null;
+  async function provider(buyer: Address, registration?: { account: Address; uri: string }) {
+    const manifest = { ...runtime.manifest };
+    if (registration) {
+      const signer = await chainWallet(runtime, "client", registration.account);
+      const hash = await signer.writeContract({ address: manifest.identityRegistry, abi: identityAbi,
+        functionName: "register", args: [registration.uri] });
+      const receipt = await reader.waitForTransactionReceipt({ hash });
+      const logs = parseEventLogs({ abi: identityAbi, eventName: "Registered",
+        logs: receipt.logs.filter(l => l.address.toLowerCase() === manifest.identityRegistry) });
+      if (receipt.status !== "success" || logs.length !== 1) throw new Error("Provider registration failed");
+      manifest.providerAgentId = Number(logs[0].args.agentId);
+      manifest.providerWallet = registration.account.toLowerCase() as Address;
+    }
+    const fund = await owner.writeContract({ address: runtime.asset, abi: tokenAbi, functionName: "mint",
+      args: [buyer, 1_000_000n] });
+    if ((await reader.waitForTransactionReceipt({ hash: fund })).status !== "success") throw new Error("Buyer funding failed");
+    const local: Runtime = { ...runtime, manifest };
+    local.facilitatorUrl = await serve(await createFacilitator(local));
+    const gateway = createGateway(local, true);
+    local.gatewayUrl = await serve((req, res) => {
+      const current = trace;
+      if (current && req.headers["x-request-id"] === current.id) {
+        res.once("finish", () => current.http.push(res.statusCode));
+      }
+      gateway(req, res);
+    });
+    return { agent: await createAgent(local, buyer), id: String(manifest.providerAgentId) };
+  }
+
+  async function snapshot(): Promise<State> {
+    const history = [...decisions];
+    const blockNumber = (await reader.getBlock()).number;
+    const registrations = await reader.getContractEvents({ address: runtime.manifest.identityRegistry,
+      abi: identityAbi, eventName: "Registered", strict: true, fromBlock: 0n, toBlock: blockNumber });
+    const agents = await Promise.all(registrations.map(async ({ args }) => {
+      const [wallet, [reviews, score]] = await Promise.all([
+        reader.readContract({ address: runtime.manifest.identityRegistry, abi: identityAbi,
+          functionName: "agentWallet", args: [args.agentId], blockNumber }),
+        reader.readContract({ address: runtime.manifest.reputationRegistry, abi: reputationAbi,
+          functionName: "getReputationSummary", args: [args.agentId], blockNumber }),
+      ]);
+      return { id: String(args.agentId), uri: args.agentURI, wallet, reviews: String(reviews),
+        score: reviews === 0n ? null : Number(score) };
+    }));
+    return { chainId: runtime.chain.id, block: String(blockNumber), agents, decisions: history, running };
+  }
+
+  try {
+    const control = await provider(accounts[1]);
+    const proof = await provider(accounts[5], { account: accounts[3], uri: "urn:veripay:local:proof-check" });
+    const text = await provider(accounts[6], { account: accounts[4], uri: "urn:veripay:local:text-check" });
+    const routes = { normal: control, overcharge: control, fake_proof: proof, prompt_injection: text };
+    const app = express();
+    app.disable("x-powered-by");
+    app.use((req, res, next) => {
+      const host = req.get("host");
+      if (!["127.0.0.1", "localhost"].some(h => host === h + ":" + req.socket.localPort) ||
+          (req.method === "POST" && req.get("origin") !== "http://" + host)) {
+        res.status(403).json({ error: "Local inspector origin required" }); return;
+      }
+      next();
+    });
+    app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+    app.get("/api/state", async (_req, res) => { res.json(await snapshot()); });
+    app.post("/api/scenarios", express.json({ limit: "1kb" }), async (req, res) => {
+      const name: unknown = req.body?.scenario;
+      if (typeof name !== "string" || !Object.hasOwn(scenarios, name) || Object.keys(req.body).length !== 1) {
+        res.status(400).json({ error: "Select one of the four local scenarios" }); return;
+      }
+      if (running) { res.status(409).json({ error: "A request is already running" }); return; }
+      running = name as ScenarioName;
+      const { agent, id } = routes[running];
+      const requestId = randomUUID();
+      const http: number[] = [];
+      trace = { id: requestId, http };
+      const started = performance.now();
+      const row: Decision = { id: requestId, scenario: running, agentId: id, time: new Date().toISOString(),
+        elapsedMs: 0, status: "error", rule: "REQUEST_INCOMPLETE", http };
+      try {
+        const { result, evidence } = await agent.run({ walletAddress: agent.payer, features: exampleFeatures,
+          requireZkProof: true }, running === "normal" ? undefined : running, requestId);
+        Object.assign(row, { status: result.status, rule: result.status === "accepted" ? "VERIFIED" : result.reason,
+          signatures: evidence.signatures, settlementGas: evidence.settlementGas, validationTx: evidence.validationTx,
+          validationGas: evidence.validationGas, verifierGas: evidence.verifierGas, nativeValid: evidence.nativeValid,
+          onchainValid: evidence.onchainValid, feedbackTx: evidence.feedbackTx, firewallRules: evidence.firewallRules });
+        row.amount = result.status === "blocked" ? "0" : result.payment.quote.amount;
+        if (result.status !== "blocked") row.settlementTx = result.payment.txHash;
+      } catch (error) {
+        console.error("Local request did not complete", requestId, error instanceof Error ? error.name : "Error");
+      } finally {
+        row.elapsedMs = performance.now() - started;
+        decisions.unshift(row);
+        if (decisions.length > 100) decisions.pop();
+        trace = null;
+        running = null;
+      }
+      res.status(row.status === "error" ? 502 : 200).json(row);
+    });
+    app.use(express.static(resolve(repoRoot, "dashboard/dist")));
+    const url = await serve(app, port);
+    return { url, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}

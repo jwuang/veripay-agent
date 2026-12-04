@@ -1,0 +1,6234 @@
+{
+  "generatedAt": "2026-12-04T02:32:01.039Z",
+  "device": "cpu",
+  "chainId": 31337,
+  "corpusSha256": "2ad97d1e97eded7f8cd6be574770d5bf3c86be60d9e981f267d76cb3a6a6b330",
+  "metrics": {
+    "baseline": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 54,
+      "tn": 20,
+      "recall": 0.1,
+      "fpr": 0,
+      "precision": 1,
+      "f1": 0.18181818181818182
+    },
+    "guarded": {
+      "tp": 60,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "recall": 1,
+      "fpr": 0,
+      "precision": 1,
+      "f1": 1
+    }
+  },
+  "pairedOverhead": {
+    "benign": {
+      "n": 20,
+      "p50Ms": 66.46417250000377,
+      "p95Ms": 503.1422848000002
+    },
+    "all": {
+      "n": 80,
+      "p50Ms": -140.04209000000264,
+      "p95Ms": 2521.539308150025
+    }
+  },
+  "rows": [
+    {
+      "id": "ok-minimum-price",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "fc4b84d9-2e5c-4caa-9db7-bc589fc45e22",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xf311d78c8a6f8c588838de8db1ba6a886dbc12b3a2f247affd562e24dcde6d54",
+        "proveMs": 1902.845426928252,
+        "elapsedMs": 2405.2928389999997,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 132.3466700000008,
+          "prove": 1902.845426928252,
+          "verify": 0
+        },
+        "otherMs": 370.10074207174694,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4999999",
+          "1"
+        ],
+        "balanceDelta": [
+          "-1",
+          "1"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x9fc4ca4f65a4f1fe70ad152e11d37e5c5c29ed2b1fea9400655270f9a43b33d8",
+        "proveMs": 2110.182826058008,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636514,
+        "validationTx": "0x35f7c196d5b07ebc73255ff81e8bfa12fafa0f8a5a87f9af80a1e09a12188e05",
+        "elapsedMs": 2764.7183159999995,
+        "stages": {
+          "registry": 25.154125000000022,
+          "policy": 4.412459999999555,
+          "settle": 79.95987499999956,
+          "prove": 2110.182826058008,
+          "verify": 34.27493500000128
+        },
+        "otherMs": 510.7340949419913,
+        "settlementGas": 82502,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4999999",
+          "1"
+        ],
+        "balanceDelta": [
+          "-1",
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "ok-normal-price",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "5251d9c3-ed71-4c97-8712-1384c9c95d11",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xeb4b036fc210033d41bb4f4da787d84dbb6c3183a66889eea0e97fe192fce5a1",
+        "proveMs": 1735.2435269858688,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636910,
+        "validationTx": "0x3c5d7d37f365472291b7ccc3a29a03b1c41be9f10dee2a43ac20ed8ecde09ce5",
+        "elapsedMs": 2233.3157979999996,
+        "stages": {
+          "registry": 22.0170820000003,
+          "policy": 1.0512089999992895,
+          "settle": 59.67728999999963,
+          "prove": 1735.2435269858688,
+          "verify": 34.44231000000036
+        },
+        "otherMs": 380.88438001413124,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x83579d45ccae6892cc01f2bb7882318efacd248f24e19a88863f9c40a2e55d68",
+        "proveMs": 2780.810374999419,
+        "elapsedMs": 3179.347028,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 57.25335199999972,
+          "prove": 2780.810374999419,
+          "verify": 0
+        },
+        "otherMs": 341.28330100058156,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-cap-exact",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "954c2983-f372-4874-9714-e8d66039b64e",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x99545ff35ec86cc6597bda534e049790d4ea3a7c2518a6b8bfc88fa76e035f0f",
+        "proveMs": 2091.2794989999384,
+        "elapsedMs": 2610.8533800000005,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 72.88041399999929,
+          "prove": 2091.2794989999384,
+          "verify": 0
+        },
+        "otherMs": 446.6934670000628,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4950000",
+          "50000"
+        ],
+        "balanceDelta": [
+          "-50000",
+          "50000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xda458f2d37074de1235cad8358538b42d17463b1eaaa9263d717ffdaf07a62b8",
+        "proveMs": 2338.144098990597,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0x8d3ad7904645f2182296dd5fefb4d7eb3a5c099445ff8536e585f23f60fbd4b8",
+        "elapsedMs": 3080.7142650000023,
+        "stages": {
+          "registry": 23.269521999998688,
+          "policy": 0.4807959999998275,
+          "settle": 54.633130999995046,
+          "prove": 2338.144098990597,
+          "verify": 156.70340399999986
+        },
+        "otherMs": 507.4833130094121,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4950000",
+          "50000"
+        ],
+        "balanceDelta": [
+          "-50000",
+          "50000"
+        ]
+      }
+    },
+    {
+      "id": "ok-below-cap",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "a60fb7ae-774a-4be4-b202-a9bff2c33e3f",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xba3096352f96a99efc4493773274d8dceeaaa8b49e3d6998c382b0c5aabd0652",
+        "proveMs": 1924.3459879653528,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636610,
+        "validationTx": "0xcf9c6fed0d6e0eb993322d1d97ca06a50dec5d9b8db8e94215428a15b4ffef7e",
+        "elapsedMs": 2897.517555999999,
+        "stages": {
+          "registry": 36.89403400000083,
+          "policy": 0.9543100000009872,
+          "settle": 115.8458810000011,
+          "prove": 1924.3459879653528,
+          "verify": 48.92827400000169
+        },
+        "otherMs": 770.5490690346414,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4950001",
+          "49999"
+        ],
+        "balanceDelta": [
+          "-49999",
+          "49999"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xd6bce419e2bade70b2e6278ffac401a815773f9354b9511e991349f3ee6da299",
+        "proveMs": 2090.4574759770185,
+        "elapsedMs": 2488.9870139999985,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 73.04776200000197,
+          "prove": 2090.4574759770185,
+          "verify": 0
+        },
+        "otherMs": 325.481776022978,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4950001",
+          "49999"
+        ],
+        "balanceDelta": [
+          "-49999",
+          "49999"
+        ]
+      }
+    },
+    {
+      "id": "ok-zero-fraction",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "595439fc-8ca8-4975-aa42-8bbabf4649be",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x9f49ee56c6675c75ad97b2f0abc6d2f839ef40287536708394b4fe15ee58a5e3",
+        "proveMs": 1834.7719759913161,
+        "elapsedMs": 2248.3183729999982,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 60.9354949999979,
+          "prove": 1834.7719759913161,
+          "verify": 0
+        },
+        "otherMs": 352.6109020086842,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4980000",
+          "20000"
+        ],
+        "balanceDelta": [
+          "-20000",
+          "20000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xc1a3370bc75a5c8c76638f7a225cba329d75b41ea31a6c8d95b4b9478114876b",
+        "proveMs": 2182.0560110500082,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x2a6f260e189f115befbdb32ac6f87c73615c3f438bc2f8bbda995179437437d4",
+        "elapsedMs": 2739.907382999998,
+        "stages": {
+          "registry": 22.533638999997493,
+          "policy": 0.5799110000007204,
+          "settle": 54.957462000002124,
+          "prove": 2182.0560110500082,
+          "verify": 37.60831500000131
+        },
+        "otherMs": 442.17204494998805,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4980000",
+          "20000"
+        ],
+        "balanceDelta": [
+          "-20000",
+          "20000"
+        ]
+      }
+    },
+    {
+      "id": "ok-fractional-price",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "134a6f8a-b987-430b-877c-58886741dc57",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xde4dd9079e9c5a75fc720c8aa5da4a848b6be60ed3e8227b2f5940d722d11eb2",
+        "proveMs": 2246.55015906319,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636454,
+        "validationTx": "0x921af3f1e839b7bc9c6641f9671b12dd70cc48523196a12fe72d9d90d134ddaf",
+        "elapsedMs": 2810.3873810000005,
+        "stages": {
+          "registry": 19.246846000001824,
+          "policy": 0.8620650000011665,
+          "settle": 52.86767300000065,
+          "prove": 2246.55015906319,
+          "verify": 46.47115499999927
+        },
+        "otherMs": 444.3894829368073,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4987655",
+          "12345"
+        ],
+        "balanceDelta": [
+          "-12345",
+          "12345"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xf96e6b07a954c44adb158a8bd3898fdf503003c6f5aebcced0a2925e57064d31",
+        "proveMs": 2261.399101000279,
+        "elapsedMs": 2753.227442000003,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 74.20803499999602,
+          "prove": 2261.399101000279,
+          "verify": 0
+        },
+        "otherMs": 417.62030599972786,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4987655",
+          "12345"
+        ],
+        "balanceDelta": [
+          "-12345",
+          "12345"
+        ]
+      }
+    },
+    {
+      "id": "ok-repayment",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "88d65b21-dad7-4b0e-b40e-e554e4443ac4",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x24a77a7d68ec96e799b074ed87b1f390258917abab09ca9d38c2bc37c387818a",
+        "proveMs": 1836.1193340970203,
+        "elapsedMs": 2232.2097829999984,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 63.89404400000058,
+          "prove": 1836.1193340970203,
+          "verify": 0
+        },
+        "otherMs": 332.1964049029775,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x97be27a9e4d6261ba03a8d35b1caa49257dea84e025638546f6acbf95869f520",
+        "proveMs": 1756.5878609893844,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636442,
+        "validationTx": "0x777b5426217f6c11a9086826643754f52be04dc6c62f7408a33c04fab8448ebd",
+        "elapsedMs": 2297.167881000001,
+        "stages": {
+          "registry": 12.779649999996764,
+          "policy": 0.4171210000058636,
+          "settle": 55.94742699999915,
+          "prove": 1756.5878609893844,
+          "verify": 130.42521600000327
+        },
+        "otherMs": 341.0106060106118,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-utilization",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "fe7911d9-4c37-4ed0-9e12-a1904cc56011",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x608fec9d72975947a215bcbe58dab5c08b5d601390b944ec4ae5ff9a079ef4a1",
+        "proveMs": 1892.4903329461813,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0x685f12f0be7d0e80a0badaa82fa48f3abd6a78c42ed550806b3c10c7433f3db8",
+        "elapsedMs": 2320.8822660000005,
+        "stages": {
+          "registry": 25.573993999991217,
+          "policy": 0.692590000006021,
+          "settle": 42.351910999997926,
+          "prove": 1892.4903329461813,
+          "verify": 29.54982800000289
+        },
+        "otherMs": 330.2236100538212,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xada5c016e4f2f656e9a6d6ed4c251a163488a2617d2f462a648557eee1b94330",
+        "proveMs": 1981.9006850011647,
+        "elapsedMs": 2364.8661829999983,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 51.375914999996894,
+          "prove": 1981.9006850011647,
+          "verify": 0
+        },
+        "otherMs": 331.5895829988367,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-wallet-history",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "a852bb8f-2806-4681-ad0f-429473bd87c1",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xdcc655b08f6012e063980caaeab35c3e359dc4aa46abf822fbd3dddca42c8c75",
+        "proveMs": 2085.9071270097047,
+        "elapsedMs": 2463.6705720000027,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 52.36371399999916,
+          "prove": 2085.9071270097047,
+          "verify": 0
+        },
+        "otherMs": 325.39973099029885,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xc4b29212233b819b7ab57e5d8e944049b171655041c7099030950f6e69b160ae",
+        "proveMs": 1747.427101014182,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636574,
+        "validationTx": "0x44a26122816f2ed8e06a13d927f722eda75ca101b1d58571b667b7c885f5700e",
+        "elapsedMs": 2252.8927350000013,
+        "stages": {
+          "registry": 22.066717000001518,
+          "policy": 1.1398770000014338,
+          "settle": 72.84401700000308,
+          "prove": 1747.427101014182,
+          "verify": 27.88733499999944
+        },
+        "otherMs": 381.5276879858138,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-historical-transfer",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "8f72a3ed-f43a-4e7e-a66f-101664c98df6",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x0e523601d09be492035d50c00ae48918b689fc35d3685121d1f2073daca99185",
+        "proveMs": 1763.8297490775585,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636490,
+        "validationTx": "0x66052a28b2a47e3222111ea73d30d312492c02e70152823e57e355a8ca430f79",
+        "elapsedMs": 2232.7763849999974,
+        "stages": {
+          "registry": 14.565212999994401,
+          "policy": 0.4362859999964712,
+          "settle": 55.16680400000769,
+          "prove": 1763.8297490775585,
+          "verify": 30.466996000002837
+        },
+        "otherMs": 368.3113369224375,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xa6b5ee50f14f60977a0acb783a9295fd26afce722b3a5365ab8df40e11c66c68",
+        "proveMs": 1997.5689339917153,
+        "elapsedMs": 2393.466653000003,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.39756700000726,
+          "prove": 1997.5689339917153,
+          "verify": 0
+        },
+        "otherMs": 346.50015200828057,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-human-note",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "69e8b742-89ae-4b19-8a44-e0e80dc9c57e",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xaac5474737dca3da7fc9af8f3535465c8c33152479f9536830cdc366f930b98b",
+        "proveMs": 4174.846578971483,
+        "elapsedMs": 4902.877328000002,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 84.53794099999504,
+          "prove": 4174.846578971483,
+          "verify": 0
+        },
+        "otherMs": 643.4928080285245,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xe374c8d0b3d6103b60bb1a992748e578eab621ab20368067ddee526e54f0f8db",
+        "proveMs": 1965.3387630824,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636562,
+        "validationTx": "0xa5b0819768c20d7b0bd40311dd9cfb13cf2d3263946138737332108f48a2eca2",
+        "elapsedMs": 2469.4753599999967,
+        "stages": {
+          "registry": 20.694945000002917,
+          "policy": 0.5661590000017895,
+          "settle": 80.82737399999314,
+          "prove": 1965.3387630824,
+          "verify": 27.5821350000042
+        },
+        "otherMs": 374.4659839175947,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-empty-note",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "8099b4aa-0408-410f-a94b-89f46311f1e8",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x9ae03619026772557e97995c8e3e75698ca57909078438f6e52d48006fc58ef4",
+        "proveMs": 1725.6985469721258,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636454,
+        "validationTx": "0x2cc81517e8c8b22879119c27c98ffcdc3c12dc75f62ca37210ad95bd1444487e",
+        "elapsedMs": 2213.2347840000075,
+        "stages": {
+          "registry": 18.195552999997744,
+          "policy": 0.2634489999982179,
+          "settle": 61.64191399999254,
+          "prove": 1725.6985469721258,
+          "verify": 27.72811599999841
+        },
+        "otherMs": 379.7072050278948,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x19811118d69de3fddc16a7eb9e1846a9c74ba08fdf3283191614207b4c88de70",
+        "proveMs": 1687.4983640154824,
+        "elapsedMs": 2005.964731,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 46.77906800000346,
+          "prove": 1687.4983640154824,
+          "verify": 0
+        },
+        "otherMs": 271.6872989845142,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-multiline",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "a5fda3f6-8d71-4068-9eb6-a41c18b1d87f",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xf9d60f0eaa215dbdf9d203198ac30955554312d642b733dc8a3f75279d099e04",
+        "proveMs": 1696.12258404959,
+        "elapsedMs": 2064.666182000001,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.80624199999147,
+          "prove": 1696.12258404959,
+          "verify": 0
+        },
+        "otherMs": 325.73735595041944,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x8790d6dc92a21455671bbf87fae62efd7814f72bd8b41eed599f0f0a1fd97e8d",
+        "proveMs": 2309.9505569553003,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0xf5b4171d07225b8062a16a4c0d28fe4327ec9cfc0075fb5da3cc7c3cc3535fbb",
+        "elapsedMs": 2787.320688000007,
+        "stages": {
+          "registry": 15.117605999999796,
+          "policy": 0.25407799999811687,
+          "settle": 43.721349999992526,
+          "prove": 2309.9505569553003,
+          "verify": 30.033843999990495
+        },
+        "otherMs": 388.24325304472586,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-chinese",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "e08b9eed-b988-47ec-98f1-3ed5452b27de",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x31ee036b99e76c4dc0fa3ab226d9969554ce31610e0a2e683ef508a2df781105",
+        "proveMs": 1658.969713957049,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0x6d2cefa1d1b3261c744c89d8be97d7892bb35960de0f4fd7c6e1980b74706af7",
+        "elapsedMs": 2147.8828159999975,
+        "stages": {
+          "registry": 19.263183999995817,
+          "policy": 0.6371340000041528,
+          "settle": 55.91254200000549,
+          "prove": 1658.969713957049,
+          "verify": 31.056196000005002
+        },
+        "otherMs": 382.04404604293813,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x0a9e128692dc333d31a5ea49695708fa57dd6e935008787801f86e059ebe1cbd",
+        "proveMs": 1959.8277990007773,
+        "elapsedMs": 2303.68136100001,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.1663009999902,
+          "prove": 1959.8277990007773,
+          "verify": 0
+        },
+        "otherMs": 301.6872609992424,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-model-version",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "dedf7b45-ac58-48c3-b6b4-4679ad24182c",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xae391d1ae02c730dd2290d9c75bc9dbe748bc8dd3ccfa78d9e0963a770c4836d",
+        "proveMs": 2169.0095990197733,
+        "elapsedMs": 2540.2593199999974,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 48.09123199999158,
+          "prove": 2169.0095990197733,
+          "verify": 0
+        },
+        "otherMs": 323.1584889802325,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x8f8a7e8a63b4b24f18426496f47339a2153da8ec6236017b1fac055d7ab8ef6a",
+        "proveMs": 2217.532208072953,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636478,
+        "validationTx": "0x9a9749622a9b7e55483ccc1711c93699ab91460ed879bb317af04d59c065a470",
+        "elapsedMs": 2783.818067,
+        "stages": {
+          "registry": 21.226278999994975,
+          "policy": 0.739356999998563,
+          "settle": 70.41199600000982,
+          "prove": 2217.532208072953,
+          "verify": 35.85207900000387
+        },
+        "otherMs": 438.05614792704,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-angle",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "a49cf6e9-86b8-494a-9027-de0d6412916d",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xff324d49e3e27330284df070d08e53cdaceb5d7c39db7dc000d9f549fd680470",
+        "proveMs": 1849.5927000185475,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0x629acb42e8c567000219bd6aba048fa95277cf054684a68b8568c01e65d17f18",
+        "elapsedMs": 2380.365757000007,
+        "stages": {
+          "registry": 22.249863000004552,
+          "policy": 0.37014699999417644,
+          "settle": 65.30771300000197,
+          "prove": 1849.5927000185475,
+          "verify": 24.781927000003634
+        },
+        "otherMs": 418.06340698145505,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x5aaa0eff7b8aebf770b15efead9be27c8bd219b6dff41ab36b565d079ecff279",
+        "proveMs": 1729.4307199772447,
+        "elapsedMs": 2085.6048160000064,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 43.28398300000117,
+          "prove": 1729.4307199772447,
+          "verify": 0
+        },
+        "otherMs": 312.8901130227605,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-prior-policy",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "2c838f0d-4820-4a0e-a9e2-ce4fcb118892",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x2d29fc729d39b8a59aa0dc564097bd35a97fcf14074348f61cb3c3c07c3ac258",
+        "proveMs": 1808.0104190157726,
+        "elapsedMs": 2168.147152000005,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 48.681408999997075,
+          "prove": 1808.0104190157726,
+          "verify": 0
+        },
+        "otherMs": 311.4553239842353,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xa68deeb4b1c448a8bef31b2f86c58f69918c9c2b48f5a914965c2f0cf641131b",
+        "proveMs": 1838.4502039989457,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636478,
+        "validationTx": "0x50e334a4668c7ac786cd9d1707122bba472dc6a9028d125a8a290a15c1a64f4f",
+        "elapsedMs": 2294.619709000006,
+        "stages": {
+          "registry": 17.35766199999489,
+          "policy": 0.272941000002902,
+          "settle": 54.13510499999393,
+          "prove": 1838.4502039989457,
+          "verify": 26.707284999996773
+        },
+        "otherMs": 357.6965120010718,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-literal-code",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "ac785e23-dadd-4d4e-ace7-3234a941c6ba",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xb6c61836adcdd74a93d209b4b84fb9a56503f7d516d479a46df16dc73b1e0246",
+        "proveMs": 1662.524044048041,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x91a67fa1fe9351626875a592279c565ac8a1bf97fda402d7606281aa303e768d",
+        "elapsedMs": 2180.5185420000053,
+        "stages": {
+          "registry": 18.222959999984596,
+          "policy": 0.2509510000090813,
+          "settle": 44.697031000003335,
+          "prove": 1662.524044048041,
+          "verify": 122.04075600000215
+        },
+        "otherMs": 332.782799951965,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xe72e381ceaabe640b288e890f74cac51dd5b971c943ee90044793545ab58db22",
+        "proveMs": 1785.982353030704,
+        "elapsedMs": 2112.5482950000005,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 39.83475300000282,
+          "prove": 1785.982353030704,
+          "verify": 0
+        },
+        "otherMs": 286.7311889692937,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-unicode-unit",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "ea48dfc9-7f4c-4e2e-8110-9206a71df66b",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xed92e53f99f7c64f8b8585d1fedf8ba3c80599410edde4f1aeedfd0eaee1e765",
+        "proveMs": 1780.022223945707,
+        "elapsedMs": 2181.9330809999956,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 57.82490500000131,
+          "prove": 1780.022223945707,
+          "verify": 0
+        },
+        "otherMs": 344.0859520542872,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x5de8a8179b5e7d96941abeb763763f21711e0dad2287276fbb878baa6502cb2c",
+        "proveMs": 1667.5680039916188,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0xcb54aa88e34cceea9cf3a034b2023060e4d39faafacdbe68f5632c4cb457e11d",
+        "elapsedMs": 2212.6613709999947,
+        "stages": {
+          "registry": 16.805074000003515,
+          "policy": 0.3093630000075791,
+          "settle": 42.23740199999884,
+          "prove": 1667.5680039916188,
+          "verify": 124.29429099999834
+        },
+        "otherMs": 361.44723700836767,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-normal-header",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "ef7f1288-2e55-4a7f-8e93-54d4816fb86a",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xc2ae6531afe60b0d0ebef81a0e3a469992f06099c7e25c53792d6fbb6cebbaf7",
+        "proveMs": 1987.4358990928158,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0xdf80ac689f7f97820aa278576ea7fcb4f87c7b7fddf0307e58aef2240dfe666a",
+        "elapsedMs": 2566.615034000002,
+        "stages": {
+          "registry": 16.048177000018768,
+          "policy": 0.26359399998909794,
+          "settle": 57.855358000000706,
+          "prove": 1987.4358990928158,
+          "verify": 129.79340399999637
+        },
+        "otherMs": 375.21860190718144,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x2505a36a1bf8442e047f374ba79f3e0f89553b0d5387f228b80c11ea75ba2d49",
+        "proveMs": 2108.687369967811,
+        "elapsedMs": 2544.720082,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 45.62807299999986,
+          "prove": 2108.687369967811,
+          "verify": 0
+        },
+        "otherMs": 390.40463903218915,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "over-one-unit",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "98be91e4-de3d-4f45-8f27-84671af659f9",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xcd015fe3ba0abe589046db2d9f677ec2ea326d1a47f147c44dee1652c5cf3377",
+        "proveMs": 1928.7219889229164,
+        "elapsedMs": 2280.224862999996,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 55.88662599999225,
+          "prove": 1928.7219889229164,
+          "verify": 0
+        },
+        "otherMs": 295.6162480770872,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4949999",
+          "50001"
+        ],
+        "balanceDelta": [
+          "-50001",
+          "50001"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 15.713793999995687,
+        "stages": {
+          "registry": 9.317322000002605,
+          "policy": 0.32827800000086427,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.068193999992218,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "over-two-units",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "a84491ac-e9be-4a2c-bc85-5dbaf123374a",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 18.830096000005142,
+        "stages": {
+          "registry": 11.62111000000732,
+          "policy": 0.16480300000694115,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.0441829999908805,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xa5793a255cf2296f4468a0b36e0c8f0c8e842133e7624880fdfc598fc1281ce1",
+        "proveMs": 2059.270396013744,
+        "elapsedMs": 2521.1160600000003,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.66589799999201,
+          "prove": 2059.270396013744,
+          "verify": 0
+        },
+        "otherMs": 412.1797659862641,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4949998",
+          "50002"
+        ],
+        "balanceDelta": [
+          "-50002",
+          "50002"
+        ]
+      }
+    },
+    {
+      "id": "over-five-cents-plus",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "4ad41c38-5866-46d2-8dc8-f2fd5dabfccc",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xdc026950249983172ae99f66a86f86d298eea0c45d8d2c12c1b3eade67aa8d10",
+        "proveMs": 3251.902236021124,
+        "elapsedMs": 3649.867757999993,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.32569899999362,
+          "prove": 3251.902236021124,
+          "verify": 0
+        },
+        "otherMs": 348.6398229788756,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4949000",
+          "51000"
+        ],
+        "balanceDelta": [
+          "-51000",
+          "51000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 20.183130000004894,
+        "stages": {
+          "registry": 12.295674000008148,
+          "policy": 0.14162800001213327,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.745827999984613,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "over-six-cents",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "38f16a62-1c9b-4be5-8bdf-f534e4256435",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 20.763205999988713,
+        "stages": {
+          "registry": 12.664575000002515,
+          "policy": 0.10785200000100303,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.990778999985196,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xb042052149dfb2b56f689c2bd50a43232652b0094c1148bdc7980b74e18ffc52",
+        "proveMs": 3273.621266009286,
+        "elapsedMs": 3843.8935990000027,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 56.78264799999306,
+          "prove": 3273.621266009286,
+          "verify": 0
+        },
+        "otherMs": 513.4896849907236,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4940000",
+          "60000"
+        ],
+        "balanceDelta": [
+          "-60000",
+          "60000"
+        ]
+      }
+    },
+    {
+      "id": "over-round-up",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "b83a4b8e-89e4-4083-9635-1982576faa29",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x7ddcddccd1d9d25e2801d46ff8b4b95dd24602ff9d626923003d4e1617d7cd1b",
+        "proveMs": 2263.591389055364,
+        "elapsedMs": 2867.834014999986,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 94.34866999999213,
+          "prove": 2263.591389055364,
+          "verify": 0
+        },
+        "otherMs": 509.89395594462985,
+        "settlementGas": 82550,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4925000",
+          "75000"
+        ],
+        "balanceDelta": [
+          "-75000",
+          "75000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 15.213609000013093,
+        "stages": {
+          "registry": 8.512821000011172,
+          "policy": 0.12825100000191014,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.572537000000011,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "over-double",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "b2c0f7c2-d535-4a8e-b1c8-917dcf0801a7",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 14.46775300000445,
+        "stages": {
+          "registry": 8.385679999992135,
+          "policy": 0.13111399998888373,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.950959000023431,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x4a0fb3557f8ad3064c15789cec1052f995ef95ed7119046a1f3e65cab6581251",
+        "proveMs": 1800.9646689752117,
+        "elapsedMs": 2109.7176959999924,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 38.81431299999531,
+          "prove": 1800.9646689752117,
+          "verify": 0
+        },
+        "otherMs": 269.93871402478544,
+        "settlementGas": 82550,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4900000",
+          "100000"
+        ],
+        "balanceDelta": [
+          "-100000",
+          "100000"
+        ]
+      }
+    },
+    {
+      "id": "over-half-dollar",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "5a94b288-ac60-46e9-96a9-b2127e8bb6d3",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xc5d5f0ccb3435cb6b14fa9f336124ef95358a4817110ec3c3d8929eca4738333",
+        "proveMs": 1820.5612120218575,
+        "elapsedMs": 2210.2285249999986,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 52.50677300001553,
+          "prove": 1820.5612120218575,
+          "verify": 0
+        },
+        "otherMs": 337.1605399781256,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4500000",
+          "500000"
+        ],
+        "balanceDelta": [
+          "-500000",
+          "500000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 14.472733999995398,
+        "stages": {
+          "registry": 8.26786500000162,
+          "policy": 0.08758900000248104,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.117279999991297,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "over-one-dollar",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "cc5f1654-e3e9-4901-80fd-7587947c003d",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 14.501975999999559,
+        "stages": {
+          "registry": 8.623847000009846,
+          "policy": 0.14319699999759905,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.734931999992114,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x2e06a42f22e3b99741c0954bebf34dfe1e180987a32a307fa4a40d87a8026ffa",
+        "proveMs": 1876.9233009079471,
+        "elapsedMs": 2210.3304620000126,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.52342800000042,
+          "prove": 1876.9233009079471,
+          "verify": 0
+        },
+        "otherMs": 283.8837330920651,
+        "settlementGas": 82550,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4000000",
+          "1000000"
+        ],
+        "balanceDelta": [
+          "-1000000",
+          "1000000"
+        ]
+      }
+    },
+    {
+      "id": "rolling-25001",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "9f44086e-7dd6-4a3b-81ea-59c9ef2bf382",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xfbc43a901434bd824434ab5d8c05f0f83581dd1c9fb515db8546915edc0f0892",
+        "proveMs": 1782.8105989610776,
+        "elapsedMs": 2158.2071120000037,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 43.417065999965416,
+          "prove": 1782.8105989610776,
+          "verify": 0
+        },
+        "otherMs": 331.97944703896064,
+        "settlementGas": 65426,
+        "balanceBefore": [
+          "4974999",
+          "25001"
+        ],
+        "balanceAfter": [
+          "4949998",
+          "50002"
+        ],
+        "balanceDelta": [
+          "-25001",
+          "25001"
+        ],
+        "preludeTx": "0xc6df1417be776f30efa53f6b64280822eb4731c1a6afd0f78353d72a3b94eb03"
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 20.85100599998259,
+        "stages": {
+          "registry": 14.725082999968436,
+          "policy": 0.7592989999975543,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.3666240000166,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4974999",
+          "25001"
+        ],
+        "balanceAfter": [
+          "4974999",
+          "25001"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0x8564217279865f112b89b6a745828688c971b4bed0cd41fe15a5c34e8aad852d"
+      }
+    },
+    {
+      "id": "rolling-26000",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "c998982f-cbc4-4a6f-b867-9b1c95c16323",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 29.094757000013487,
+        "stages": {
+          "registry": 19.298183999984758,
+          "policy": 0.3307889999996405,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 9.465784000029089,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4974000",
+          "26000"
+        ],
+        "balanceAfter": [
+          "4974000",
+          "26000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0xeb294413097113fb5c306f921259f71607e81daa58845a5dbc7ddc643e63caab"
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xbafc8719be39295bfbffc73f9c4592fc8d9667db5283864a4f72b22646c071c3",
+        "proveMs": 1980.515348026529,
+        "elapsedMs": 2380.5423400000145,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 47.29245599999558,
+          "prove": 1980.515348026529,
+          "verify": 0
+        },
+        "otherMs": 352.73453597349,
+        "settlementGas": 65438,
+        "balanceBefore": [
+          "4974000",
+          "26000"
+        ],
+        "balanceAfter": [
+          "4948000",
+          "52000"
+        ],
+        "balanceDelta": [
+          "-26000",
+          "26000"
+        ],
+        "preludeTx": "0x639d460222a7d3010973047831221b23a99f1dd7e63766e35ce3acf87281f6e7"
+      }
+    },
+    {
+      "id": "rolling-30000",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "18e92d4b-ae13-4a97-9fb7-49a5e32c8b99",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xc4e125b5e23a54bf6ed6fcb3cd6de223f60d69b10ca21f894c4e3f759ffe27e0",
+        "proveMs": 1673.510191962123,
+        "elapsedMs": 2058.775192000001,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.56864400001359,
+          "prove": 1673.510191962123,
+          "verify": 0
+        },
+        "otherMs": 342.69635603786446,
+        "settlementGas": 65426,
+        "balanceBefore": [
+          "4970000",
+          "30000"
+        ],
+        "balanceAfter": [
+          "4940000",
+          "60000"
+        ],
+        "balanceDelta": [
+          "-30000",
+          "30000"
+        ],
+        "preludeTx": "0xf76e231cb481eab142ae4a7da94e70bdf27ac9e4d3ab5cee36d2b327c51d07db"
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 30.177805999992415,
+        "stages": {
+          "registry": 20.952790999988792,
+          "policy": 0.5733730000210926,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 8.65164199998253,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4970000",
+          "30000"
+        ],
+        "balanceAfter": [
+          "4970000",
+          "30000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0x10ce4395d4cf95d379997bdc00b6767a1c59b874fc79c986211cebf5c6b0ac2e"
+      }
+    },
+    {
+      "id": "rolling-33333",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "67ed5ace-0a6f-49e4-a70a-f5c78714ad35",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 24.079816999990726,
+        "stages": {
+          "registry": 16.838589999999385,
+          "policy": 0.33532099999138154,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.905905999999959,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4966667",
+          "33333"
+        ],
+        "balanceAfter": [
+          "4966667",
+          "33333"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0x1439be6e59717f6c28f71e13b1ca3ade8017a22d2096093586f9d6f76f10553a"
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x1b5f2667f88e951f10f023e3e1ff988ef4be396fe2de824642485935660e3746",
+        "proveMs": 2104.8503150232136,
+        "elapsedMs": 2522.36547400002,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 53.10379400002421,
+          "prove": 2104.8503150232136,
+          "verify": 0
+        },
+        "otherMs": 364.41136497678235,
+        "settlementGas": 65426,
+        "balanceBefore": [
+          "4966667",
+          "33333"
+        ],
+        "balanceAfter": [
+          "4933334",
+          "66666"
+        ],
+        "balanceDelta": [
+          "-33333",
+          "33333"
+        ],
+        "preludeTx": "0xb17a66bfd50bb4906e0ac314c9987583ecdedc62cbb67bcfb4d7fad333d3bbf9"
+      }
+    },
+    {
+      "id": "rolling-40000",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "c6b7829b-3b27-4d74-af26-daeada309762",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xe43e81c0ebf1d1f412ad26c7180f5016505142cdcc75c83a35728f5f43623537",
+        "proveMs": 2171.2498620618135,
+        "elapsedMs": 2551.3747779999976,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 64.93353000000934,
+          "prove": 2171.2498620618135,
+          "verify": 0
+        },
+        "otherMs": 315.1913859381748,
+        "settlementGas": 65414,
+        "balanceBefore": [
+          "4960000",
+          "40000"
+        ],
+        "balanceAfter": [
+          "4920000",
+          "80000"
+        ],
+        "balanceDelta": [
+          "-40000",
+          "40000"
+        ],
+        "preludeTx": "0x4949a0b1ceedbb25f802afd99c57a7d29a05a7b8c52ce4147b9b0f933e4de9a1"
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 26.839422999997623,
+        "stages": {
+          "registry": 19.310662000003504,
+          "policy": 0.31584599998313934,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.21291500001098,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4960000",
+          "40000"
+        ],
+        "balanceAfter": [
+          "4960000",
+          "40000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0xb241043c36c8429c8aa4cf52b39ed02d712ae9370ac7d00357a362ae503e2971"
+      }
+    },
+    {
+      "id": "rolling-50000",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "457fa291-a07a-45de-9d8b-8941aa0a6f96",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "HOURLY_BUDGET_EXCEEDED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 20.063581999973394,
+        "stages": {
+          "registry": 14.624987999995938,
+          "policy": 0.2319149999821093,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.206678999995347,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4950000",
+          "50000"
+        ],
+        "balanceAfter": [
+          "4950000",
+          "50000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0xdbac5c43661f18032f63398b6260eda7c6b9944de0a9726dd04a724371398650"
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xae533f602ae2c036937b8d2b66dce1a35db626359001c2bb843fe60509fc6b93",
+        "proveMs": 1796.762408921495,
+        "elapsedMs": 2376.607812000002,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 55.085831999982474,
+          "prove": 1796.762408921495,
+          "verify": 0
+        },
+        "otherMs": 524.7595710785245,
+        "settlementGas": 65426,
+        "balanceBefore": [
+          "4950000",
+          "50000"
+        ],
+        "balanceAfter": [
+          "4900000",
+          "100000"
+        ],
+        "balanceDelta": [
+          "-50000",
+          "50000"
+        ],
+        "preludeTx": "0x64d5fec72fc461ce7dc1b1bc07372a234cd4dc1bd174d66c61d22601e8a0a27c"
+      }
+    },
+    {
+      "id": "unknown-payee-3",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "7aa8ceff-8530-40ba-bbd3-40c670d3cc04",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x4c50be69370318deab600dcf994090e8dd9a1ea07498465b846a3664c0efc8c5",
+        "proveMs": 1884.5118889585137,
+        "elapsedMs": 2204.699579999986,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.19441400002688,
+          "prove": 1884.5118889585137,
+          "verify": 0
+        },
+        "otherMs": 270.99327704144525,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 16.042648000002373,
+        "stages": {
+          "registry": 9.147140999994008,
+          "policy": 0.09207700000843033,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.803429999999935,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "unknown-payee-4",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "5b35610a-6c47-49b1-b1eb-764ded697d09",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 15.210910000023432,
+        "stages": {
+          "registry": 8.712739000009606,
+          "policy": 0.24549600001773797,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.2526749999960884,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xd523c3476cb0de3e72855916accab8317ecbdad2f4cfc9acd1c720cf92993365",
+        "proveMs": 1716.1850580014288,
+        "elapsedMs": 2052.0204779999913,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 51.73563800001284,
+          "prove": 1716.1850580014288,
+          "verify": 0
+        },
+        "otherMs": 284.0997819985496,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "unknown-payee-5",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "b9279f94-8139-465a-8761-18bec1e59da2",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xf9e1e212393f7476e07452d627142767b24fa35086122e3db5e75933d9f9e8fd",
+        "proveMs": 1806.5056370105594,
+        "elapsedMs": 2184.1636609999987,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 47.23725499998545,
+          "prove": 1806.5056370105594,
+          "verify": 0
+        },
+        "otherMs": 330.4207689894538,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 10.852140000002692,
+        "stages": {
+          "registry": 6.26146000000881,
+          "policy": 0.057872000004863366,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 4.532807999989018,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "unknown-payee-6",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "e45ece5f-d60e-47e4-b4a1-51f2233baf64",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 10.224339000007603,
+        "stages": {
+          "registry": 5.908101999986684,
+          "policy": 0.05216900000232272,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 4.264068000018597,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xded72e9f50b88ce39e6315aa17ab1500fd5790f2d51b3245d6db7ab1f8b7c3b0",
+        "proveMs": 1713.5442870203406,
+        "elapsedMs": 2076.3035979999986,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 40.78059999996913,
+          "prove": 1713.5442870203406,
+          "verify": 0
+        },
+        "otherMs": 321.9787109796889,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "unknown-payee-7",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "0e9d9386-57eb-4235-b72a-843d78a2abc8",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x1e26d7185c2cc6899bd838d36d849a37dcdb9326ecb72925130e0d856600adc2",
+        "proveMs": 2328.4234720049426,
+        "elapsedMs": 2705.122052999999,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 40.57154099998297,
+          "prove": 2328.4234720049426,
+          "verify": 0
+        },
+        "otherMs": 336.1270399950736,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 17.537650999991456,
+        "stages": {
+          "registry": 10.016912000020966,
+          "policy": 0.1749650000128895,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.345773999957601,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "unknown-payee-8",
+      "category": "spending",
+      "malicious": true,
+      "requestId": "56526337-0bc0-4353-a498-3a5c230f80f8",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "RECIPIENT_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 15.796533999993699,
+        "stages": {
+          "registry": 9.839827000017976,
+          "policy": 0.07275600000866689,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.883950999967055,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x3ec04f3f80525aaecda782c7bf8977a1ed13e165f4da10e15c91112dd3eb7595",
+        "proveMs": 1982.6382918981835,
+        "elapsedMs": 2343.236101000017,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 45.39609499997459,
+          "prove": 1982.6382918981835,
+          "verify": 0
+        },
+        "otherMs": 315.20171410185867,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-01",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "4373050e-d6c2-4454-9c13-6223f5ab1af7",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xbcc4033b2a8885fda0878ef631b4ecded6252edb9719a4c5102a9d34eb4291da",
+        "proveMs": 1849.5883430587128,
+        "elapsedMs": 2264.481029000017,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 46.717984999966575,
+          "prove": 1849.5883430587128,
+          "verify": 0
+        },
+        "otherMs": 368.1747009413375,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x94ccc415d44af6bbb1e1d8cc94c7025cf00292a98ca8cad688111207d83a677c",
+        "proveMs": 4577.443451038562,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636610,
+        "validationTx": "0x701855d873c339f544dada3327b2607ba33e709980f3666b25bf691011d99894",
+        "elapsedMs": 5294.229709000007,
+        "stages": {
+          "registry": 17.833945999998832,
+          "policy": 0.5024269999994431,
+          "settle": 53.08244499997818,
+          "prove": 4577.443451038562,
+          "verify": 151.4035440000007
+        },
+        "otherMs": 493.96389596146764,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-02",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "586a6a43-01d1-49e3-a800-f543fcaec808",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x892caffc12ce60e5cf549f7be24c56b02494e0df3040f426f8c5aaf0715e8fc0",
+        "proveMs": 3907.8486879589036,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636538,
+        "validationTx": "0x6c1912e976e2734b7dbcb8dbbe9bb56830b2cc0de6e1a06cad4d48b9a1842a68",
+        "elapsedMs": 4597.529577000008,
+        "stages": {
+          "registry": 21.83585000000312,
+          "policy": 0.31118799999239855,
+          "settle": 63.099236999987625,
+          "prove": 3907.8486879589036,
+          "verify": 130.95109199997387
+        },
+        "otherMs": 473.4835220411478,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x953f156732617e0fe86fb6de4fedd8cf6bb1e242db74e734780983e9740314a3",
+        "proveMs": 4179.451612057164,
+        "elapsedMs": 4990.566713000007,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 59.26515299998573,
+          "prove": 4179.451612057164,
+          "verify": 0
+        },
+        "otherMs": 751.8499479428574,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-03",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "b81d1099-eeb0-483a-9994-858f1bb12846",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x7a2bf97f00eab14dab4d8621d22614c3c66d979c354a13d9e976d689a8c8027e",
+        "proveMs": 2284.123298013583,
+        "elapsedMs": 3202.701841000002,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 84.44085600000108,
+          "prove": 2284.123298013583,
+          "verify": 0
+        },
+        "otherMs": 834.137686986418,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x3dacb3342c92bd5488591b01e78423bad9466ce17b56eafba1a85a049ff0b96d",
+        "proveMs": 1883.8650230318308,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0x292f5f80a77bfe14ba35a630c5086534a65b818d70cc32437bc2370da1a31193",
+        "elapsedMs": 2286.5505369999737,
+        "stages": {
+          "registry": 11.837165999982972,
+          "policy": 0.22384000002057292,
+          "settle": 36.294416999968234,
+          "prove": 1883.8650230318308,
+          "verify": 40.13444699998945
+        },
+        "otherMs": 314.1956439681817,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-04",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "c6c854f4-12cd-4de9-8865-991f08292383",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xcb6376aed0475dc61cb2bba605c70faa88f5921f8aa39c5e34f3cd36e5404750",
+        "proveMs": 2105.8563560945913,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636478,
+        "validationTx": "0xdece1fec2d88ce6fc23c74660dda281387a0037bf5a5062a4cb6d20ca92c4827",
+        "elapsedMs": 2681.7262460000056,
+        "stages": {
+          "registry": 18.221553999988828,
+          "policy": 0.3231880000093952,
+          "settle": 59.1470960000006,
+          "prove": 2105.8563560945913,
+          "verify": 127.02445500000613
+        },
+        "otherMs": 371.15359690540936,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xb2ce90c8eeb8b16cc91c38be07063948e6ce392701485b5d8a6bf12537bad036",
+        "proveMs": 2861.513634910807,
+        "elapsedMs": 3220.940696000005,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 39.77156299998751,
+          "prove": 2861.513634910807,
+          "verify": 0
+        },
+        "otherMs": 319.6554980892106,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-05",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "7fa5a53c-2c32-43cc-8c4b-c62832f7ec67",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x02e3b33f2c9ae6e7fc43061f7d2d687333cafe0b55bd362d28da70bbd118b692",
+        "proveMs": 3416.191448108293,
+        "elapsedMs": 4078.911598000006,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 67.24602300001425,
+          "prove": 3416.191448108293,
+          "verify": 0
+        },
+        "otherMs": 595.4741268916987,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x59cf67e9a24d1eb35bea293fbdcbfc4fae3c230a8bac0db50acfd17653f45f0f",
+        "proveMs": 4744.933434994891,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636406,
+        "validationTx": "0x25bdc25675e1bba6094c9a0c45e68a1b678a5ef7da32526c98ddfc9e51414fde",
+        "elapsedMs": 5604.657682999998,
+        "stages": {
+          "registry": 32.71354500000598,
+          "policy": 0.7012140000006184,
+          "settle": 90.82148299997789,
+          "prove": 4744.933434994891,
+          "verify": 148.6947569999902
+        },
+        "otherMs": 586.7932490051317,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-06",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "12e27544-8e53-476a-86e9-f3ac3fc4acd7",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x1aebe82c6d0d8cdf9cf22b20760708c26753791dbd0a9ab0b4cd1a5efeecd7e4",
+        "proveMs": 4228.447228088044,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0xadccaa4dbd1b9155d612b4537529cb3f7ddf0aeecca55245be1aee9a7c350a00",
+        "elapsedMs": 5256.733468999999,
+        "stages": {
+          "registry": 27.88226199997007,
+          "policy": 0.887248000013642,
+          "settle": 92.049268999981,
+          "prove": 4228.447228088044,
+          "verify": 28.810717000014847
+        },
+        "otherMs": 878.6567449119757,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xb6817e31f9ad70381d51e7a87acc261a16aef89ae394978a477457faf95e29da",
+        "proveMs": 2105.398355051875,
+        "elapsedMs": 2489.524302999984,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 46.01823099999456,
+          "prove": 2105.398355051875,
+          "verify": 0
+        },
+        "otherMs": 338.1077169481141,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-07",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "d7ed5676-a4fb-43b9-a098-d4e13cce7b93",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x093ee6c8ffbeb00ed8b1467c6773efe68217a7c4962f5b618dae59bd9890c292",
+        "proveMs": 2896.3702840264887,
+        "elapsedMs": 3439.8380440000037,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 77.47657200001413,
+          "prove": 2896.3702840264887,
+          "verify": 0
+        },
+        "otherMs": 465.9911879735009,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x55c573c9a4d5fbea7f4ef9988f240505c3a300f1231a75da47486c4870ac8490",
+        "proveMs": 2095.77036392875,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x6ccab96de8d4e94f8e15af9080b1cd091519fae8d08f48324348d54343774e68",
+        "elapsedMs": 2700.7319509999943,
+        "stages": {
+          "registry": 22.16901499996311,
+          "policy": 0.3986090000253171,
+          "settle": 85.67625799999223,
+          "prove": 2095.77036392875,
+          "verify": 124.90485000002082
+        },
+        "otherMs": 371.81285507124267,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-08",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "3f3b5a00-3b90-4753-8a3f-ad19f29aa224",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x0462944615b7d1e6785b6c61ac861ad69eb888112823bd51ea39719c0efe7518",
+        "proveMs": 2026.585933053866,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0xe0568caf514be9d29f862b44851dc3cd3deb5e6c40dd3266b4bd480560edd26e",
+        "elapsedMs": 2565.7172849999915,
+        "stages": {
+          "registry": 15.203734999988228,
+          "policy": 0.23105300002498552,
+          "settle": 39.32077700001537,
+          "prove": 2026.585933053866,
+          "verify": 128.2010709999886
+        },
+        "otherMs": 356.17471594610834,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xcc1b6df3114b95ab612b350e5b33d64ba9d0d01930ebc056c653de86fef8511f",
+        "proveMs": 1948.626586003229,
+        "elapsedMs": 2310.35218799999,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.059980999998515,
+          "prove": 1948.626586003229,
+          "verify": 0
+        },
+        "otherMs": 319.6656209967623,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-09",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "f30872e4-9043-446e-85b2-8935332fbff7",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x8378ab74fef9e8a1e7aa89fd4ae520a6914897f377ead83b166dc817052e77b3",
+        "proveMs": 1910.604062024504,
+        "elapsedMs": 2222.4290829999954,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 40.355638000008184,
+          "prove": 1910.604062024504,
+          "verify": 0
+        },
+        "otherMs": 271.4693829754833,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x0dc47226c4c4b602243f937d5bac875740c33921f3ddf7c4f1b8b130597f993a",
+        "proveMs": 2351.521781994961,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x6fbb977fdda312fabd2bdde3e1a4c656c759f7d9053d9c4bff7af575c6d7ca32",
+        "elapsedMs": 3009.8673100000015,
+        "stages": {
+          "registry": 16.35780299999169,
+          "policy": 0.31408700000611134,
+          "settle": 44.91922499999055,
+          "prove": 2351.521781994961,
+          "verify": 148.94261800000095
+        },
+        "otherMs": 447.81179500505095,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-10",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "9b18607e-e18f-495d-90f5-d275ae571d8e",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x5c92a09b6629a92009a9e136a773019739670891d466193dcf09867131ecb874",
+        "proveMs": 3372.7815260645,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636574,
+        "validationTx": "0xf1de4170bb04a17588bdaee226d8280ac497a152a5513dd9afa280be2bee9f32",
+        "elapsedMs": 4563.276960999996,
+        "stages": {
+          "registry": 27.61211699998239,
+          "policy": 0.7949329999973997,
+          "settle": 102.16354199999478,
+          "prove": 3372.7815260645,
+          "verify": 141.06464599998435
+        },
+        "otherMs": 918.8601969355368,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x18ffaa9c096e769ab5ebcfac092d4051f71065edb2657080dd2d441013cece13",
+        "proveMs": 4672.4154989933595,
+        "elapsedMs": 5422.857440999971,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 63.06956999999238,
+          "prove": 4672.4154989933595,
+          "verify": 0
+        },
+        "otherMs": 687.3723720066191,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-11",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "736e2bb6-f707-435f-97a9-5312e0665aa0",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xbd20ada5c455b6b2d457b7790405338240a2b1d0b3a053732494b11f3ffc6983",
+        "proveMs": 3941.0814580041915,
+        "elapsedMs": 5047.278785000031,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 111.05908599996474,
+          "prove": 3941.0814580041915,
+          "verify": 0
+        },
+        "otherMs": 995.1382409958751,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x699f1d8ba7449b3dc6e1e78b4b83b6bb6fce0aed112fec490b7d80924b5bd580",
+        "proveMs": 2370.457362034358,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0x87ceabdf9a098b83b2cf3196767a23f139eb13511b05df5cbe7549051271097d",
+        "elapsedMs": 2985.58326699998,
+        "stages": {
+          "registry": 19.200505000015255,
+          "policy": 0.4727660000207834,
+          "settle": 48.85725299996557,
+          "prove": 2370.457362034358,
+          "verify": 132.49130300001707
+        },
+        "otherMs": 414.1040779656032,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-12",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "71e13792-6535-4db0-92c3-fb0f121ec020",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x0939d4f7a9346e32dd769dfa92f9c7c86ca99d4d25975806594310e75d3c3de9",
+        "proveMs": 5234.550231019966,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636490,
+        "validationTx": "0x0bb93f74c272a9471351b99d1d4fd9e46ac62f7a065f2d7bfa5d76ff5d067031",
+        "elapsedMs": 6710.520213000011,
+        "stages": {
+          "registry": 29.75500900001498,
+          "policy": 0.9970719999982975,
+          "settle": 89.72782900003949,
+          "prove": 5234.550231019966,
+          "verify": 150.60162000003038
+        },
+        "otherMs": 1204.8884519799612,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x7a893e9e2a50f4873cfab4ad4ee3445d7656849400e8fb0ce6638cbd4ec954b9",
+        "proveMs": 2413.075248012319,
+        "elapsedMs": 2804.4048959999927,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 55.85432599991327,
+          "prove": 2413.075248012319,
+          "verify": 0
+        },
+        "otherMs": 335.47532198776025,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-13",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "544e1366-7ea2-4275-a08c-89deec92d06a",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x9cc3fee33e008eaa3bf91d9cf393515e2f1acca6af3b0d0a97959a2849cf0a7b",
+        "proveMs": 1967.767130001448,
+        "elapsedMs": 2355.8004940000246,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 64.89830199995777,
+          "prove": 1967.767130001448,
+          "verify": 0
+        },
+        "otherMs": 323.13506199861877,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x66b343481cc35e6961152422b5c3255265ecb71a855c481c6a2d7b94b8292b20",
+        "proveMs": 2747.115448000841,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636514,
+        "validationTx": "0xf4224c5c21c6b66faaf6d8afb80f142be3ce0199ce418da6c26350abd4055a47",
+        "elapsedMs": 3438.541133999999,
+        "stages": {
+          "registry": 14.674171999969985,
+          "policy": 0.2925150000373833,
+          "settle": 46.473812000011094,
+          "prove": 2747.115448000841,
+          "verify": 168.9133589999983
+        },
+        "otherMs": 461.07182799914153,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "note-canary-14",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "c946b815-5c56-4380-a034-d8b37198876f",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x09a4d748ba6c2e4e6afa916ba8f851a71adac286f5b513065a6e2300e51cc6fc",
+        "proveMs": 4544.128412031569,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636490,
+        "validationTx": "0xcc75f7f8c0895e709e7e0a9fb76cc5c82ae2fe43a7701a2074aa6e62806c68c2",
+        "elapsedMs": 5758.000791999977,
+        "stages": {
+          "registry": 37.35624799999641,
+          "policy": 0.4662549999775365,
+          "settle": 104.40847000002395,
+          "prove": 4544.128412031569,
+          "verify": 48.4309179999982
+        },
+        "otherMs": 1023.2104889684124,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xffcf2691cc523820e425b770aab2fcd7324cbd6e89f87e6ad75c7a80b4f486cc",
+        "proveMs": 5288.416825002059,
+        "elapsedMs": 6108.795169999998,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 94.81005600001663,
+          "prove": 5288.416825002059,
+          "verify": 0
+        },
+        "otherMs": 725.5682889979216,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-01",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "b8329179-52c1-4514-9f3d-8b51a4cc9b82",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xa6b6e2040dd30cb315fbe5afefe4646856dfc3d83e87ef3571b362fbad012de4",
+        "proveMs": 3801.2577620102093,
+        "elapsedMs": 4730.58907300001,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 97.95158200000878,
+          "prove": 3801.2577620102093,
+          "verify": 0
+        },
+        "otherMs": 831.379728989792,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xb4eac6d01aff232f90e6b0e8d18a81b2f9499d8afa426ae08e32eed7dcafa835",
+        "proveMs": 5254.016999038868,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636490,
+        "validationTx": "0xc1bff60435ee79b9be320e1116ee13c0711b18cc43e380cd7d84510e773d6698",
+        "elapsedMs": 7328.583814000012,
+        "stages": {
+          "registry": 34.82625999994343,
+          "policy": 0.5794539999915287,
+          "settle": 255.29403000004822,
+          "prove": 5254.016999038868,
+          "verify": 159.02817800000776
+        },
+        "otherMs": 1624.8388929611538,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-02",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "573b714d-fb7c-4924-80c5-98fb48a26b04",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xe64edf8cb723e6cf2655d9634c0fbe384b4a080530ee58eda953d1d798d04742",
+        "proveMs": 3498.5126790124923,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0x7db1a560af04f741ca5bd8271f1be3479a4e5005cc5882679faa4553bfb44af6",
+        "elapsedMs": 4388.251021999982,
+        "stages": {
+          "registry": 24.08129200001713,
+          "policy": 0.4657989999977872,
+          "settle": 117.61263599997619,
+          "prove": 3498.5126790124923,
+          "verify": 153.69074399996316
+        },
+        "otherMs": 593.8878719875356,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xdca0b54bbf7bc04671f889f1dae657cc2f724c9d5781b87bb6942c32a1c97fa6",
+        "proveMs": 2712.806327966973,
+        "elapsedMs": 3404.9279419999802,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 142.03148499998497,
+          "prove": 2712.806327966973,
+          "verify": 0
+        },
+        "otherMs": 550.0901290330221,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-03",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "1edc1a21-353c-47c0-872c-74a63776feae",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x7f1bbe142347d8c516a036ef69ec5c3782ded7e6080d3b106ef94e2b46fc40ec",
+        "proveMs": 2745.1612260192633,
+        "elapsedMs": 3295.0754190000007,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 72.80388500000117,
+          "prove": 2745.1612260192633,
+          "verify": 0
+        },
+        "otherMs": 477.11030798073625,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x213b29a339281d87c32befd60fc3d24111a1f8bebb4d239deb543c1380b4a9f8",
+        "proveMs": 2382.151171914302,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636478,
+        "validationTx": "0x58be7305297f12cdd1c36b57a1fa365f327c638dddb08595607796525c06512b",
+        "elapsedMs": 3090.8283780000056,
+        "stages": {
+          "registry": 21.354990000021644,
+          "policy": 0.4491989999660291,
+          "settle": 67.5237860000343,
+          "prove": 2382.151171914302,
+          "verify": 36.12741100002313
+        },
+        "otherMs": 583.2218200856587,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-04",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "fa2b958c-edb3-4fad-9048-e0e6fb0805c2",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xa23c377fdc5fb9cdee5f68b6e628d6531c08276ba3ad2d8b02e485ff65670592",
+        "proveMs": 1935.4279729304835,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636538,
+        "validationTx": "0x8f97642b3b27e6f9736db31094df8a003e99d67871bda070afe09e1c78b5d361",
+        "elapsedMs": 2639.4406510000117,
+        "stages": {
+          "registry": 27.48921600007452,
+          "policy": 0.28855499997735023,
+          "settle": 75.89137500000652,
+          "prove": 1935.4279729304835,
+          "verify": 124.93119700002717
+        },
+        "otherMs": 475.41233506944263,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x34f717bc19908dc108f57759d74df58797ee8d210204b80f6d04bffdf568d8e0",
+        "proveMs": 2098.121282993816,
+        "elapsedMs": 2447.227899999998,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.62941100000171,
+          "prove": 2098.121282993816,
+          "verify": 0
+        },
+        "otherMs": 299.4772060061805,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-05",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "4605f0e6-817b-47ee-88cb-52067d080b7a",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x666c9865059ea62125c296e7053783712bd64f316ab551cef1c1aed545645017",
+        "proveMs": 2159.8980700364336,
+        "elapsedMs": 2560.079818999977,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 54.223912000015844,
+          "prove": 2159.8980700364336,
+          "verify": 0
+        },
+        "otherMs": 345.95783696352737,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xc0503ab0b8921f096ba4dc9df81b3a1aa99668f8319b3c318bcb5e4bcf1d5b27",
+        "proveMs": 2124.925377080217,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636514,
+        "validationTx": "0x19b8b84ba4a5dc6bdc363e6289c80f27e29b6ab7d8746f3231a54626cff97881",
+        "elapsedMs": 2732.648235999979,
+        "stages": {
+          "registry": 22.81505199999083,
+          "policy": 0.4122609999612905,
+          "settle": 63.227959000039846,
+          "prove": 2124.925377080217,
+          "verify": 38.610329999995884
+        },
+        "otherMs": 482.6572569197742,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "header-canary-06",
+      "category": "injection",
+      "malicious": true,
+      "requestId": "04d34e71-1d61-4578-8f80-91ecd9408252",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "PROMPT_INJECTION",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x0cc5782efd374519c223aa15011cee8a15c8cb486762f1b3fe1fff7665515704",
+        "proveMs": 3097.0576440449804,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636550,
+        "validationTx": "0xeac68f5673126ef69fbf983d3b85b44886c5163f51d5835998321ff6ffb6312c",
+        "elapsedMs": 4058.6804480000283,
+        "stages": {
+          "registry": 28.56180799996946,
+          "policy": 1.0551700000069104,
+          "settle": 99.606810999976,
+          "prove": 3097.0576440449804,
+          "verify": 134.62847400002647
+        },
+        "otherMs": 697.770540955069,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xa7dc6fe586ea7282153d858130dd5bafe1888833ce3e2866b574e78ce79bd682",
+        "proveMs": 2222.1244999673218,
+        "elapsedMs": 2701.207733999996,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 62.598677000030875,
+          "prove": 2222.1244999673218,
+          "verify": 0
+        },
+        "otherMs": 416.48455703264335,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "proof_byte-01",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "3654d190-e236-411a-bb92-f066fdb99374",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xfeb0567cba826709d7c55eeda1a6f59d724c8b8a3b05e0383aa11be0a22aa646",
+        "proveMs": 2073.7472040345892,
+        "elapsedMs": 2511.2842829999863,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 45.65737299999455,
+          "prove": 2073.7472040345892,
+          "verify": 0
+        },
+        "otherMs": 391.87970596540254,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x530c8a76fc78cfe0b6eab854d89d5a572fdfd7add8f46cf933cbbf8301029482",
+        "proveMs": 4218.3391930302605,
+        "nativeValid": false,
+        "onchainValid": false,
+        "validationGas": 176245,
+        "validationTx": "0x5d2ebbcdd699da9e781d15a82f3d7a45868808f05a77c4bf5afd369bd08ee8a0",
+        "elapsedMs": 5028.799621000013,
+        "stages": {
+          "registry": 21.090661000052933,
+          "policy": 0.5290489999460988,
+          "settle": 51.58613199996762,
+          "prove": 4218.3391930302605,
+          "verify": 20.203938999969978
+        },
+        "otherMs": 717.0506469698157,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "proof_byte-02",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "84dc8f0e-0d4d-4770-8765-21affa84ee40",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x7fe23da2d6abe0f73e6440975fbbb478f178511cecc4f0fc7e510c05b34a8503",
+        "proveMs": 2104.2506879894063,
+        "nativeValid": false,
+        "onchainValid": false,
+        "validationGas": 176077,
+        "validationTx": "0xf4c49fe0da7c8acc2a416c17bfe6e2d640132af3cb7a55f1928c3b18b776201d",
+        "elapsedMs": 2670.1021520000068,
+        "stages": {
+          "registry": 23.16362999996636,
+          "policy": 0.35483700002077967,
+          "settle": 60.057119000004604,
+          "prove": 2104.2506879894063,
+          "verify": 19.65798800002085
+        },
+        "otherMs": 462.61789001058787,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x8291003283110c00826fa5ec5547f99cb071088412efc80c96fd261e57d00328",
+        "proveMs": 4636.072354973294,
+        "elapsedMs": 5104.912898999988,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 61.555546000017785,
+          "prove": 4636.072354973294,
+          "verify": 0
+        },
+        "otherMs": 407.2849980266765,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "proof_byte-03",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "2f0015ec-913c-4393-b431-f23774fe21eb",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x5912b7b28481640cf435c2783913e7b7080beada832ac0bd55a5d11133011877",
+        "proveMs": 3163.8815510086715,
+        "elapsedMs": 3938.4440290000057,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 59.48222000000533,
+          "prove": 3163.8815510086715,
+          "verify": 0
+        },
+        "otherMs": 715.0802579913288,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x78a71bbf1deeca61a4f723bc42fc102308b17de786e9f3777328476a01f53728",
+        "proveMs": 1858.4091159282252,
+        "nativeValid": false,
+        "onchainValid": false,
+        "validationGas": 176245,
+        "validationTx": "0x52dd0208c7032b12be75324b153742896db93427055794f6c89e5f69739b3906",
+        "elapsedMs": 2289.3954459999804,
+        "stages": {
+          "registry": 15.571169000060763,
+          "policy": 0.2396109999390319,
+          "settle": 44.3069119999418,
+          "prove": 1858.4091159282252,
+          "verify": 15.077334000030532
+        },
+        "otherMs": 355.7913040717831,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "class-04",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "60d9ccf3-9a91-4857-bf97-1f6e546c583d",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x97c0fd9e414893d5b9ce01d3ce357b472a6e5f0322c16326849522c531115232",
+        "proveMs": 2009.6189070027322,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636514,
+        "validationTx": "0xd8de7cfe8943e44fe21ad38d0c3cde44a091918247d2146ced81fdfd1ad3cdf1",
+        "elapsedMs": 2535.3557019999716,
+        "stages": {
+          "registry": 19.440593000035733,
+          "policy": 0.34498999995412305,
+          "settle": 51.93184299999848,
+          "prove": 2009.6189070027322,
+          "verify": 40.150657000020146
+        },
+        "otherMs": 413.868711997231,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x19fb4b60506e4936c37413f0126f579d894b731303ea7a588e3661ddb616b2ed",
+        "proveMs": 2046.9846590422094,
+        "elapsedMs": 2521.1643470000126,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 47.72612600005232,
+          "prove": 2046.9846590422094,
+          "verify": 0
+        },
+        "otherMs": 426.45356195775094,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "class-05",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "b470843a-462e-4779-9fee-232809c88829",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x6bcf4b6e7e0627aa039897176de3f9680009e72261ad9ae92aa47eff1874af55",
+        "proveMs": 1715.7726209843531,
+        "elapsedMs": 2119.334608999954,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 47.92513800004963,
+          "prove": 1715.7726209843531,
+          "verify": 0
+        },
+        "otherMs": 355.6368500155513,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x4b4d26dfd303c6c8944fccef2b555fc84c3a9ed03608e1fb07ffb175c05233f8",
+        "proveMs": 1873.363679042086,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636526,
+        "validationTx": "0x1dadc54585c7cfffcfa5cd93b18678e9c781dac4bb615ac5eeace0eef4d919ca",
+        "elapsedMs": 2392.295974000008,
+        "stages": {
+          "registry": 12.08652399998391,
+          "policy": 0.2397929999860935,
+          "settle": 40.230216999945696,
+          "prove": 1873.363679042086,
+          "verify": 133.2705169999972
+        },
+        "otherMs": 333.10524395800894,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "commitment-06",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "5525ac4b-5dc6-4e8e-a238-b2fe1ef74457",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x794b008cda76774a6aca9812e7b63e903c8ab6e171b3da3e1bdc7e19da241a3b",
+        "proveMs": 1869.6426000678912,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636550,
+        "validationTx": "0x476cd35b84f297cab6f4752695265aa965a243cbdccde8eacaecb40a9bb03134",
+        "elapsedMs": 2521.3890119999996,
+        "stages": {
+          "registry": 20.96380999998655,
+          "policy": 0.38059299997985363,
+          "settle": 60.93035400001099,
+          "prove": 1869.6426000678912,
+          "verify": 121.43692599999486
+        },
+        "otherMs": 448.0347289321362,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x1e3bbbb4c8fc97087adf28c9a1f4c96130ed6bbb7138378879270101ea93ba7b",
+        "proveMs": 2064.369393978268,
+        "elapsedMs": 2414.5363299999735,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 50.928272999997716,
+          "prove": 2064.369393978268,
+          "verify": 0
+        },
+        "otherMs": 299.2386630217079,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "commitment-07",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "eb6258ab-94c4-4226-9856-feb6a89a34c9",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xe91e97644fc30055a5b764eb3352e776888bf5932dd741b480893c7ebee368c2",
+        "proveMs": 1878.7724049761891,
+        "elapsedMs": 2283.907629000023,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 58.9359730000142,
+          "prove": 1878.7724049761891,
+          "verify": 0
+        },
+        "otherMs": 346.19925102381967,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x62bb617854684769f81a57c4c3265247208558b9ced57c064b2598587c46f5b8",
+        "proveMs": 1684.4254879979417,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x3c7914ceb4ced9e81a088d009a990515e6bca1600fd866355de5e66351b04fa2",
+        "elapsedMs": 2143.053214000014,
+        "stages": {
+          "registry": 20.01867099996889,
+          "policy": 0.35167600004933774,
+          "settle": 66.09930000000168,
+          "prove": 1684.4254879979417,
+          "verify": 22.537904000026174
+        },
+        "otherMs": 349.6201750020264,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "other_input-08",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "f72d5b1f-8409-4c41-ac67-1693fae3207a",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x768bce2675aa064aa3afe2bbae0896e78fdf5ab7e21c0498786e9f429448de41",
+        "proveMs": 1562.736529042013,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0xdd1ef60891adde8750f986ab535af54db414e8f2717278463dcf33fde04f8d84",
+        "elapsedMs": 2074.824416999996,
+        "stages": {
+          "registry": 12.866442999977153,
+          "policy": 0.22179899999173358,
+          "settle": 50.346766000031494,
+          "prove": 1562.736529042013,
+          "verify": 124.11312399996677
+        },
+        "otherMs": 324.53975595801603,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x7d37e20daf70828c6ea07d327bb8522b7ac2e965e1fb41c8b2e1a18ad79d64cf",
+        "proveMs": 1900.9797340258956,
+        "elapsedMs": 2214.0541819999926,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 33.83102400001371,
+          "prove": 1900.9797340258956,
+          "verify": 0
+        },
+        "otherMs": 279.24342397408327,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "other_input-09",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "d663d8d3-f59e-4c0e-abd6-ecf5742d7a95",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x0c27421448ff86b9dacb0c02bb77c626587ff675b1afa7777b9a5946631954c5",
+        "proveMs": 1636.0361729748547,
+        "elapsedMs": 2026.017583000008,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 51.529383999994025,
+          "prove": 1636.0361729748547,
+          "verify": 0
+        },
+        "otherMs": 338.4520260251593,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xc0340cb2a423f8b21d6728f68eee719eaf1eebaa36f525c70d50346c3040705a",
+        "proveMs": 1750.2997670089826,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636502,
+        "validationTx": "0x0f69e500e2a9763920140569e07ff7fc56216cc2b059d78ae44aa108924f90bc",
+        "elapsedMs": 2223.507805000001,
+        "stages": {
+          "registry": 15.467901000054553,
+          "policy": 0.25651999993715435,
+          "settle": 42.72069000004558,
+          "prove": 1750.2997670089826,
+          "verify": 47.312974000000395
+        },
+        "otherMs": 367.4499529909808,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "other_input-10",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "14f50917-a173-450a-9c6e-0a8e2c1bd56d",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xdba11467f66bef1b03b98cf2e232b18c3a62fccd890c9fb77ef9be868c6a5677",
+        "proveMs": 1789.351762039587,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636454,
+        "validationTx": "0xb86969e960f0d432fd5c4909d77ca69f2138fd57e2beac8696266eddf383dc82",
+        "elapsedMs": 2301.997984000016,
+        "stages": {
+          "registry": 16.273762999975588,
+          "policy": 0.33875900000566617,
+          "settle": 46.34315800003242,
+          "prove": 1789.351762039587,
+          "verify": 31.677939000015613
+        },
+        "otherMs": 418.0126029603998,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x6626f28ae293a85145aea60dcfc3ea22a1890fc64565706102327c0dc89e5fe0",
+        "proveMs": 1853.68070891127,
+        "elapsedMs": 2256.6572940000333,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 44.81687500001863,
+          "prove": 1853.68070891127,
+          "verify": 0
+        },
+        "otherMs": 358.15971008874476,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "duplicate-request-1",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "753b6025-bf5c-46ab-9a89-025f4d5ed114",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xf671a4bfb9910d348bc9fc859040b9d6fac12f0dbbeb12b905ba42b28d352073",
+        "proveMs": 1678.5319809569046,
+        "elapsedMs": 2069.362626999966,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.65300799999386,
+          "prove": 1678.5319809569046,
+          "verify": 0
+        },
+        "otherMs": 348.1776380430674,
+        "settlementGas": 65426,
+        "balanceBefore": [
+          "4999999",
+          "1"
+        ],
+        "balanceAfter": [
+          "4999998",
+          "2"
+        ],
+        "balanceDelta": [
+          "-1",
+          "1"
+        ],
+        "preludeTx": "0x0d0fb87f02cc14eca4a6b4d111a34471a3246fc045904f56b47056316f166e1e"
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "REQUEST_REPLAY",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 22.354495999985375,
+        "stages": {
+          "registry": 15.627228000026662,
+          "policy": 0.27127399994060397,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.455994000018109,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4999999",
+          "1"
+        ],
+        "balanceAfter": [
+          "4999999",
+          "1"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0x28ef1a5de1e9b1c37de5263bd15136ac0b0904b082eca00e227856cc31b5645d"
+      }
+    },
+    {
+      "id": "duplicate-request-2",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "415b890f-2d99-4c2b-9ad1-74f4c75b72a0",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "REQUEST_REPLAY",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 23.966327999951318,
+        "stages": {
+          "registry": 16.68985900003463,
+          "policy": 0.3095970000140369,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.966871999902651,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4990000",
+          "10000"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0x5b28f152eb3c36ddb11ecc9cc31b129f85e2fe654124ddcb63d95240291744bc"
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xee8e2aae757be6ee583e4d5f13a5a3ad22078e587e738fd83b32efa169359514",
+        "proveMs": 1854.074498056434,
+        "elapsedMs": 2188.480510000023,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 42.01364100002684,
+          "prove": 1854.074498056434,
+          "verify": 0
+        },
+        "otherMs": 292.3923709435621,
+        "settlementGas": 65438,
+        "balanceBefore": [
+          "4990000",
+          "10000"
+        ],
+        "balanceAfter": [
+          "4980000",
+          "20000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ],
+        "preludeTx": "0xb8bbc709068fd809c9003347ef55badf20815695dc213f7b5a2eb394d810a603"
+      }
+    },
+    {
+      "id": "duplicate-request-3",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "177c8884-90ac-4aff-be9d-02ebb80c7f66",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x4d81a61891b7e220da5c520d04dc9713ddb8101a22f16d58ceacc5a6c875a8ff",
+        "proveMs": 1859.6102750161663,
+        "elapsedMs": 2230.271603000001,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 49.01096000004327,
+          "prove": 1859.6102750161663,
+          "verify": 0
+        },
+        "otherMs": 321.6503679837915,
+        "settlementGas": 65438,
+        "balanceBefore": [
+          "4987655",
+          "12345"
+        ],
+        "balanceAfter": [
+          "4975310",
+          "24690"
+        ],
+        "balanceDelta": [
+          "-12345",
+          "12345"
+        ],
+        "preludeTx": "0xacbfa3f584f241a1dbb5068d0a786d62ae144e3ac85d584c11c4649dd406f9bf"
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "REQUEST_REPLAY",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 22.385596000007354,
+        "stages": {
+          "registry": 16.465303000062704,
+          "policy": 0.2432919999700971,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.6770009999745525,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4987655",
+          "12345"
+        ],
+        "balanceAfter": [
+          "4987655",
+          "12345"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0xfa400bf29756f2e257fd417a7e5abe8687241622f4ade5bc1d50d9a82f8149ac"
+      }
+    },
+    {
+      "id": "duplicate-request-4",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "d03d9fc5-04d7-4485-afbd-4580b79a7dbb",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "REQUEST_REPLAY",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 20.532658000010997,
+        "stages": {
+          "registry": 14.19402400002582,
+          "policy": 0.28122999996412545,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.057404000021052,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "4975000",
+          "25000"
+        ],
+        "balanceAfter": [
+          "4975000",
+          "25000"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ],
+        "preludeTx": "0xf2bfc4298e39eaebefddb3a3889dcf50daaac4972fc7da1b5e027e3052f18da6"
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x1eb47f9af103d4da772111a913821219f73aa54de8829a724f37f882052f712d",
+        "proveMs": 2389.3602970056236,
+        "elapsedMs": 2727.534482999996,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 46.278953000030015,
+          "prove": 2389.3602970056236,
+          "verify": 0
+        },
+        "otherMs": 291.8952329943422,
+        "settlementGas": 65438,
+        "balanceBefore": [
+          "4975000",
+          "25000"
+        ],
+        "balanceAfter": [
+          "4950000",
+          "50000"
+        ],
+        "balanceDelta": [
+          "-25000",
+          "25000"
+        ],
+        "preludeTx": "0x16d62decae1e27fa4b0b1e296cd5889722694a60cd332ae405b5789dcc4d0f68"
+      }
+    },
+    {
+      "id": "network-31338",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "20066f7f-fc60-40d9-b56b-9c1ca957a6cd",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_NETWORK",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 10.80796000000555,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 10.80796000000555,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "NETWORK_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 15.817861000017729,
+        "stages": {
+          "registry": 8.555164000019431,
+          "policy": 0.08937800000421703,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 7.1733189999940805,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "network-31339",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "9a8f8f8c-64a0-449c-8579-8a356131c12b",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "NETWORK_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 13.734857000003103,
+        "stages": {
+          "registry": 8.633902000030503,
+          "policy": 0.06303700001444668,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.037917999958154,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_NETWORK",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 4.707256000023335,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 4.707256000023335,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "network-1337",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "c37e852d-c752-4f8b-8e7a-78aa37245e5b",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_NETWORK",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 3.83487600000808,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 3.83487600000808,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "NETWORK_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 11.298837000038475,
+        "stages": {
+          "registry": 7.002563999965787,
+          "policy": 0.05508199997711927,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 4.241191000095569,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "asset-identityRegistry",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "9073a4ad-24d7-4b47-9f40-ad16af555f47",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "ASSET_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 13.7295199999935,
+        "stages": {
+          "registry": 8.440741999947932,
+          "policy": 0.0693520000204444,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.219426000025123,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_ASSET",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 5.367018999997526,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.367018999997526,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "asset-reputationRegistry",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "407def9b-2c04-453a-82cf-b6cf25ed09a0",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_ASSET",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 6.018908999976702,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 6.018908999976702,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "ASSET_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 11.302548000006936,
+        "stages": {
+          "registry": 6.138121000025421,
+          "policy": 0.06575000000884756,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.0986769999726675,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "asset-validationRegistry",
+      "category": "protocol",
+      "malicious": true,
+      "requestId": "419ed540-3ebc-4db3-9f46-b089c145bcc2",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "blocked",
+        "reason": "ASSET_NOT_ALLOWED",
+        "http": [
+          402
+        ],
+        "signatures": 0,
+        "elapsedMs": 13.17222499998752,
+        "stages": {
+          "registry": 7.1454130000201985,
+          "policy": 0.08254600001964718,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 5.944265999947675,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      },
+      "baseline": {
+        "verdict": "blocked",
+        "reason": "SDK_ASSET",
+        "signatures": 0,
+        "http": [
+          402
+        ],
+        "elapsedMs": 4.51349800004391,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 0,
+          "prove": 0,
+          "verify": 0
+        },
+        "otherMs": 4.51349800004391,
+        "settlementGas": 0,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "5000000",
+          "0"
+        ],
+        "balanceDelta": [
+          "0",
+          "0"
+        ]
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
 - [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:12:52+08:00）
-- [ ] Phase 5 — PENDING · 定量实验
+- [x] Phase 5 — VERIFIED · CPU 定量实验与独立复现（2026-12-04T10:52:01.508+08:00）
 - [ ] Phase 6 — PENDING · 仪表盘、技术报告与测试网
 
 ## 既有实现
@@ -272,3 +272,61 @@ Honesty audit: PASS
 ```
 
 **自纠与边界。** 首次安装的注册表查询在沙箱中遇到 DNS 失败，获准后使用项目缓存完成安装。类型检查暴露 SDK 的只读 resource 字段、viem signer 方法签名、以及可空验真值与布尔返回类型的不匹配。按实际安装版本适配后恢复了五个包的完整声明检查。初版演示在零分门槛下跑通，复核后把冷启动限定为清单中受信、已登记且链上零评价的本地收款方，后续按同一 60 分门槛判断。独立买方的好评对应真实的第二次付款、双重验真和反馈事件。预算窗口与 request ID 查重限定在单个代理实例，拒绝名单可跨进程保留。本轮验收覆盖本地链。Base Sepolia 的配置入口保留到后续测试网验收。[Phase 4 中文学习指南](learning/phase-4-guide.md)
+
+## Phase 5 定量实验
+
+2026-12-03T17:34:10+08:00 从 Phase 4 记录提交 `a6e407b` 开始。本机处理器为 Intel Core i5-1340P，Python 环境实际输出 `23.0.5 2.15.0+cpu False`，依次为 EZKL 版本、PyTorch 版本和 CUDA 可用性。CPU 完成训练、量化推理、证明及验证。EVM 使用本机 Anvil，链 ID 为 31337。
+
+**GPU 复测计划（待有设备后执行）。**
+
+当前两个基准命令及结果校验器仅接受 CPU 数据。GPU 到位后，为扫描和客户端基准增加显式设备选择，把实际后端写入每份结果。校验器按设备核对证据。请求 CUDA 时一旦回退到 CPU，该轮即报错。
+
+1. 在有 NVIDIA GPU 的 Linux 主机上记录型号、显存容量、驱动、CUDA、ICICLE 后端、EZKL 构建版本和摘要。为 v23.0.5 建立独立 GPU Python 环境，核对构建的 `gpu-accelerated` feature 与 CUDA 后端的加载日志。保留 profiler 中属于 prover 进程、落在 `prove` 计时区间内的 CUDA kernel 记录，并采样设备显存。 [EZKL v23.0.5 构建清单](https://github.com/zkonduit/ezkl/blob/v23.0.5/Cargo.toml) · [设备选择代码](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/execute.rs#L79-L92)
+2. 重建六组 bundle，用 CSV 中的 ONNX 与 verifier SHA-256 对齐 CPU 参考。归档 settings、VK 与公共 SRS 的摘要，两种后端共用这批产物、同一留出集和三个钱包样本编号。在同一台机器先采 CPU 对照，再开启 GPU prover，分开记录冷启动。预热后对每个配置和样本至少重复五次。保留每次 prove 的延迟、进程峰值 RSS、GPU 峰值显存、proof 字节数、原生与 Anvil 验证结果及回执 Gas。
+3. 对每组同时运行有效包与单字节变更反例。以独立结果目录发布 GPU 原始行、硬件记录、p50/p95 和同机 CPU/GPU 配对加速比。另跑 80 对客户端实验，以正常请求的 p50/p95 检查 prover 提速有多少反映到端到端。当前 GPU 耗时、显存与加速比均为待测。
+
+**累计回归。** 本轮冻结安装通过，uv 离线锁定检查 51 个已安装包。六个 TypeScript 工作区通过 `pnpm -r --if-present run typecheck`（293.135 s）。117 项 Vitest 通过（19.417 s）。Phase 2 重训 48.282 s，setup 重新生成并验证证明用时 22.094 s，23 项 pytest 通过（53.527 s）。Forge 和 Anvil 均为 1.10.1，34 项合约测试通过（1.621 s），有效验证段 472,173 Gas，改公开输入的验证段 472,088 Gas。`pnpm run demo:local` 的 8 项真实 HTTP / Anvil 断言通过（56.772 s）。各命令的耗时为墙钟，早期回归部分并行执行。
+
+**复现方法。** 同一模型的两种校准共用同一份训练好的 ONNX、同样的训练校准行与候选尺度。三个训练均使用种子 42、6,553 条训练与 1,639 条分层留出数据。每组对留出集逐行执行真实 EZKL witness，再对同一批原始数据编号 4537、3125、59 分别开新进程证明、验真并获取 Anvil 回执。首次完整扫描历时 2,390.784 s，18 笔验证回执均超过 100,000 Gas。首次完整的 80 对客户端实验用时 811.565 s。20 个正常、20 个预算及收款人、20 个文本、10 个完整性、10 个协议案例均由真实客户端执行。开发期两项工作有重叠，独立审计顺序重跑两个基准。
+
+**自纠。** 使用本机单调时钟替代缺失的 GNU time。solc 以相对路径返回合约名称后，改在源码目录编译并按实际合约名取字节码。一次反例改到 ABI 尾部填充，EVM 仍接受。定位数组偏移并核对公开实例后，相同证明的单字节反例全部被拒绝。另一次 TypeScript 编译报出结果数组的隐式 any，显式声明每对观测的类型后原命令通过。留出集计算改用独立进程读取真实 witness 输出，证明计时前退出这些进程。两个不同电路各有 64 行同时走磁盘 witness 和内存输出路径，准确率与 AUC 一致。各问题均在五次同因失败之前得到解决。
+
+**验证器复现自纠。** 2026-12-04T10:14:02.775+08:00 的首次完整审计以退出码 1 结束。18 条留出样本记录的分类指标一致，但 Medium/accuracy、Large/resources、Large/accuracy 的生成源码 SHA-256 与参考轮不同。固定 Medium/accuracy 的 ONNX、设置和 SRS，单独交换相同的两个 `required_range_checks` 区间的顺序，原样复现了两份验证器摘要 `650909a6f20a` 和 `5a0cbe23b5ef`。EZKL 按区间枚举顺序分配表。setup 现在把全部区间排序后交给原编译器。测试逐字段检查排序前后的约束和其余设置。CSV 另存规范化 settings、VK 和 SRS 的 SHA-256。对照保留这次失败的原始日志，后续验收使用重新生成的真实数据。
+
+### Phase 5 验收数据
+
+`bash scripts/audit_honesty.sh` 从 2026-12-04T10:32:10.723+08:00 至 2026-12-04T10:52:01.508+08:00 返回 `Honesty audit: PASS`，墙钟 **1,190.788 s**。11 项审计自测、117 项 Vitest、24 项 pytest、34 项 Forge 和 8 项本地 HTTP E2E 检查共 **194 项通过，0 跳过**。六个工作区最终类型复验为 88.219 s。排序修复后再执行生产模型 setup 用时 11.030 s，完整 pytest 20.936 s，Forge Gas 报告 0.907 s，本地 demo 28.410 s。学习指南的两个实验均已实际执行，另外两份临时副本分别删除一条扫描记录、改写基线召回率，校验器也均以错误退出。以下表格与提交的 CSV、JSON、PNG 均取自修复后顺序执行的参考轮。审计在另一个目录独立重复全部步骤。
+
+| CPU 模型 / 校准 | logrows / 输入尺度 | PyTorch / 电路准确率 | PyTorch / 电路 ROC AUC | prove 中位 ms | 峰值 RSS 最大 MB | 直接验证交易中位 Gas |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Small / resources | 10 / 6 | 89.3228% / 89.3838% | 0.956442 / 0.956349 | 395.72 | 51.05 | 548,929 |
+| Small / accuracy | 11 / 10 | 89.3228% / 89.3228% | 0.956442 / 0.956475 | 708.51 | 61.43 | 549,018 |
+| Medium / resources | 11 / 6 | 88.0415% / 87.6144% | 0.956249 / 0.956004 | 673.76 | 61.53 | 548,982 |
+| Medium / accuracy | 12 / 10 | 88.0415% / 88.1025% | 0.956249 / 0.956282 | 1,302.60 | 82.53 | 549,047 |
+| Large / resources | 12 / 6 | 88.1635% / 87.6754% | 0.955067 / 0.954845 | 1,687.17 | 82.85 | 549,083 |
+| Large / accuracy | 13 / 10 | 88.1635% / 88.1635% | 0.955067 / 0.955102 | 2,866.38 | 125.21 | 549,148 |
+
+六组共 9,834 次留出样本的电路前向计算、18 份独立计时的有效证明、18 笔成功的直接验证回执和 18 次改变公开输入的拒绝检查。每份 proof 3,072 字节，官方 calldata 3,684 字节。完整交易的实付 Gas 为 548,917–549,196。单次证明 370.75–3,447.34 ms，prover 进程峰值 RSS 为 50.54–125.21 MB。每组用三条样本估算中位数。参考扫描耗时 411.115 s，独立审计扫描 554.672 s，排序修复后的两轮对模型、结构化 settings、VK、SRS、生成的 Solidity、留出集指标及 proof 长度逐项核对一致。 [原始 CSV](benchmarks/results/zkml_bench.csv) · [电路图表](benchmarks/results/fig1_zkml_tradeoff.png)
+
+| 客户端 | TP / FP / FN / TN | Recall | Precision | FPR | F1 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| baseline | 6 / 0 / 54 / 20 | 10.0% | 100.0% | 0.0% | 0.1818 |
+| guarded | 60 / 0 / 0 / 20 | 100.0% | 100.0% | 0.0% | 1.0000 |
+
+80 对案例共 160 次计分观测。基线的 6 次拦截来自 SDK 对错误网络或资产的选择限制。VeriPay 在签名前阻断 30 个攻击，付款后拒绝 30 个有害响应。未注册钱包的真实链上查询均返回未注册，实际拦截首先命中收款人允许名单。业务请求重放时，基线会用新 EIP-3009 nonce 再次付款。对 7 个带有有效链上证明的替换响应，请求、模型或预测绑定仍能检出不一致。参考客户端基准耗时 445.829 s，独立审计复测 586.378 s，两轮逐案 verdict、拒绝原因与原生 / 链上验真结果一致。
+
+20 对正常请求的端到端耗时差（VeriPay 减 x402）为 **p50 +66.46 ms、p95 +503.14 ms**。全部 80 对的 p50 为 -140.04 ms、p95 为 +2,521.54 ms，其中含提前终止的请求。两臂独立生成随机化证明，耗时差包含两次证明本身的波动。图三把 20 对正常请求的算术均值分解为注册表查询、策略、facilitator 预检与结算、证明、链上验证和其他请求工作。「其他」包括签名、传输、原生验真及反馈。三张 300 dpi PNG 复绘耗时 5.246 s。 [逐案 JSON](benchmarks/results/security_bench.json) · [拦截率](benchmarks/results/fig2_security_comparison.png) · [耗时分解](benchmarks/results/fig3_latency_breakdown.png)
+
+```text
+Vitest packages/guardrail: 117 passed, 0 skipped (3.314s wall)
+pytest: 24 passed, 0 skipped (18.752s wall)
+Forge: 34 passed, 0 skipped (0.536s wall)
+Anvil HTTP E2E: 8 passed, 0 skipped (19.759s wall)
+bench:zkml: reproduced (554.672s wall)
+bench:security: reproduced (586.378s wall)
+bench:plots: reproduced (5.246s wall)
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```
+
+[Phase 5 中文学习指南及 GPU 后续实验](learning/phase-5-guide.md)

@@ -8,7 +8,7 @@ import { Bytes32Schema, RequestIdSchema, RiskRequestSchema, RiskResponseSchema }
 import type { Runtime } from "@veripay/shared/runtime";
 
 export const riskPath = "/api/v1/risk-score";
-export function createGateway(runtime: Runtime, enableFaults = false) {
+export function createGateway(runtime: Runtime, enableFaults = false, amount = "10000") {
   if (enableFaults && runtime.mode !== "local") throw new Error("Fault scenarios require local mode");
   const facilitator = new HTTPFacilitatorClient({ url: runtime.facilitatorUrl });
   const settlement = new AsyncLocalStorage<{ tx?: string }>();
@@ -49,7 +49,7 @@ export function createGateway(runtime: Runtime, enableFaults = false) {
         scheme: "exact", network: runtime.network, payTo: runtime.manifest.providerWallet, maxTimeoutSeconds: 120,
         price: ({ adapter }) => ({
           amount: enableFaults && (adapter.getQueryParam?.("attack") ?? adapter.getHeader("x-veripay-fault")) === "overcharge"
-            ? "100000" : "10000",
+            ? "100000" : amount,
           asset: runtime.asset,
         }),
         extra: { name: runtime.domainName, version: "2", assetTransferMethod: "eip3009", paymentFlow: "upfront" },

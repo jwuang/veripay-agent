@@ -14,7 +14,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["httpx", "pytest"]
+dev = [
+    "httpx",
+    "matplotlib>=3.11.2",
+    "pytest",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

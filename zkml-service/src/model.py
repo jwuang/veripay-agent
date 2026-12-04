@@ -37,6 +37,7 @@ def wallet_dataset(size=8192, seed=SEED):
 
 
 class RiskMLP(nn.Sequential):
-    def __init__(self):
-        super().__init__(nn.Linear(len(FEATURES), 32), nn.ReLU(),
-                         nn.Linear(32, 16), nn.ReLU(), nn.Linear(16, 2))
+    def __init__(self, hidden=(32, 16)):
+        first, second = hidden
+        super().__init__(nn.Linear(len(FEATURES), first), nn.ReLU(),
+                         nn.Linear(first, second), nn.ReLU(), nn.Linear(second, 2))

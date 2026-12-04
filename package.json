@@ -7,7 +7,10 @@
   },
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
-    "demo:local": "python3 scripts/demo_local.py"
+    "demo:local": "python3 scripts/demo_local.py",
+    "bench:zkml": "uv run --project zkml-service --locked python benchmarks/run_zkml_bench.py",
+    "bench:security": "tsx benchmarks/run_security_bench.ts",
+    "bench:plots": "uv run --project zkml-service --locked python benchmarks/plot_results.py"
   },
   "devDependencies": {
     "typescript": "5.9.3",

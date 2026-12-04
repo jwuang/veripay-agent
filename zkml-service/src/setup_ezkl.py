@@ -59,7 +59,15 @@ def publish(stage, root, verifier):
     return ready
 
 
-async def setup(root=ARTIFACTS, verifier=VERIFIER):
+def order_range_tables(settings):
+    config = json.loads(settings.read_text())
+    # EZKL can enumerate the same intervals in either order. Table allocation changes the VK.
+    config["required_range_checks"].sort()
+    write_json(settings, config)
+    return config
+
+
+async def setup(root=ARTIFACTS, verifier=VERIFIER, *, target="resources", scales=(8,)):
     solc_dir = VERIFIER.parents[2] / ".tools/solc"
     if solc_dir.joinpath("solc").is_file():
         os.environ["PATH"] = str(solc_dir) + os.pathsep + os.environ["PATH"]
@@ -84,8 +92,8 @@ async def setup(root=ARTIFACTS, verifier=VERIFIER):
         args.check_mode = "safe"
         await run_step(ezkl.gen_settings, model=graph, output=settings, py_run_args=args)
         await run_step(ezkl.calibrate_settings, data=stage / "calibration.json", model=graph, settings=settings,
-                       target="resources", scales=[8], max_logrows=15)
-        config = json.loads(settings.read_text())
+                       target=target, scales=list(scales), max_logrows=15)
+        config = order_range_tables(settings)
         rows = config["run_args"]["logrows"]
         if rows > 15:
             raise ValueError(f"calibration exceeded the Phase 2 logrows limit: {rows}")

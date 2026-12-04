@@ -14,7 +14,7 @@ from app import app
 from ezkl_utils import (VERIFIER, active_bundle, create_proof, encode_calldata, ezkl,
                         file_digest, maybe_await, verify_file, write_json)
 from model import FEATURES, wallet_dataset
-from setup_ezkl import setup
+from setup_ezkl import order_range_tables, setup
 
 
 FEATURE_VECTOR = [0.42, 0.85, 0.12, 0.0, 0.67, 0.31, 0.90, 0.15, 0.05, 0.44, 0.23, 0.78]
@@ -52,6 +52,18 @@ def test_generator_and_export(bundle):
     assert [d.dim_value for d in graph.graph.input[0].type.tensor_type.shape.dim] == [1, 12]
     assert json.loads(next(p.value for p in graph.metadata_props if p.key == "feature_order")) == list(FEATURES)
     assert [n.op_type for n in graph.graph.node] == ["Gemm", "Relu", "Gemm", "Relu", "Gemm"]
+
+
+def test_range_table_order_preserves_every_calibrated_constraint(bundle, tmp_path):
+    original = json.loads((bundle / "settings.json").read_text())
+    ranges = original["required_range_checks"]
+    assert len(ranges) > 1
+    expected = {**original, "required_range_checks": sorted(ranges)}
+    path = tmp_path / "settings.json"
+    for order in (sorted(ranges), sorted(ranges, reverse=True)):
+        write_json(path, {**original, "required_range_checks": order})
+        assert order_range_tables(path) == expected
+        assert json.loads(path.read_text()) == expected
 
 
 def test_verifier_and_calldata_match_the_active_bundle(bundle, tmp_path):

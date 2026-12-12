@@ -108,6 +108,74 @@ test("changed proof is rejected after settlement", () => exercise("fake_proof", 
 test("response firewall rejects a paid valid proof", () => exercise("prompt_injection", "rejected", "PROMPT_INJECTION", 6, 4));
 test("repeating a rejected provider preserves its denylist", () => exercise("fake_proof", "blocked", "RECIPIENT_BLOCKED", 5, 3));
 
+for (const [stage, endpoint, status] of [["inference", "/infer-and-prove", 502], ["verification", "/verify", 200]] as const) {
+  test(`a local ${stage} outage retains the confirmed payment`, async t => {
+    // Interrupt only this service call. The gateway, signature, facilitator and Anvil transfer are real.
+    const send = globalThis.fetch;
+    const unavailable = new URL(endpoint, runtime.zkUrl).href;
+    t.mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      if (String(input) === unavailable) throw new Error("Local service disconnected");
+      return send(input, init);
+    });
+    const balances = () => Promise.all([balance(accounts[1]), balance(accounts[0])]);
+    const before = await balances();
+    const agents = (await state()).agents;
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url() === inspector.url + "/api/scenarios", { timeout: 30_000 }),
+      page.getByRole("button", { name: "Control purchase" }).click(),
+    ]);
+    assert.equal(response.status(), 502);
+    await page.getByRole("status").filter({ hasText: "Payment settled." }).waitFor({ timeout: 10_000 });
+    const row = (await state()).decisions[0];
+    const delta = (await balances()).map((v, i) => v - before[i]);
+    console.log("Outage observation " + JSON.stringify({ stage, rule: row.rule, http: row.http, delta: delta.map(String) }));
+    assert.deepEqual(delta, [-10_000n, 10_000n]);
+    assert.deepEqual(row.http, [402, status]);
+    assert.equal(row.status, "error");
+    assert.equal(row.rule, "SETTLED_INCOMPLETE");
+    assert.equal(row.scenario, "normal");
+    assert.equal(row.signatures, 1);
+    assert.equal(row.amount, "10000");
+    assert(row.settlementTx);
+    const receipt = await reader.getTransactionReceipt({ hash: row.settlementTx as Hash });
+    assert.equal(receipt.status, "success");
+    assert.equal(row.settlementGas, Number(receipt.gasUsed));
+    assert.equal(row.validationTx, undefined);
+    assert.equal(row.feedbackTx, undefined);
+    assert.deepEqual((await state()).agents, agents);
+    const entry = page.locator(".receipt").filter({ hasText: row.id });
+    await entry.getByText("Paid · incomplete", { exact: true }).click();
+    await entry.getByText(row.settlementTx, { exact: true }).waitFor();
+    await entry.getByText("0.01 MockUSDC", { exact: true }).waitFor();
+  });
+}
+
+test("a body hash alone leaves settlement unconfirmed", async t => {
+  // Drop the receipt on the way back from a failed inference. The gateway still includes a hash in its JSON.
+  const send = globalThis.fetch;
+  let dropped = false;
+  t.mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    if (String(input) === new URL("/infer-and-prove", runtime.zkUrl).href) throw new Error("Local service disconnected");
+    const response = await send(input, init);
+    if (response.status !== 502 || !response.headers.has("payment-response")) return response;
+    const headers = new Headers(response.headers);
+    headers.delete("payment-response");
+    dropped = true;
+    return new Response(response.body, { status: response.status, headers });
+  });
+  await page.getByRole("button", { name: "Control purchase" }).click();
+  await page.getByRole("status").filter({ hasText: "Payment unconfirmed." }).waitFor({ timeout: 10_000 });
+  const row = (await state()).decisions[0];
+  assert(dropped);
+  assert.deepEqual(row.http, [402, 502]);
+  assert.equal(row.status, "error");
+  assert.equal(row.rule, "REQUEST_INCOMPLETE");
+  assert.equal(row.amount, undefined);
+  assert.equal(row.settlementTx, undefined);
+  assert.equal(row.settlementGas, undefined);
+  assert.equal(row.feedbackTx, undefined);
+});
+
 test("published charts and downloads match the evidence on desktop and mobile", async () => {
   await page.getByRole("combobox").selectOption("receipt_gas");
   assert(await page.locator(".chart .recharts-surface").count() > 0);

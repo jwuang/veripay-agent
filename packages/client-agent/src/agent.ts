@@ -9,12 +9,22 @@ import { chainReader, chainWallet, repoRoot, type Runtime } from "@veripay/share
 
 export const exampleFeatures = [0.42, 0.85, 0.12, 0, 0.67, 0.31, 0.90, 0.15, 0.05, 0.44, 0.23, 0.78];
 export type Scenario = "overcharge" | "fake_proof" | "prompt_injection";
-type Evidence = {
+export type Evidence = {
   http: number[]; signatures: number; reputationBefore?: number; settlementGas?: number; validationGas?: number;
   verifierGas?: number; feedbackGas?: number; nativeValid?: boolean; onchainValid?: boolean; reportedProveMs?: number;
   requestHash?: Hash; validationTx?: Hash; feedbackTx?: Hash;
   firewallRules?: string[];
 };
+
+type ConfirmedCharge = { requestId: string; amount: string; settlementTx: Hash };
+
+export class SettledRequestError extends Error {
+  readonly code = "SETTLED_INCOMPLETE";
+  constructor(readonly charge: ConfirmedCharge, readonly evidence: Readonly<Evidence>, cause: unknown) {
+    super("Payment settled but the request did not complete. Check the receipt before retrying.", { cause });
+    this.name = "SettledRequestError";
+  }
+}
 
 export type TimedStep = "discovery" | "policyLookup" | "policyTotal" | "onchainVerify";
 export async function createAgent(runtime: Runtime, selected?: Address, options: {
@@ -69,6 +79,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
         url.searchParams.set("attack", scenario);
       }
 
+      let charge: ConfirmedCharge | undefined;
       async function confirmSettlement(payment: PaidContext) {
         const receipt = await mined(payment.txHash);
         const logs = receipt.logs.filter((log) => log.address.toLowerCase() === runtime.asset);
@@ -79,6 +90,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
           args.authorizer.toLowerCase() === payer.toLowerCase() && args.nonce === payment.nonce);
         if (transfers.length !== 1 || used.length !== 1) throw new Error("Settlement did not consume this authorized transfer");
         evidence.settlementGas = Number(receipt.gasUsed);
+        charge = { requestId: payment.requestId, amount: payment.quote.amount, settlementTx: payment.txHash };
       }
 
       async function verifyProof(payment: PaidContext, data: RiskResponse) {
@@ -117,32 +129,37 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
         return evidence.nativeValid === true && valid;
       }
 
-      const result = await guardedX402Fetch(url.href, request, {
-        policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
-        signer: { address: payer, signTypedData: async (message) => {
-          const signed = await wallet.signTypedData(message as Parameters<typeof wallet.signTypedData>[0]);
-          evidence.signatures++;
-          return signed;
-        } },
-        onPolicyEvaluated: (ms) => options.observe?.("policyTotal", ms),
-        onFirewallHit: (field, triggers) => {
-          (evidence.firewallRules ??= []).push(...triggers.map(trigger => field + "/" + trigger));
-        },
-        onResponse: (status) => evidence.http.push(status), confirmSettlement, verifyProof,
-      }, requestId);
-      if (result.status !== "blocked") {
-        if (result.status === "rejected") {
-          policy.blockRecipient(result.payment.quote.payTo);
-          mkdirSync(denied, { recursive: true });
+      try {
+        const result = await guardedX402Fetch(url.href, request, {
+          policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
+          signer: { address: payer, signTypedData: async (message) => {
+            const signed = await wallet.signTypedData(message as Parameters<typeof wallet.signTypedData>[0]);
+            evidence.signatures++;
+            return signed;
+          } },
+          onPolicyEvaluated: (ms) => options.observe?.("policyTotal", ms),
+          onFirewallHit: (field, triggers) => {
+            (evidence.firewallRules ??= []).push(...triggers.map(trigger => field + "/" + trigger));
+          },
+          onResponse: (status) => evidence.http.push(status), confirmSettlement, verifyProof,
+        }, requestId);
+        if (result.status !== "blocked") {
+          if (result.status === "rejected") {
+            policy.blockRecipient(result.payment.quote.payTo);
+            mkdirSync(denied, { recursive: true });
+          }
+          const positive = result.status === "accepted";
+          const feedback = await wallet.writeContract({ address: provider.reputationRegistry, abi: reputationAbi,
+            functionName: "submitFeedback", args: [id, positive ? 100 : 0, positive ? "verified" : result.reason, result.payment.txHash] });
+          const receipt = await mined(feedback);
+          evidence.feedbackGas = Number(receipt.gasUsed);
+          evidence.feedbackTx = feedback;
         }
-        const positive = result.status === "accepted";
-        const feedback = await wallet.writeContract({ address: provider.reputationRegistry, abi: reputationAbi,
-          functionName: "submitFeedback", args: [id, positive ? 100 : 0, positive ? "verified" : result.reason, result.payment.txHash] });
-        const receipt = await mined(feedback);
-        evidence.feedbackGas = Number(receipt.gasUsed);
-        evidence.feedbackTx = feedback;
+        return { result, evidence };
+      } catch (error) {
+        if (!charge) throw error;
+        throw new SettledRequestError(charge, evidence, error);
       }
-      return { result, evidence };
     },
   };
 }

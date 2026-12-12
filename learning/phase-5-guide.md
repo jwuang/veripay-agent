@@ -18,6 +18,10 @@
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 
+**换机器时先检查模型。** 在仓库根目录执行 `pnpm run bench:zkml --check-models`。它用临时目录重训三个模型，逐一比较导出的 ONNX 与原始 CSV 中的 SHA-256。模型一致后还需核对设置、验证密钥、SRS 和 Solidity 源码，才能确认电路产物一致。
+
+如果输出 `ONNX exports differ`，先记录 Python、PyTorch、CPU 和两份摘要。分类准确率相同也可能对应不同的模型字节。按 [独立目录复测步骤](../README.md#reproduce-the-phase-5-cpu-benchmarks) 保存两轮结果，先比较同机两轮，再与仓库参考数据比较。两项结论分别报告。原始 CSV、JSON 和图应保留。
+
 **实验一。保持 proof 不变，只改公开输入。** 在仓库根目录运行。已有 Phase 2 产物和本机工具即可复现。
 
 ```sh

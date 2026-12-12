@@ -186,8 +186,35 @@ async def sweep():
         os.replace(Path(output) / "zkml_bench.csv", RESULTS / "zkml_bench.csv")
 
 
+def check_models(reference):
+    """Compare fresh exports before paying the cost of compilation, proving and EVM execution."""
+    from check_results import zk_trials
+    from train_and_export import train_and_export
+
+    trials = zk_trials(reference)
+    differences = []
+    with TemporaryDirectory() as tmp:
+        for model, hidden in MODELS.items():
+            expected = {r["onnx_sha256"] for (name, _, _), r in trials.items() if name == model}
+            root = Path(tmp) / model
+            train_and_export(root, hidden)
+            actual = file_digest(root / "network.onnx")
+            if expected != {actual}:
+                differences.append(f"{model}: expected {sorted(expected)}, exported {actual}")
+    if differences:
+        raise ValueError("ONNX exports differ from the reference. Keep benchmark outputs separate.\n"
+                         + "\n".join(differences))
+    print(f"ONNX exports match all {len(MODELS)} reference models. Circuit and payment checks are separate.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--prove", nargs=2, type=Path, metavar=("BUNDLE", "WORK"), help=argparse.SUPPRESS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prove", nargs=2, type=Path, metavar=("BUNDLE", "WORK"), help=argparse.SUPPRESS)
+    mode.add_argument("--check-models", type=Path, nargs="?", const=ROOT / "benchmarks/results", metavar="REFERENCE",
+                      help="only retrain and compare ONNX digests with a results directory (default: repository results)")
     options = parser.parse_args()
-    asyncio.run(prove_worker(*options.prove) if options.prove else sweep())
+    if options.check_models:
+        check_models(options.check_models)
+    else:
+        asyncio.run(prove_worker(*options.prove) if options.prove else sweep())

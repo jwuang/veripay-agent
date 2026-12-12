@@ -247,15 +247,26 @@ The CLI accepts an optional JSON risk request and an optional local `--scenario=
 
 ## Reproduce the Phase 5 CPU benchmarks
 
-Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. The first sweep downloads the public SRS for each newly selected circuit size. Run the two workloads sequentially for comparable latency measurements.
+Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. On a new CPU, run `pnpm run bench:zkml --check-models` first. It retrains all three networks in a temporary directory, checks each ONNX SHA-256 against the published CSV and exits nonzero on a difference. No proof, SRS download or chain is needed for this step. Pass a results directory after `--check-models` to check a separate reference.
+
+The first full sweep downloads the public SRS for each newly selected circuit size. Keep new runs separate from the published evidence. Run the two workloads sequentially for comparable latency measurements.
 
 ```sh
-unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
-pnpm run bench:zkml
-pnpm run bench:security
-pnpm run bench:plots
-uv run --project zkml-service --locked python benchmarks/check_results.py
+(
+  set -eu
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
+  mkdir -p .cache
+  BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/benchmark.XXXXXX")
+  export BENCH_RESULTS_DIR
+  echo "$BENCH_RESULTS_DIR"
+  pnpm run bench:zkml
+  pnpm run bench:security
+  pnpm run bench:plots
+  uv run --project zkml-service --locked python benchmarks/check_results.py --compare "$BENCH_RESULTS_DIR"
+)
 ```
+
+An exact comparison requires the model, circuit and verifier fingerprints to match even when accuracy and client verdicts agree. The published Intel run and a later AMD run differed on these fingerprints. To measure repeatability on one machine, compare two newly generated directories with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. Report that result separately from the comparison with the published run. [Reproduction notes](learning/phase-5-guide.md)
 
 The CSV contains one row per proof. Each row identifies the ONNX, calibrated settings, VK, SRS and generated Solidity by SHA-256. The settings digest omits the timestamp and sorts JSON object keys. Setup orders all calibrated range intervals before allocating tables. Each pair of calibration targets uses the same trained ONNX graph, candidate scales 6, 8 and 10, and 1,639 held-out wallets. Accuracy and ROC AUC use actual circuit witness outputs. Each of three selected wallets per configuration gets a fresh prover process, native verification, an Anvil verification transaction, and a changed-public-input check. Peak RSS is the Linux prover process high-water mark in decimal MB. Gas is reported separately for the estimate and the mined receipt.
 

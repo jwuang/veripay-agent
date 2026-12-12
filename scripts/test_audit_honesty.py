@@ -2,10 +2,13 @@
 
 from contextlib import chdir, redirect_stdout
 from io import StringIO
+import csv
 import json
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -122,6 +125,39 @@ class HonestyChecks(unittest.TestCase):
         for invalid in [rows[:-1], rows + rows[:1], [r.replace('"rejected"', '"accepted"') for r in rows]]:
             with self.subTest(invalid=invalid), self.assertRaises(AuditError):
                 passed_demo("\n".join(invalid))
+
+
+class BenchmarkComparison(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(TemporaryDirectory())
+        benchmarks = Path(__file__).resolve().parents[1] / "benchmarks"
+        self.results = shutil.copytree(benchmarks / "results", Path(directory) / "results")
+        self.command = [sys.executable, str(benchmarks / "check_results.py"), "--compare", str(self.results)]
+
+    def test_reports_all_changed_fingerprints_and_rejects_the_run(self):
+        subprocess.run(self.command, check=True, capture_output=True)
+        path = self.results / "zkml_bench.csv"
+        rows = list(csv.DictReader(path.read_text().splitlines()))
+        for row, field in [(rows[0], "onnx_sha256"), (rows[-1], "vk_sha256")]:
+            digest = row[field]
+            row[field] = ("0" if digest[0] != "0" else "1") + digest[1:]
+        with path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+        failed = subprocess.run(self.command, capture_output=True, text=True)
+        self.assertNotEqual(failed.returncode, 0)
+        for field in ("onnx_sha256", "vk_sha256"):
+            self.assertIn(f"{field} (1/{len(rows)})", failed.stderr)
+
+    def test_matching_circuits_do_not_mask_a_changed_client_outcome(self):
+        path = self.results / "security_bench.json"
+        report = json.loads(path.read_text())
+        report["rows"][0]["guarded"]["reason"] += "_changed"
+        path.write_text(json.dumps(report))
+        failed = subprocess.run(self.command, capture_output=True, text=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("independent client outcomes differ", failed.stderr)
 
 
 if __name__ == "__main__":

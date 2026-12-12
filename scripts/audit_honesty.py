@@ -224,6 +224,9 @@ def check_suites(phase, temp):
             "live registry follows an external registration", "local scenarios reject foreign origins and unknown actions",
             "control purchase settles and verifies", "overcharge stops before signing", "changed proof is rejected after settlement",
             "response firewall rejects a paid valid proof", "repeating a rejected provider preserves its denylist",
+            "a local inference outage retains the confirmed payment",
+            "a local verification outage retains the confirmed payment",
+            "a body hash alone leaves settlement unconfirmed",
             "published charts and downloads match the evidence on desktop and mobile",
             "a disconnected browser disables payment and recovers",
         )

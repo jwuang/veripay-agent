@@ -62,7 +62,7 @@ h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.0
 .receipt + .receipt { border-top: 1px solid var(--line) }
 .receipt.accepted { border-left-color: var(--teal) }
 .receipt.blocked { border-left-color: #ac6d18 }
-.receipt.rejected { border-left-color: #9a4260 }
+.receipt.rejected, .receipt.error { border-left-color: #9a4260 }
 .receipt summary { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .6fr) 85px; align-items: center; gap: 12px; padding: 11px 18px; cursor: pointer }
 .receipt summary { position: relative; padding-right: 42px }
 .receipt summary::after { content: "+"; position: absolute; right: 15px; color: var(--quiet); font: 16px var(--mono) }
@@ -75,7 +75,7 @@ h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.0
 .outcome { font-size: 15px }
 .receipt.accepted .outcome { color: #11605f }
 .receipt.blocked .outcome { color: #78470a }
-.receipt.rejected .outcome { color: #89334e }
+.receipt.rejected .outcome, .receipt.error .outcome { color: #89334e }
 .receipt-body { padding: 4px 18px 13px }
 .fields { display: flex; flex-wrap: wrap; gap: 12px 26px }
 .fields dt, .hashes dt { color: var(--quiet); font-size: 14px }

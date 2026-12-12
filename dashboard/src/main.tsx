@@ -19,7 +19,7 @@ function Receipt({ row }: { row: Decision }) {
   return <details className={"receipt " + row.status}>
     <summary>
       <span className="receipt-main"><span className="receipt-name">{scenarios[row.scenario]}</span><code>{row.rule}</code></span>
-      <span className="outcome">{stages[row.status]}</span>
+      <span className="outcome">{row.status === "error" && row.settlementTx ? "Paid · incomplete" : stages[row.status]}</span>
       <time dateTime={row.time}>{timeFormat.format(new Date(row.time))}</time>
     </summary>
     <div className="receipt-body">
@@ -72,8 +72,14 @@ function App() {
       const response = await fetch("/api/scenarios", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario }) });
       if (response.status === 409) throw new Error("Another request is running. Check the decision log.");
-      if (!response.ok) throw new Error("Request did not complete. Check the decision log and the local services.");
+      if (!response.ok && response.status !== 502) throw new Error("Request did not complete. Check the decision log and the local services.");
       const row: Decision = await response.json();
+      if (!response.ok) {
+        setNotice(row.settlementTx
+          ? "Payment settled. The request did not complete. Check the receipt before retrying."
+          : "Payment unconfirmed. Check the decision log and local services before retrying.");
+        return;
+      }
       setNotice(scenarios[scenario] + " · " + stages[row.status] + " · " + row.rule);
     } catch (error) { setNotice(error instanceof Error ? error.message : "Local request failed."); }
     finally { refresh(n => n + 1); setPending(null); }

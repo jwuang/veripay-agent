@@ -110,6 +110,25 @@ def check(directory):
     return zk, security
 
 
+def compare(measured, repeated):
+    original, clients = measured
+    rebuilt, new_clients = repeated
+    require(original.keys() == rebuilt.keys(), "independent run has different proof trials")
+    changes = Counter()
+    for trial, row in original.items():
+        other = rebuilt[trial]
+        for key in row.keys() | other.keys():
+            if key not in row or key not in other or row[key] != other[key]:
+                changes[key] += 1
+    if changes:
+        detail = ", ".join(f"{k} ({changes[k]}/{len(original)})" for k in sorted(changes))
+        outcomes = "match" if clients == new_clients else "differ"
+        hint = " Check the trained models with pnpm run bench:zkml --check-models." if "onnx_sha256" in changes else ""
+        raise ValueError(f"Independent run differs in {detail}. Paired client outcomes {outcomes}.{hint}")
+    require(clients == new_clients, "independent client outcomes differ")
+    print("Independent reproduction: matching configurations, held-out metrics and paired verdicts")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", nargs="?", type=Path, default=HERE / "results")
@@ -117,11 +136,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     measured = check(args.directory)
     if args.compare:
-        repeated = check(args.compare)
-        require(measured[0].keys() == repeated[0].keys(), "independent run has different proof trials")
-        for trial, row in measured[0].items():
-            other = repeated[0][trial]
-            changed = [k for k in row.keys() | other.keys() if row.get(k) != other.get(k)]
-            require(not changed, f"{trial}: independent run differs in {sorted(changed)}")
-        require(measured[1] == repeated[1], "independent client outcomes differ")
-        print("Independent reproduction: matching configurations, held-out metrics and paired verdicts")
+        compare(measured, check(args.compare))

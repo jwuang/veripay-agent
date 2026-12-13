@@ -1,10 +1,10 @@
 # VeriPay-Agent 公开链验真与 GPU 部署交接
 
-Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。累计 203 项检查通过，0 项跳过。下面两项可以独立进行，公开链验真可以直接使用现有 CPU 生成的证明。[Phase 6 验收记录](../PROGRESS.md#phase-6-验收)
+Phase 6.5 已整合支付异常处理与 GPU 实验入口。以下两项相互独立，Phase 7 公开链验真可直接使用现有 CPU 证明，无须等待 CUDA 许可。[本机基准验收](../PROGRESS.md#本机基准验收)
 
 | 工作 | 你需要准备 | 完成时可以交给下一位读者的证据 |
 | --- | --- | --- |
-| Base Sepolia 公开链验证（Phase 6 可选项） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | README 中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
+| Base Sepolia 公开链验证（Phase 7） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | README 中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
 | GPU 部署与性能优化 | 可运行 NVIDIA CUDA 的 Linux 主机、安装和运行权限 | 用 GPU 服务完成一次真实购买，同机 CPU/GPU 配对数据、CUDA 执行记录及端到端耗时 |
 
 ## 一、领取测试 ETH，在 Base Sepolia 验证一次
@@ -48,17 +48,17 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
 
 ## 二、在 GPU 主机部署证明服务，测量实际收益
 
-优先优化 `ezkl.prove`。已提交的 20 笔正常 VeriPay 请求在 CPU 上平均耗时 **2.483 秒**，其中生成证明平均 **1.929 秒**，约占 **77.7%**。这是两组均值的比值。GPU 的速度与显存等拿到设备后测量。[逐笔 CPU 数据](../benchmarks/results/security_bench.json) · [原定 GPU 实验设计](../PROGRESS.md#phase-5-定量实验)
+优先优化 `ezkl.prove`。本机 20 笔正常 VeriPay 请求在 CPU 上平均耗时 **1.579 秒**，其中生成证明平均 **1.173 秒**，约占 **74.3%**。这是两组均值的比值。GPU 的速度与显存等许可恢复后再测量。[逐笔 CPU 数据](../benchmarks/results/security_bench.json) · [原定 GPU 实验设计](../PROGRESS.md#phase-5-定量实验)
 
-### 在新主机复现现有 CPU 结果
+### 在本机独立复测 CPU 基准
 
-在 GPU 主机检出本仓库，按上节安装依赖并运行 `pnpm run demo:local`。记录 `git rev-parse HEAD`、CPU 型号、`nvidia-smi` 显示的 GPU、显存和驱动版本，以及实际 CUDA 工具链版本。若要先复现 Phase 5，可顺序运行以下命令，在独立目录保留 CSV、JSON 和三张图。现有扫描每个样本只证明一次，退出时会删除临时电路和 PK。正式计算加速比时，须按下文保存电路并重新采集两端数据。
+唯一正式基准为本机 AMD Ryzen 9 7945HX（WSL2）。按上节安装依赖并运行 `pnpm run demo:local`。顺序运行以下命令，在独立目录保留 CSV、JSON 和三张图。普通扫描每个样本只证明一次，退出时会删除临时电路和 PK。计算加速比时，须按下文保存电路并在同机重新采集两端数据。
 
 ```sh
 (
   set -eu
-  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
-  export RAYON_NUM_THREADS=4
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR BENCH_DEVICE BENCH_SECURITY_FILENAME
+  export VERIPAY_PROVER_DEVICE=cpu RAYON_NUM_THREADS=4
   mkdir -p .cache
   BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/handoff-cpu.XXXXXX")
   export BENCH_RESULTS_DIR
@@ -66,7 +66,7 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
   pnpm run bench:zkml
   pnpm run bench:security
   pnpm run bench:plots
-  uv run --project zkml-service --locked python benchmarks/check_results.py "$BENCH_RESULTS_DIR"
+  uv run --project zkml-service --locked python benchmarks/check_results.py --compare "$BENCH_RESULTS_DIR"
 )
 ```
 
@@ -98,7 +98,7 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
 ### 配对测量与验收
 
 - **仅验证流程。** 在 CPU 环境运行 `pnpm run bench:zkml --paired-dir .cache/cpu-smoke --bundle-dir .cache/cpu-bundles --devices cpu --repeats 1`。这只检查六组电路的冷、热启动和验真，不构成配对结果。模型预检 `pnpm run bench:zkml --check-models` 是独立模式，不能与 `--paired-dir` 混用。
-- **正式实验。** 成功完成 GPU 购买后，依次执行构建清单的 `commandsOnceUnblocked`。两端复用同机同一组模型、电路、PK 和留出样本，先测冷启动，再对样本 4537、3125、59 各重复至少五次。校验器要求同机两端的 ONNX、settings、VK、SRS、验证器摘要一致；settings 和 SRS 还须与历史 CPU 基线一致。跨主机严格复现由 `check_results.py --compare` 另行检查，不能相互替代。
+- **正式实验。** 成功完成 GPU 购买后，依次执行构建清单的 `commandsOnceUnblocked`。两端复用同机同一组模型、电路、PK 和留出样本，先测冷启动，再对样本 4537、3125、59 各重复至少五次。校验器要求同机两端的 ONNX、settings、VK、SRS、验证器摘要一致；settings 和 SRS 还须与本机 CPU 基线一致。
 - **发布条件。** 每台设备跑完 80 对客户端案例，核对逐案判定、余额、证明和追踪证据，运行 `uv run --project zkml-service --locked python benchmarks/check_results.py --paired-dir benchmarks/results-gpu`。验证通过后再报告同机 p50/p95、峰值内存和显存、Gas 与加速比。保留原始 CPU 基线。
 
 提交前另行运行 `env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR bash scripts/audit_honesty.sh`。如有差异，保留独立输出与错误报告，勿修改历史数据或放宽校验。

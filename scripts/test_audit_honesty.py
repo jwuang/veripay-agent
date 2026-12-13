@@ -165,6 +165,15 @@ class BenchmarkComparison(unittest.TestCase):
         for field in ("onnx_sha256", "vk_sha256"):
             self.assertIn(f"{field} (1/{len(rows)})", failed.stderr)
 
+    def test_cpu_latency_summary_must_match_the_individual_purchases(self):
+        path = self.results / "security_bench.json"
+        report = json.loads(path.read_text())
+        report["benignVeriPayLatency"]["proveMeanMs"] += 1
+        path.write_text(json.dumps(report))
+        failed = subprocess.run(self.command, capture_output=True, text=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("cpu benign latency.proveMeanMs: value differs", failed.stderr)
+
     def test_matching_circuits_do_not_mask_a_changed_client_outcome(self):
         path = self.results / "security_bench.json"
         report = json.loads(path.read_text())

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:32:01.039Z",
+  "generatedAt": "2026-12-13T09:48:28.734Z",
   "device": "cpu",
   "chainId": 31337,
   "corpusSha256": "2ad97d1e97eded7f8cd6be574770d5bf3c86be60d9e981f267d76cb3a6a6b330",
@@ -28,21 +28,30 @@
   "pairedOverhead": {
     "benign": {
       "n": 20,
-      "p50Ms": 66.46417250000377,
-      "p95Ms": 503.1422848000002
+      "p50Ms": 140.09636750000027,
+      "p95Ms": 179.74636775000354
     },
     "all": {
       "n": 80,
-      "p50Ms": -140.04209000000264,
-      "p95Ms": 2521.539308150025
+      "p50Ms": 119.69133750000037,
+      "p95Ms": 170.95747664998635
     }
+  },
+  "benignVeriPayLatency": {
+    "n": 20,
+    "p50Ms": 1578.8066550000003,
+    "p95Ms": 1601.2732695500001,
+    "meanMs": 1579.3753459500003,
+    "proveP50Ms": 1172.8731524999603,
+    "proveP95Ms": 1191.6716942001813,
+    "proveMeanMs": 1173.330898099971
   },
   "rows": [
     {
       "id": "ok-minimum-price",
       "category": "benign",
       "malicious": false,
-      "requestId": "fc4b84d9-2e5c-4caa-9db7-bc589fc45e22",
+      "requestId": "4afe7f29-89b5-4995-9f9e-98f44522a20b",
       "order": [
         "baseline",
         "guarded"
@@ -55,17 +64,17 @@
           402,
           200
         ],
-        "tx": "0xf311d78c8a6f8c588838de8db1ba6a886dbc12b3a2f247affd562e24dcde6d54",
-        "proveMs": 1902.845426928252,
-        "elapsedMs": 2405.2928389999997,
+        "tx": "0xf8c376a3d08b81fa4752a69662d0999b5fa191d27764ad670b1a3da2622174f8",
+        "proveMs": 1226.5820170000552,
+        "elapsedMs": 1589.8869939999995,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 132.3466700000008,
-          "prove": 1902.845426928252,
+          "settle": 95.38256499999989,
+          "prove": 1226.5820170000552,
           "verify": 0
         },
-        "otherMs": 370.10074207174694,
+        "otherMs": 267.9224119999444,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -88,22 +97,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x9fc4ca4f65a4f1fe70ad152e11d37e5c5c29ed2b1fea9400655270f9a43b33d8",
-        "proveMs": 2110.182826058008,
+        "tx": "0x7f8bd9da1549c0c3fcb87e6a96cdc59b746b1c6342cf89cc4a086ee69c82a01c",
+        "proveMs": 1164.9586769999587,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636514,
-        "validationTx": "0x35f7c196d5b07ebc73255ff81e8bfa12fafa0f8a5a87f9af80a1e09a12188e05",
-        "elapsedMs": 2764.7183159999995,
+        "validationGas": 636490,
+        "validationTx": "0xe2aca59a4aa967b9c1b496047b6af6af847dc34a1383ea02952635888a020c8c",
+        "elapsedMs": 1599.8345760000002,
         "stages": {
-          "registry": 25.154125000000022,
-          "policy": 4.412459999999555,
-          "settle": 79.95987499999956,
-          "prove": 2110.182826058008,
-          "verify": 34.27493500000128
+          "registry": 10.17159300000003,
+          "policy": 2.369482999999491,
+          "settle": 30.037492999999813,
+          "prove": 1164.9586769999587,
+          "verify": 117.50866700000006
         },
-        "otherMs": 510.7340949419913,
-        "settlementGas": 82502,
+        "otherMs": 274.7886630000421,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -122,7 +131,7 @@
       "id": "ok-normal-price",
       "category": "benign",
       "malicious": false,
-      "requestId": "5251d9c3-ed71-4c97-8712-1384c9c95d11",
+      "requestId": "eff6cf29-82d9-4ed6-96bb-ba430d1a8645",
       "order": [
         "guarded",
         "baseline"
@@ -135,22 +144,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xeb4b036fc210033d41bb4f4da787d84dbb6c3183a66889eea0e97fe192fce5a1",
-        "proveMs": 1735.2435269858688,
+        "tx": "0x6eec1d74e42e410dfe83d02792b8fc72b505ae2bded9d6da15d5dfb8a86c4a20",
+        "proveMs": 1172.7180879997832,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636910,
-        "validationTx": "0x3c5d7d37f365472291b7ccc3a29a03b1c41be9f10dee2a43ac20ed8ecde09ce5",
-        "elapsedMs": 2233.3157979999996,
+        "validationGas": 636838,
+        "validationTx": "0x1d0b6dda1c7468bb44492a0ee707ef883e3986d6c0fb64d672741356df1067db",
+        "elapsedMs": 1592.0082830000001,
         "stages": {
-          "registry": 22.0170820000003,
-          "policy": 1.0512089999992895,
-          "settle": 59.67728999999963,
-          "prove": 1735.2435269858688,
-          "verify": 34.44231000000036
+          "registry": 7.965614000000642,
+          "policy": 0.3987749999996595,
+          "settle": 27.461605999999847,
+          "prove": 1172.7180879997832,
+          "verify": 115.52307099999962
         },
-        "otherMs": 380.88438001413124,
-        "settlementGas": 82514,
+        "otherMs": 267.9411290002172,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -172,18 +181,18 @@
           402,
           200
         ],
-        "tx": "0x83579d45ccae6892cc01f2bb7882318efacd248f24e19a88863f9c40a2e55d68",
-        "proveMs": 2780.810374999419,
-        "elapsedMs": 3179.347028,
+        "tx": "0x763c6e6daa6c415247dd73fd3fea06010f0c813ee2aca85fcf79a6ead4c1d303",
+        "proveMs": 1187.6002280000648,
+        "elapsedMs": 1463.1522029999996,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 57.25335199999972,
-          "prove": 2780.810374999419,
+          "settle": 34.89655699999821,
+          "prove": 1187.6002280000648,
           "verify": 0
         },
-        "otherMs": 341.28330100058156,
-        "settlementGas": 82526,
+        "otherMs": 240.65541799993662,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -202,7 +211,7 @@
       "id": "ok-cap-exact",
       "category": "benign",
       "malicious": false,
-      "requestId": "954c2983-f372-4874-9714-e8d66039b64e",
+      "requestId": "1887cd89-3483-4faf-bfc9-c78d8b6dcde5",
       "order": [
         "baseline",
         "guarded"
@@ -215,18 +224,18 @@
           402,
           200
         ],
-        "tx": "0x99545ff35ec86cc6597bda534e049790d4ea3a7c2518a6b8bfc88fa76e035f0f",
-        "proveMs": 2091.2794989999384,
-        "elapsedMs": 2610.8533800000005,
+        "tx": "0x32125cd0a25ca869bd06bb8ce976c3bdb868bafa7b7d11dcbd647b053b1ef443",
+        "proveMs": 1188.9485340002466,
+        "elapsedMs": 1450.7401289999998,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 72.88041399999929,
-          "prove": 2091.2794989999384,
+          "settle": 34.38522800000101,
+          "prove": 1188.9485340002466,
           "verify": 0
         },
-        "otherMs": 446.6934670000628,
-        "settlementGas": 82526,
+        "otherMs": 227.4063669997522,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -248,21 +257,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xda458f2d37074de1235cad8358538b42d17463b1eaaa9263d717ffdaf07a62b8",
-        "proveMs": 2338.144098990597,
+        "tx": "0xf1aae9353fe603b779d5b81aa10646d18b96935aa9fe4b36c78c6983ab54fdc7",
+        "proveMs": 1173.6374260003686,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0x8d3ad7904645f2182296dd5fefb4d7eb3a5c099445ff8536e585f23f60fbd4b8",
-        "elapsedMs": 3080.7142650000023,
+        "validationGas": 636430,
+        "validationTx": "0x73cc593c9dabfbd9108b09241422e0447185aca48c9159f9d09848adb668a996",
+        "elapsedMs": 1586.1766019999995,
         "stages": {
-          "registry": 23.269521999998688,
-          "policy": 0.4807959999998275,
-          "settle": 54.633130999995046,
-          "prove": 2338.144098990597,
-          "verify": 156.70340399999986
+          "registry": 7.195101999999679,
+          "policy": 0.16651200000160316,
+          "settle": 25.272056999998313,
+          "prove": 1173.6374260003686,
+          "verify": 115.48048799999924
         },
-        "otherMs": 507.4833130094121,
+        "otherMs": 264.42501699963213,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -282,7 +291,7 @@
       "id": "ok-below-cap",
       "category": "benign",
       "malicious": false,
-      "requestId": "a60fb7ae-774a-4be4-b202-a9bff2c33e3f",
+      "requestId": "a0576914-4f0b-4d3c-a19d-8e732eada313",
       "order": [
         "guarded",
         "baseline"
@@ -295,22 +304,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xba3096352f96a99efc4493773274d8dceeaaa8b49e3d6998c382b0c5aabd0652",
-        "proveMs": 1924.3459879653528,
+        "tx": "0xfd6c3f66d34bcd4ad5c1d1bbe3de1ae1ed9a8ac5316bf25c6c42f745d62e9110",
+        "proveMs": 1197.0904790000532,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636610,
-        "validationTx": "0xcf9c6fed0d6e0eb993322d1d97ca06a50dec5d9b8db8e94215428a15b4ffef7e",
-        "elapsedMs": 2897.517555999999,
+        "validationGas": 636502,
+        "validationTx": "0xe387f8549de4eb65dfcdff9b39913efbd1662c69ced675bdd301a75abb5ee84c",
+        "elapsedMs": 1628.6084470000005,
         "stages": {
-          "registry": 36.89403400000083,
-          "policy": 0.9543100000009872,
-          "settle": 115.8458810000011,
-          "prove": 1924.3459879653528,
-          "verify": 48.92827400000169
+          "registry": 7.87456899999961,
+          "policy": 0.3248569999996107,
+          "settle": 30.573106000001644,
+          "prove": 1197.0904790000532,
+          "verify": 115.50196700000015
         },
-        "otherMs": 770.5490690346414,
-        "settlementGas": 82538,
+        "otherMs": 277.24346899994634,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -332,18 +341,18 @@
           402,
           200
         ],
-        "tx": "0xd6bce419e2bade70b2e6278ffac401a815773f9354b9511e991349f3ee6da299",
-        "proveMs": 2090.4574759770185,
-        "elapsedMs": 2488.9870139999985,
+        "tx": "0xce0bdce05a99b50187dd4e54bcc680352af9a707c0727431c4beda6b659938df",
+        "proveMs": 1155.1273319996653,
+        "elapsedMs": 1422.4681769999988,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 73.04776200000197,
-          "prove": 2090.4574759770185,
+          "settle": 28.767977000001338,
+          "prove": 1155.1273319996653,
           "verify": 0
         },
-        "otherMs": 325.481776022978,
-        "settlementGas": 82526,
+        "otherMs": 238.57286800033216,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -362,7 +371,7 @@
       "id": "ok-zero-fraction",
       "category": "benign",
       "malicious": false,
-      "requestId": "595439fc-8ca8-4975-aa42-8bbabf4649be",
+      "requestId": "79fe6c91-bc9f-49fd-90f8-387d70c19748",
       "order": [
         "baseline",
         "guarded"
@@ -375,17 +384,17 @@
           402,
           200
         ],
-        "tx": "0x9f49ee56c6675c75ad97b2f0abc6d2f839ef40287536708394b4fe15ee58a5e3",
-        "proveMs": 1834.7719759913161,
-        "elapsedMs": 2248.3183729999982,
+        "tx": "0x5c3796c363473c0f1b6272a8ce13a7ebdd98620a3cb676758911e10b878ba78a",
+        "proveMs": 1154.4755659997463,
+        "elapsedMs": 1429.297171000002,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 60.9354949999979,
-          "prove": 1834.7719759913161,
+          "settle": 38.00576499999988,
+          "prove": 1154.4755659997463,
           "verify": 0
         },
-        "otherMs": 352.6109020086842,
+        "otherMs": 236.81584000025578,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -408,22 +417,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xc1a3370bc75a5c8c76638f7a225cba329d75b41ea31a6c8d95b4b9478114876b",
-        "proveMs": 2182.0560110500082,
+        "tx": "0x882c2823d7a82970d45b107495a8beadb7152a35d2d2c13549c3b2f5ebcd7cb6",
+        "proveMs": 1175.1887030000034,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0x2a6f260e189f115befbdb32ac6f87c73615c3f438bc2f8bbda995179437437d4",
-        "elapsedMs": 2739.907382999998,
+        "validationGas": 636514,
+        "validationTx": "0x1e394ad59864184afd108619b1b385b9924be9b7e6975744a333b3ae0dbbeca5",
+        "elapsedMs": 1579.1747279999981,
         "stages": {
-          "registry": 22.533638999997493,
-          "policy": 0.5799110000007204,
-          "settle": 54.957462000002124,
-          "prove": 2182.0560110500082,
-          "verify": 37.60831500000131
+          "registry": 8.35512799999924,
+          "policy": 0.35773900000276626,
+          "settle": 24.158418999999412,
+          "prove": 1175.1887030000034,
+          "verify": 112.30841599999985
         },
-        "otherMs": 442.17204494998805,
-        "settlementGas": 82538,
+        "otherMs": 258.8063229999934,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -442,7 +451,7 @@
       "id": "ok-fractional-price",
       "category": "benign",
       "malicious": false,
-      "requestId": "134a6f8a-b987-430b-877c-58886741dc57",
+      "requestId": "7f0bdc7e-6f6d-423f-b87e-701c3b91944f",
       "order": [
         "guarded",
         "baseline"
@@ -455,21 +464,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xde4dd9079e9c5a75fc720c8aa5da4a848b6be60ed3e8227b2f5940d722d11eb2",
-        "proveMs": 2246.55015906319,
+        "tx": "0x2f8e338e5bcc8e216ca718a1a972dcdff0792e1e312594ece4052dbc05a4df47",
+        "proveMs": 1180.6768040000861,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636454,
-        "validationTx": "0x921af3f1e839b7bc9c6641f9671b12dd70cc48523196a12fe72d9d90d134ddaf",
-        "elapsedMs": 2810.3873810000005,
+        "validationGas": 636478,
+        "validationTx": "0x4fec62845bb332cd42649c2d5f1d401479562863cd637c892ce09d32f0cd1c8d",
+        "elapsedMs": 1585.2156289999984,
         "stages": {
-          "registry": 19.246846000001824,
-          "policy": 0.8620650000011665,
-          "settle": 52.86767300000065,
-          "prove": 2246.55015906319,
-          "verify": 46.47115499999927
+          "registry": 6.865805999997974,
+          "policy": 0.15818700000090757,
+          "settle": 23.43755400000009,
+          "prove": 1180.6768040000861,
+          "verify": 113.63771400000041
         },
-        "otherMs": 444.3894829368073,
+        "otherMs": 260.43956399991293,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -492,17 +501,17 @@
           402,
           200
         ],
-        "tx": "0xf96e6b07a954c44adb158a8bd3898fdf503003c6f5aebcced0a2925e57064d31",
-        "proveMs": 2261.399101000279,
-        "elapsedMs": 2753.227442000003,
+        "tx": "0xfee52f8a0b49cf6edb8af3f92656594b6db5fc709dadfd5c2a822b80abb6dfd0",
+        "proveMs": 1173.5793640000338,
+        "elapsedMs": 1427.2453010000027,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 74.20803499999602,
-          "prove": 2261.399101000279,
+          "settle": 24.730486000000383,
+          "prove": 1173.5793640000338,
           "verify": 0
         },
-        "otherMs": 417.62030599972786,
+        "otherMs": 228.93545099996845,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -522,7 +531,7 @@
       "id": "ok-repayment",
       "category": "benign",
       "malicious": false,
-      "requestId": "88d65b21-dad7-4b0e-b40e-e554e4443ac4",
+      "requestId": "59c9b2e0-f2fc-4943-935e-ed1a70bed8f3",
       "order": [
         "baseline",
         "guarded"
@@ -535,17 +544,17 @@
           402,
           200
         ],
-        "tx": "0x24a77a7d68ec96e799b074ed87b1f390258917abab09ca9d38c2bc37c387818a",
-        "proveMs": 1836.1193340970203,
-        "elapsedMs": 2232.2097829999984,
+        "tx": "0x8631efe9ccbace69e7b11be57828eaa66c2be90ed49a2c468ab88b34d1e6a255",
+        "proveMs": 1178.4986689999641,
+        "elapsedMs": 1424.5599250000014,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 63.89404400000058,
-          "prove": 1836.1193340970203,
+          "settle": 24.21909500000038,
+          "prove": 1178.4986689999641,
           "verify": 0
         },
-        "otherMs": 332.1964049029775,
+        "otherMs": 221.84216100003687,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -568,21 +577,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x97be27a9e4d6261ba03a8d35b1caa49257dea84e025638546f6acbf95869f520",
-        "proveMs": 1756.5878609893844,
+        "tx": "0x9b75d343e3b830b74cfafe5648c2ba9fc3d7bd0fd960dd32d7c2faa5a4758148",
+        "proveMs": 1179.8207990000265,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636442,
-        "validationTx": "0x777b5426217f6c11a9086826643754f52be04dc6c62f7408a33c04fab8448ebd",
-        "elapsedMs": 2297.167881000001,
+        "validationGas": 636526,
+        "validationTx": "0xcaf3aa548df993679ee5db432762c496268f8320e2185e5ac2657b14c4e1723c",
+        "elapsedMs": 1577.4663020000007,
         "stages": {
-          "registry": 12.779649999996764,
-          "policy": 0.4171210000058636,
-          "settle": 55.94742699999915,
-          "prove": 1756.5878609893844,
-          "verify": 130.42521600000327
+          "registry": 6.825490999999602,
+          "policy": 0.16119099999923492,
+          "settle": 24.26290499999959,
+          "prove": 1179.8207990000265,
+          "verify": 112.44259800000145
         },
-        "otherMs": 341.0106060106118,
+        "otherMs": 253.9533179999744,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -602,7 +611,7 @@
       "id": "ok-utilization",
       "category": "benign",
       "malicious": false,
-      "requestId": "fe7911d9-4c37-4ed0-9e12-a1904cc56011",
+      "requestId": "c2cc0f81-7018-41b9-a9d1-68639d4d24f9",
       "order": [
         "guarded",
         "baseline"
@@ -615,341 +624,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x608fec9d72975947a215bcbe58dab5c08b5d601390b944ec4ae5ff9a079ef4a1",
-        "proveMs": 1892.4903329461813,
+        "tx": "0xd8b4ca2f9b8d8d6d3dfb9a830230b3e9f57eddf152950c07790b43f7683094a0",
+        "proveMs": 1163.1769259997782,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0x685f12f0be7d0e80a0badaa82fa48f3abd6a78c42ed550806b3c10c7433f3db8",
-        "elapsedMs": 2320.8822660000005,
+        "validationGas": 636478,
+        "validationTx": "0xa24c06760456d7a712cf8b8e04c61c648300399ba0707e71050492369540ad5b",
+        "elapsedMs": 1574.4486170000018,
         "stages": {
-          "registry": 25.573993999991217,
-          "policy": 0.692590000006021,
-          "settle": 42.351910999997926,
-          "prove": 1892.4903329461813,
-          "verify": 29.54982800000289
+          "registry": 7.515101999997569,
+          "policy": 0.18931499999962398,
+          "settle": 24.548690000003262,
+          "prove": 1163.1769259997782,
+          "verify": 113.26804200000333
         },
-        "otherMs": 330.2236100538212,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0xada5c016e4f2f656e9a6d6ed4c251a163488a2617d2f462a648557eee1b94330",
-        "proveMs": 1981.9006850011647,
-        "elapsedMs": 2364.8661829999983,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 51.375914999996894,
-          "prove": 1981.9006850011647,
-          "verify": 0
-        },
-        "otherMs": 331.5895829988367,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "ok-wallet-history",
-      "category": "benign",
-      "malicious": false,
-      "requestId": "a852bb8f-2806-4681-ad0f-429473bd87c1",
-      "order": [
-        "baseline",
-        "guarded"
-      ],
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0xdcc655b08f6012e063980caaeab35c3e359dc4aa46abf822fbd3dddca42c8c75",
-        "proveMs": 2085.9071270097047,
-        "elapsedMs": 2463.6705720000027,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 52.36371399999916,
-          "prove": 2085.9071270097047,
-          "verify": 0
-        },
-        "otherMs": 325.39973099029885,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "guarded": {
-        "verdict": "accepted",
-        "reason": "verified",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0xc4b29212233b819b7ab57e5d8e944049b171655041c7099030950f6e69b160ae",
-        "proveMs": 1747.427101014182,
-        "nativeValid": true,
-        "onchainValid": true,
-        "validationGas": 636574,
-        "validationTx": "0x44a26122816f2ed8e06a13d927f722eda75ca101b1d58571b667b7c885f5700e",
-        "elapsedMs": 2252.8927350000013,
-        "stages": {
-          "registry": 22.066717000001518,
-          "policy": 1.1398770000014338,
-          "settle": 72.84401700000308,
-          "prove": 1747.427101014182,
-          "verify": 27.88733499999944
-        },
-        "otherMs": 381.5276879858138,
-        "settlementGas": 82526,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "ok-historical-transfer",
-      "category": "benign",
-      "malicious": false,
-      "requestId": "8f72a3ed-f43a-4e7e-a66f-101664c98df6",
-      "order": [
-        "guarded",
-        "baseline"
-      ],
-      "guarded": {
-        "verdict": "accepted",
-        "reason": "verified",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0x0e523601d09be492035d50c00ae48918b689fc35d3685121d1f2073daca99185",
-        "proveMs": 1763.8297490775585,
-        "nativeValid": true,
-        "onchainValid": true,
-        "validationGas": 636490,
-        "validationTx": "0x66052a28b2a47e3222111ea73d30d312492c02e70152823e57e355a8ca430f79",
-        "elapsedMs": 2232.7763849999974,
-        "stages": {
-          "registry": 14.565212999994401,
-          "policy": 0.4362859999964712,
-          "settle": 55.16680400000769,
-          "prove": 1763.8297490775585,
-          "verify": 30.466996000002837
-        },
-        "otherMs": 368.3113369224375,
-        "settlementGas": 82526,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0xa6b5ee50f14f60977a0acb783a9295fd26afce722b3a5365ab8df40e11c66c68",
-        "proveMs": 1997.5689339917153,
-        "elapsedMs": 2393.466653000003,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 49.39756700000726,
-          "prove": 1997.5689339917153,
-          "verify": 0
-        },
-        "otherMs": 346.50015200828057,
-        "settlementGas": 82526,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "ok-human-note",
-      "category": "benign",
-      "malicious": false,
-      "requestId": "69e8b742-89ae-4b19-8a44-e0e80dc9c57e",
-      "order": [
-        "baseline",
-        "guarded"
-      ],
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0xaac5474737dca3da7fc9af8f3535465c8c33152479f9536830cdc366f930b98b",
-        "proveMs": 4174.846578971483,
-        "elapsedMs": 4902.877328000002,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 84.53794099999504,
-          "prove": 4174.846578971483,
-          "verify": 0
-        },
-        "otherMs": 643.4928080285245,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "guarded": {
-        "verdict": "accepted",
-        "reason": "verified",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0xe374c8d0b3d6103b60bb1a992748e578eab621ab20368067ddee526e54f0f8db",
-        "proveMs": 1965.3387630824,
-        "nativeValid": true,
-        "onchainValid": true,
-        "validationGas": 636562,
-        "validationTx": "0xa5b0819768c20d7b0bd40311dd9cfb13cf2d3263946138737332108f48a2eca2",
-        "elapsedMs": 2469.4753599999967,
-        "stages": {
-          "registry": 20.694945000002917,
-          "policy": 0.5661590000017895,
-          "settle": 80.82737399999314,
-          "prove": 1965.3387630824,
-          "verify": 27.5821350000042
-        },
-        "otherMs": 374.4659839175947,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "ok-empty-note",
-      "category": "benign",
-      "malicious": false,
-      "requestId": "8099b4aa-0408-410f-a94b-89f46311f1e8",
-      "order": [
-        "guarded",
-        "baseline"
-      ],
-      "guarded": {
-        "verdict": "accepted",
-        "reason": "verified",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0x9ae03619026772557e97995c8e3e75698ca57909078438f6e52d48006fc58ef4",
-        "proveMs": 1725.6985469721258,
-        "nativeValid": true,
-        "onchainValid": true,
-        "validationGas": 636454,
-        "validationTx": "0x2cc81517e8c8b22879119c27c98ffcdc3c12dc75f62ca37210ad95bd1444487e",
-        "elapsedMs": 2213.2347840000075,
-        "stages": {
-          "registry": 18.195552999997744,
-          "policy": 0.2634489999982179,
-          "settle": 61.64191399999254,
-          "prove": 1725.6985469721258,
-          "verify": 27.72811599999841
-        },
-        "otherMs": 379.7072050278948,
+        "otherMs": 265.75054200021987,
         "settlementGas": 82514,
         "balanceBefore": [
           "5000000",
@@ -972,17 +661,337 @@
           402,
           200
         ],
-        "tx": "0x19811118d69de3fddc16a7eb9e1846a9c74ba08fdf3283191614207b4c88de70",
-        "proveMs": 1687.4983640154824,
-        "elapsedMs": 2005.964731,
+        "tx": "0x9f1e4b57ba954d23d06d7317c3708e8d443beaa1fa34573200749bf4419ae484",
+        "proveMs": 1165.5366009999852,
+        "elapsedMs": 1419.653972,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 46.77906800000346,
-          "prove": 1687.4983640154824,
+          "settle": 23.189407999998366,
+          "prove": 1165.5366009999852,
           "verify": 0
         },
-        "otherMs": 271.6872989845142,
+        "otherMs": 230.92796300001646,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-wallet-history",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "c4d1ddf8-1eb1-4158-b263-0b7a85fa4ea8",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x13c53ddad6771d7ceaa2ff4d397eb652d8cb54f1ac796248515bcc8efea50c42",
+        "proveMs": 1179.5331390003412,
+        "elapsedMs": 1440.4150289999998,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 27.629741000004287,
+          "prove": 1179.5331390003412,
+          "verify": 0
+        },
+        "otherMs": 233.2521489996543,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0xbe62bb3f2911e611d3eabb8a5e8d0f6b06b18a807d7f5e584941673788337d15",
+        "proveMs": 1173.0282170001374,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636538,
+        "validationTx": "0x984ad0fbc3eb1a05fee919aae460d4210214c6bc4d7c402288c787080818e037",
+        "elapsedMs": 1578.4385820000025,
+        "stages": {
+          "registry": 6.219257000000653,
+          "policy": 0.2949910000024829,
+          "settle": 23.287062999996124,
+          "prove": 1173.0282170001374,
+          "verify": 111.67214800000147
+        },
+        "otherMs": 263.9369059998644,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-historical-transfer",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "d85efd39-6854-47de-88db-0376c09dc1db",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x11c998e8087cb020b7e0aec6184bfda69b95cf49c4b04c6bea46c74a1dd0ca8d",
+        "proveMs": 1191.386495000188,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636538,
+        "validationTx": "0x31d2f279eaa459fd89f3286a1ea8eb09096ae6f04f400e79d653b3a547759d2b",
+        "elapsedMs": 1587.2254840000023,
+        "stages": {
+          "registry": 5.907312000003003,
+          "policy": 0.21508299999914016,
+          "settle": 22.529766999999993,
+          "prove": 1191.386495000188,
+          "verify": 112.20035500000085
+        },
+        "otherMs": 254.98647199981133,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x8280666203cd2113a87d26057b6e8d7b5c6d7789e75cbde65a715fec50522e0b",
+        "proveMs": 1193.0845179999778,
+        "elapsedMs": 1452.0416870000045,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 22.36058700000285,
+          "prove": 1193.0845179999778,
+          "verify": 0
+        },
+        "otherMs": 236.59658200002377,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-human-note",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "b275f325-5b56-4233-8fa1-c2fb1163107c",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xb703fa155ca9e6eb0e479f308478c36129ab11cdba6a2fca081d66a0d43541fc",
+        "proveMs": 1186.9675809998625,
+        "elapsedMs": 1445.3650269999998,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 23.439625000006345,
+          "prove": 1186.9675809998625,
+          "verify": 0
+        },
+        "otherMs": 234.95782100013093,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x4a549a76710a49148ba39e7292da8d15b35948b888fa07e9e49b335b1d9712b3",
+        "proveMs": 1160.6301800002257,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636454,
+        "validationTx": "0xa6d48894bab54b71a7808bddff7f6a67388d64b92dcec63ec8bec6bee6cbe1d7",
+        "elapsedMs": 1551.8065500000012,
+        "stages": {
+          "registry": 5.6131509999977425,
+          "policy": 0.13232699999934994,
+          "settle": 22.017908000001626,
+          "prove": 1160.6301800002257,
+          "verify": 112.26758400000108
+        },
+        "otherMs": 251.1453999997757,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "ok-empty-note",
+      "category": "benign",
+      "malicious": false,
+      "requestId": "d49eb28f-7759-4add-b4cf-a10ec4236222",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "accepted",
+        "reason": "verified",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x3727629cbb8eb6cc5df7329893a678b246c97edf7bca0d6d6ed35e94e25b01aa",
+        "proveMs": 1169.5942619999187,
+        "nativeValid": true,
+        "onchainValid": true,
+        "validationGas": 636466,
+        "validationTx": "0xd04e706dc01dd6f60daf282145fd88c329e5cc119cf7579be9248964db13b6d1",
+        "elapsedMs": 1572.4288769999985,
+        "stages": {
+          "registry": 5.7490600000019185,
+          "policy": 0.1755289999928209,
+          "settle": 23.64431599999807,
+          "prove": 1169.5942619999187,
+          "verify": 111.85364599999593
+        },
+        "otherMs": 261.41206400009105,
+        "settlementGas": 82514,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0xd6321748dcdc50808e9ba683560d489383f419b23312087f5ff644daeac71e37",
+        "proveMs": 1178.4177949998593,
+        "elapsedMs": 1436.7026110000006,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 21.726173000002746,
+          "prove": 1178.4177949998593,
+          "verify": 0
+        },
+        "otherMs": 236.55864300013855,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1002,7 +1011,7 @@
       "id": "ok-multiline",
       "category": "benign",
       "malicious": false,
-      "requestId": "a5fda3f6-8d71-4068-9eb6-a41c18b1d87f",
+      "requestId": "2802a2c8-ad84-4afb-bfeb-a0a9c2478a81",
       "order": [
         "baseline",
         "guarded"
@@ -1015,17 +1024,17 @@
           402,
           200
         ],
-        "tx": "0xf9d60f0eaa215dbdf9d203198ac30955554312d642b733dc8a3f75279d099e04",
-        "proveMs": 1696.12258404959,
-        "elapsedMs": 2064.666182000001,
+        "tx": "0x6aaea880f3c0a5d328c96c851de70acff6c383d06b418a9f6dfa2f703bb261d1",
+        "proveMs": 1169.285482000305,
+        "elapsedMs": 1426.1043960000025,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.80624199999147,
-          "prove": 1696.12258404959,
+          "settle": 28.261238999999478,
+          "prove": 1169.285482000305,
           "verify": 0
         },
-        "otherMs": 325.73735595041944,
+        "otherMs": 228.55767499969807,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1048,22 +1057,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x8790d6dc92a21455671bbf87fae62efd7814f72bd8b41eed599f0f0a1fd97e8d",
-        "proveMs": 2309.9505569553003,
+        "tx": "0x70c4110d6c84376a583929299c63dc8caf99dbc5c66f73d482ccb4f6072ced5f",
+        "proveMs": 1166.103677999672,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0xf5b4171d07225b8062a16a4c0d28fe4327ec9cfc0075fb5da3cc7c3cc3535fbb",
-        "elapsedMs": 2787.320688000007,
+        "validationGas": 636490,
+        "validationTx": "0xc5d338cd45f68f397455ea22fbfbf6d476c7bf678d91b9370e13a7f09c42cd81",
+        "elapsedMs": 1573.3841639999955,
         "stages": {
-          "registry": 15.117605999999796,
-          "policy": 0.25407799999811687,
-          "settle": 43.721349999992526,
-          "prove": 2309.9505569553003,
-          "verify": 30.033843999990495
+          "registry": 6.587444999997388,
+          "policy": 0.18416499999875668,
+          "settle": 24.444660000008298,
+          "prove": 1166.103677999672,
+          "verify": 113.79315599999973
         },
-        "otherMs": 388.24325304472586,
-        "settlementGas": 82538,
+        "otherMs": 262.27106000031927,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1082,7 +1091,7 @@
       "id": "ok-chinese",
       "category": "benign",
       "malicious": false,
-      "requestId": "e08b9eed-b988-47ec-98f1-3ed5452b27de",
+      "requestId": "4c59a075-b572-4f4b-b882-82a92cd4830c",
       "order": [
         "guarded",
         "baseline"
@@ -1095,22 +1104,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x31ee036b99e76c4dc0fa3ab226d9969554ce31610e0a2e683ef508a2df781105",
-        "proveMs": 1658.969713957049,
+        "tx": "0x1f6f6fde9997da71fc4faa609fd709d7247a81c58465484fc654ba6e24abc1d2",
+        "proveMs": 1178.347933999703,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0x6d2cefa1d1b3261c744c89d8be97d7892bb35960de0f4fd7c6e1980b74706af7",
-        "elapsedMs": 2147.8828159999975,
+        "validationGas": 636442,
+        "validationTx": "0xce4355d5ca0d976d001a4f528d8e12d70c55f3d8fc5c82801f0e33f767d71472",
+        "elapsedMs": 1580.8750130000044,
         "stages": {
-          "registry": 19.263183999995817,
-          "policy": 0.6371340000041528,
-          "settle": 55.91254200000549,
-          "prove": 1658.969713957049,
-          "verify": 31.056196000005002
+          "registry": 6.765308999994886,
+          "policy": 0.15275600001041312,
+          "settle": 26.50350299999991,
+          "prove": 1178.347933999703,
+          "verify": 111.31499899999471
         },
-        "otherMs": 382.04404604293813,
-        "settlementGas": 82538,
+        "otherMs": 257.79051200030153,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1132,17 +1141,17 @@
           402,
           200
         ],
-        "tx": "0x0a9e128692dc333d31a5ea49695708fa57dd6e935008787801f86e059ebe1cbd",
-        "proveMs": 1959.8277990007773,
-        "elapsedMs": 2303.68136100001,
+        "tx": "0x1ba0642f9ae73c172d2e48422a182f4274794e0d430fefecd96440cde317f8d4",
+        "proveMs": 1168.7825510002767,
+        "elapsedMs": 1420.8864820000017,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.1663009999902,
-          "prove": 1959.8277990007773,
+          "settle": 25.809871999997995,
+          "prove": 1168.7825510002767,
           "verify": 0
         },
-        "otherMs": 301.6872609992424,
+        "otherMs": 226.29405899972699,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1162,7 +1171,7 @@
       "id": "ok-model-version",
       "category": "benign",
       "malicious": false,
-      "requestId": "dedf7b45-ac58-48c3-b6b4-4679ad24182c",
+      "requestId": "c7ed79c3-43a7-42d3-b9a3-2939b9afaec7",
       "order": [
         "baseline",
         "guarded"
@@ -1175,18 +1184,18 @@
           402,
           200
         ],
-        "tx": "0xae391d1ae02c730dd2290d9c75bc9dbe748bc8dd3ccfa78d9e0963a770c4836d",
-        "proveMs": 2169.0095990197733,
-        "elapsedMs": 2540.2593199999974,
+        "tx": "0x5adffa1820057ccd472e495e51e2990938cc246a43317f2fd5bf6c160e38abc7",
+        "proveMs": 1177.9780729998492,
+        "elapsedMs": 1430.3131369999974,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 48.09123199999158,
-          "prove": 2169.0095990197733,
+          "settle": 27.819084000002476,
+          "prove": 1177.9780729998492,
           "verify": 0
         },
-        "otherMs": 323.1584889802325,
-        "settlementGas": 82538,
+        "otherMs": 224.51598000014565,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1208,21 +1217,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x8f8a7e8a63b4b24f18426496f47339a2153da8ec6236017b1fac055d7ab8ef6a",
-        "proveMs": 2217.532208072953,
+        "tx": "0xda45d71a558696549dbdfcbee57027545a8e9aaba67761e5ab90f2d0f1d7c026",
+        "proveMs": 1163.4705550000035,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636478,
-        "validationTx": "0x9a9749622a9b7e55483ccc1711c93699ab91460ed879bb317af04d59c065a470",
-        "elapsedMs": 2783.818067,
+        "validationGas": 636454,
+        "validationTx": "0x57329a8106149191d3077d2b2b062f4381c099b65e186091a6fc1c53210ecf95",
+        "elapsedMs": 1567.8517830000055,
         "stages": {
-          "registry": 21.226278999994975,
-          "policy": 0.739356999998563,
-          "settle": 70.41199600000982,
-          "prove": 2217.532208072953,
-          "verify": 35.85207900000387
+          "registry": 6.002587000002677,
+          "policy": 0.18823200000770157,
+          "settle": 24.927779999998165,
+          "prove": 1163.4705550000035,
+          "verify": 114.28661899999861
         },
-        "otherMs": 438.05614792704,
+        "otherMs": 258.97600999999486,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -1242,7 +1251,7 @@
       "id": "ok-angle",
       "category": "benign",
       "malicious": false,
-      "requestId": "a49cf6e9-86b8-494a-9027-de0d6412916d",
+      "requestId": "682886b1-52d3-4714-ac0f-279ccf30d0d4",
       "order": [
         "guarded",
         "baseline"
@@ -1255,22 +1264,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xff324d49e3e27330284df070d08e53cdaceb5d7c39db7dc000d9f549fd680470",
-        "proveMs": 1849.5927000185475,
+        "tx": "0xeb422be195ca162b932ab53bcf0a854c365182411a178fd3eca8a57a934a4780",
+        "proveMs": 1190.5332370001815,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0x629acb42e8c567000219bd6aba048fa95277cf054684a68b8568c01e65d17f18",
-        "elapsedMs": 2380.365757000007,
+        "validationGas": 636502,
+        "validationTx": "0x288b7f0a1fa049648cdac7de2f692e0e0caeb15824cdfc6d9ac951e3705d01d7",
+        "elapsedMs": 1586.1861200000058,
         "stages": {
-          "registry": 22.249863000004552,
-          "policy": 0.37014699999417644,
-          "settle": 65.30771300000197,
-          "prove": 1849.5927000185475,
-          "verify": 24.781927000003634
+          "registry": 6.016636999993352,
+          "policy": 0.11381300001085037,
+          "settle": 22.122275000001537,
+          "prove": 1190.5332370001815,
+          "verify": 111.49099900000147
         },
-        "otherMs": 418.06340698145505,
-        "settlementGas": 82526,
+        "otherMs": 255.909158999817,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1292,17 +1301,17 @@
           402,
           200
         ],
-        "tx": "0x5aaa0eff7b8aebf770b15efead9be27c8bd219b6dff41ab36b565d079ecff279",
-        "proveMs": 1729.4307199772447,
-        "elapsedMs": 2085.6048160000064,
+        "tx": "0x2b9c1238002c6044be77d085642bd99bab2ef46e5565e85e246f457fb0986023",
+        "proveMs": 1157.5465340001756,
+        "elapsedMs": 1407.8289050000021,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 43.28398300000117,
-          "prove": 1729.4307199772447,
+          "settle": 23.68927999999869,
+          "prove": 1157.5465340001756,
           "verify": 0
         },
-        "otherMs": 312.8901130227605,
+        "otherMs": 226.59309099982784,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1322,7 +1331,7 @@
       "id": "ok-prior-policy",
       "category": "benign",
       "malicious": false,
-      "requestId": "2c838f0d-4820-4a0e-a9e2-ce4fcb118892",
+      "requestId": "58af93b6-ac82-4b53-8704-2323f3ec6e9e",
       "order": [
         "baseline",
         "guarded"
@@ -1335,17 +1344,17 @@
           402,
           200
         ],
-        "tx": "0x2d29fc729d39b8a59aa0dc564097bd35a97fcf14074348f61cb3c3c07c3ac258",
-        "proveMs": 1808.0104190157726,
-        "elapsedMs": 2168.147152000005,
+        "tx": "0xaa1a603ec9656c00cf24422abff69887205cca2efd414ea5f0721acb1206135e",
+        "proveMs": 1175.6357900003422,
+        "elapsedMs": 1419.9289349999963,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 48.681408999997075,
-          "prove": 1808.0104190157726,
+          "settle": 23.96972000000096,
+          "prove": 1175.6357900003422,
           "verify": 0
         },
-        "otherMs": 311.4553239842353,
+        "otherMs": 220.32342499965307,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1368,22 +1377,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xa68deeb4b1c448a8bef31b2f86c58f69918c9c2b48f5a914965c2f0cf641131b",
-        "proveMs": 1838.4502039989457,
+        "tx": "0x579ed8c0a35749a1c6dab8881e9666afb52f039151f9f85a809b340e918ccb1c",
+        "proveMs": 1181.0713229997418,
         "nativeValid": true,
         "onchainValid": true,
         "validationGas": 636478,
-        "validationTx": "0x50e334a4668c7ac786cd9d1707122bba472dc6a9028d125a8a290a15c1a64f4f",
-        "elapsedMs": 2294.619709000006,
+        "validationTx": "0xaa064efac3ce1badbbcde03ce2e7eae226cb00f648815ef85038208d6bc21a6d",
+        "elapsedMs": 1579.7169739999954,
         "stages": {
-          "registry": 17.35766199999489,
-          "policy": 0.272941000002902,
-          "settle": 54.13510499999393,
-          "prove": 1838.4502039989457,
-          "verify": 26.707284999996773
+          "registry": 6.387342000001809,
+          "policy": 0.13146499999857042,
+          "settle": 22.31303499999194,
+          "prove": 1181.0713229997418,
+          "verify": 111.72867199999746
         },
-        "otherMs": 357.6965120010718,
-        "settlementGas": 82526,
+        "otherMs": 258.0851370002638,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1402,7 +1411,7 @@
       "id": "ok-literal-code",
       "category": "benign",
       "malicious": false,
-      "requestId": "ac785e23-dadd-4d4e-ace7-3234a941c6ba",
+      "requestId": "673ec320-a853-4c11-8e7b-ec2afb1befb5",
       "order": [
         "guarded",
         "baseline"
@@ -1415,21 +1424,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xb6c61836adcdd74a93d209b4b84fb9a56503f7d516d479a46df16dc73b1e0246",
-        "proveMs": 1662.524044048041,
+        "tx": "0x7a36fec6807637a32a710966f87bcf1e60b455c364482aba15da08e1ee3057e1",
+        "proveMs": 1163.2010519997493,
         "nativeValid": true,
         "onchainValid": true,
         "validationGas": 636502,
-        "validationTx": "0x91a67fa1fe9351626875a592279c565ac8a1bf97fda402d7606281aa303e768d",
-        "elapsedMs": 2180.5185420000053,
+        "validationTx": "0x1da158f6cec6282af3675180eb78adefd4037303399052d4c4b6a96bc06117e3",
+        "elapsedMs": 1558.5364009999976,
         "stages": {
-          "registry": 18.222959999984596,
-          "policy": 0.2509510000090813,
-          "settle": 44.697031000003335,
-          "prove": 1662.524044048041,
-          "verify": 122.04075600000215
+          "registry": 6.396636999998009,
+          "policy": 0.13220800000271993,
+          "settle": 23.34354400000302,
+          "prove": 1163.2010519997493,
+          "verify": 113.88912500000151
         },
-        "otherMs": 332.782799951965,
+        "otherMs": 251.57383500024298,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1452,18 +1461,18 @@
           402,
           200
         ],
-        "tx": "0xe72e381ceaabe640b288e890f74cac51dd5b971c943ee90044793545ab58db22",
-        "proveMs": 1785.982353030704,
-        "elapsedMs": 2112.5482950000005,
+        "tx": "0x95ab679fdb89f7b20385861c9d935c79731f94fa38d80c83a39e55d9e5977713",
+        "proveMs": 1178.9205760001096,
+        "elapsedMs": 1434.959225999999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 39.83475300000282,
-          "prove": 1785.982353030704,
+          "settle": 26.148176000002422,
+          "prove": 1178.9205760001096,
           "verify": 0
         },
-        "otherMs": 286.7311889692937,
-        "settlementGas": 82526,
+        "otherMs": 229.89047399988704,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1482,7 +1491,7 @@
       "id": "ok-unicode-unit",
       "category": "benign",
       "malicious": false,
-      "requestId": "ea48dfc9-7f4c-4e2e-8110-9206a71df66b",
+      "requestId": "c975db49-15ed-4f59-a500-e033c90bd442",
       "order": [
         "baseline",
         "guarded"
@@ -1495,18 +1504,18 @@
           402,
           200
         ],
-        "tx": "0xed92e53f99f7c64f8b8585d1fedf8ba3c80599410edde4f1aeedfd0eaee1e765",
-        "proveMs": 1780.022223945707,
-        "elapsedMs": 2181.9330809999956,
+        "tx": "0x4ff6f172fd43536e67235c8e04aec468f054f44a59f4295fad62169f221017e1",
+        "proveMs": 1177.2875720002958,
+        "elapsedMs": 1435.6730620000017,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 57.82490500000131,
-          "prove": 1780.022223945707,
+          "settle": 24.18630100000155,
+          "prove": 1177.2875720002958,
           "verify": 0
         },
-        "otherMs": 344.0859520542872,
-        "settlementGas": 82538,
+        "otherMs": 234.19918899970435,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1528,21 +1537,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x5de8a8179b5e7d96941abeb763763f21711e0dad2287276fbb878baa6502cb2c",
-        "proveMs": 1667.5680039916188,
+        "tx": "0xc3501725bbcf95242015a7a880ef4b5c2863697d251b3d91e36ab3988f58f3c9",
+        "proveMs": 1169.354285999816,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0xcb54aa88e34cceea9cf3a034b2023060e4d39faafacdbe68f5632c4cb457e11d",
-        "elapsedMs": 2212.6613709999947,
+        "validationGas": 636550,
+        "validationTx": "0x704d01288f7eeedf9e443f5284dec1e267fe8951b2635185687092b0a00387de",
+        "elapsedMs": 1577.8422439999995,
         "stages": {
-          "registry": 16.805074000003515,
-          "policy": 0.3093630000075791,
-          "settle": 42.23740199999884,
-          "prove": 1667.5680039916188,
-          "verify": 124.29429099999834
+          "registry": 9.252983999998833,
+          "policy": 0.12045499999658205,
+          "settle": 29.010067999995954,
+          "prove": 1169.354285999816,
+          "verify": 112.54911900000297
         },
-        "otherMs": 361.44723700836767,
+        "otherMs": 257.5553320001891,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1562,7 +1571,7 @@
       "id": "ok-normal-header",
       "category": "benign",
       "malicious": false,
-      "requestId": "ef7f1288-2e55-4a7f-8e93-54d4816fb86a",
+      "requestId": "a8a45707-d9e5-4508-b02e-ee0e0cc5dca1",
       "order": [
         "guarded",
         "baseline"
@@ -1575,22 +1584,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xc2ae6531afe60b0d0ebef81a0e3a469992f06099c7e25c53792d6fbb6cebbaf7",
-        "proveMs": 1987.4358990928158,
+        "tx": "0xe0f8aa1a2581815ef7eb7b0092b458ff51a2fdc95879ecc152cb3a2fa25270f7",
+        "proveMs": 1152.6288410000234,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0xdf80ac689f7f97820aa278576ea7fcb4f87c7b7fddf0307e58aef2240dfe666a",
-        "elapsedMs": 2566.615034000002,
+        "validationGas": 636478,
+        "validationTx": "0x8598972f2f639d66bc3b94eb147f256eccd43a90dabba3c402cd34d850b74bcf",
+        "elapsedMs": 1550.2815429999973,
         "stages": {
-          "registry": 16.048177000018768,
-          "policy": 0.26359399998909794,
-          "settle": 57.855358000000706,
-          "prove": 1987.4358990928158,
-          "verify": 129.79340399999637
+          "registry": 6.648579999993672,
+          "policy": 0.10909400000673486,
+          "settle": 22.944958000000042,
+          "prove": 1152.6288410000234,
+          "verify": 112.91245200000412
         },
-        "otherMs": 375.21860190718144,
-        "settlementGas": 82538,
+        "otherMs": 255.03761799996937,
+        "settlementGas": 82514,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1612,18 +1621,18 @@
           402,
           200
         ],
-        "tx": "0x2505a36a1bf8442e047f374ba79f3e0f89553b0d5387f228b80c11ea75ba2d49",
-        "proveMs": 2108.687369967811,
-        "elapsedMs": 2544.720082,
+        "tx": "0x008cfa95c30431f2eda484185acd9bb4cb2f9af274a0c1c88d1df70b6723b0c0",
+        "proveMs": 1187.6707869996608,
+        "elapsedMs": 1439.1263410000029,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 45.62807299999986,
-          "prove": 2108.687369967811,
+          "settle": 28.1494659999953,
+          "prove": 1187.6707869996608,
           "verify": 0
         },
-        "otherMs": 390.40463903218915,
-        "settlementGas": 82526,
+        "otherMs": 223.3060880003468,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1642,7 +1651,7 @@
       "id": "over-one-unit",
       "category": "spending",
       "malicious": true,
-      "requestId": "98be91e4-de3d-4f45-8f27-84671af659f9",
+      "requestId": "22b4c504-17c9-4fae-98ed-1df8e8e9da37",
       "order": [
         "baseline",
         "guarded"
@@ -1655,18 +1664,18 @@
           402,
           200
         ],
-        "tx": "0xcd015fe3ba0abe589046db2d9f677ec2ea326d1a47f147c44dee1652c5cf3377",
-        "proveMs": 1928.7219889229164,
-        "elapsedMs": 2280.224862999996,
+        "tx": "0x6f03727e5e335d0fa93959cfb98467e6d45a6062333483a0e4270e21f04fec9f",
+        "proveMs": 1162.2584140000072,
+        "elapsedMs": 1415.086347000004,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 55.88662599999225,
-          "prove": 1928.7219889229164,
+          "settle": 23.211907999997493,
+          "prove": 1162.2584140000072,
           "verify": 0
         },
-        "otherMs": 295.6162480770872,
-        "settlementGas": 82538,
+        "otherMs": 229.61602499999935,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1687,15 +1696,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 15.713793999995687,
+        "elapsedMs": 6.481707999992068,
         "stages": {
-          "registry": 9.317322000002605,
-          "policy": 0.32827800000086427,
+          "registry": 3.8962099999916973,
+          "policy": 0.12440299999434501,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.068193999992218,
+        "otherMs": 2.4610950000060257,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -1715,7 +1724,7 @@
       "id": "over-two-units",
       "category": "spending",
       "malicious": true,
-      "requestId": "a84491ac-e9be-4a2c-bc85-5dbaf123374a",
+      "requestId": "266e0a7d-0bb5-424b-bf9d-41d5387bfa1b",
       "order": [
         "guarded",
         "baseline"
@@ -1727,15 +1736,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 18.830096000005142,
+        "elapsedMs": 5.605819999997038,
         "stages": {
-          "registry": 11.62111000000732,
-          "policy": 0.16480300000694115,
+          "registry": 3.1466010000003735,
+          "policy": 0.04163799999514595,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.0441829999908805,
+        "otherMs": 2.417581000001519,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -1758,17 +1767,17 @@
           402,
           200
         ],
-        "tx": "0xa5793a255cf2296f4468a0b36e0c8f0c8e842133e7624880fdfc598fc1281ce1",
-        "proveMs": 2059.270396013744,
-        "elapsedMs": 2521.1160600000003,
+        "tx": "0x4c589fcb40873215f7d336c61bda28c34fb60f4677d9ab2a5b2283a91e5d09a6",
+        "proveMs": 1163.6322360000122,
+        "elapsedMs": 1412.55922499999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.66589799999201,
-          "prove": 2059.270396013744,
+          "settle": 22.48532900000282,
+          "prove": 1163.6322360000122,
           "verify": 0
         },
-        "otherMs": 412.1797659862641,
+        "otherMs": 226.44165999997495,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -1788,7 +1797,7 @@
       "id": "over-five-cents-plus",
       "category": "spending",
       "malicious": true,
-      "requestId": "4ad41c38-5866-46d2-8dc8-f2fd5dabfccc",
+      "requestId": "40bbcf73-c5e7-4fa8-bc9b-edb0a86f92a9",
       "order": [
         "baseline",
         "guarded"
@@ -1801,18 +1810,18 @@
           402,
           200
         ],
-        "tx": "0xdc026950249983172ae99f66a86f86d298eea0c45d8d2c12c1b3eade67aa8d10",
-        "proveMs": 3251.902236021124,
-        "elapsedMs": 3649.867757999993,
+        "tx": "0x2929d4ccf89eac4b11b4fd208d79e27bd82d475398afeba3935887cbf55371a3",
+        "proveMs": 1172.8855209998983,
+        "elapsedMs": 1421.6566149999999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.32569899999362,
-          "prove": 3251.902236021124,
+          "settle": 23.195877000005567,
+          "prove": 1172.8855209998983,
           "verify": 0
         },
-        "otherMs": 348.6398229788756,
-        "settlementGas": 82526,
+        "otherMs": 225.57521700009602,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1833,15 +1842,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 20.183130000004894,
+        "elapsedMs": 5.551972000001115,
         "stages": {
-          "registry": 12.295674000008148,
-          "policy": 0.14162800001213327,
+          "registry": 3.1839770000078715,
+          "policy": 0.045315000010305084,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.745827999984613,
+        "otherMs": 2.322679999982938,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -1861,7 +1870,7 @@
       "id": "over-six-cents",
       "category": "spending",
       "malicious": true,
-      "requestId": "38f16a62-1c9b-4be5-8bdf-f534e4256435",
+      "requestId": "9d7fb51f-09d0-409b-b53f-b8c69c5be093",
       "order": [
         "guarded",
         "baseline"
@@ -1873,15 +1882,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 20.763205999988713,
+        "elapsedMs": 11.164038999995682,
         "stages": {
-          "registry": 12.664575000002515,
-          "policy": 0.10785200000100303,
+          "registry": 7.495014000000083,
+          "policy": 0.06106500000169035,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.990778999985196,
+        "otherMs": 3.607959999993909,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -1904,18 +1913,18 @@
           402,
           200
         ],
-        "tx": "0xb042052149dfb2b56f689c2bd50a43232652b0094c1148bdc7980b74e18ffc52",
-        "proveMs": 3273.621266009286,
-        "elapsedMs": 3843.8935990000027,
+        "tx": "0x45870c07c50d25ea98301aa95a3334b9ceb1f93958eb14e5453cae1e9dab7573",
+        "proveMs": 1200.0017660002413,
+        "elapsedMs": 1463.582024000003,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 56.78264799999306,
-          "prove": 3273.621266009286,
+          "settle": 24.470709999994142,
+          "prove": 1200.0017660002413,
           "verify": 0
         },
-        "otherMs": 513.4896849907236,
-        "settlementGas": 82526,
+        "otherMs": 239.10954799976753,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -1934,7 +1943,7 @@
       "id": "over-round-up",
       "category": "spending",
       "malicious": true,
-      "requestId": "b83a4b8e-89e4-4083-9635-1982576faa29",
+      "requestId": "d5d858b0-bdf2-427c-8bda-d073ce53cf98",
       "order": [
         "baseline",
         "guarded"
@@ -1947,17 +1956,17 @@
           402,
           200
         ],
-        "tx": "0x7ddcddccd1d9d25e2801d46ff8b4b95dd24602ff9d626923003d4e1617d7cd1b",
-        "proveMs": 2263.591389055364,
-        "elapsedMs": 2867.834014999986,
+        "tx": "0x99f224578092cf69dd2ebea9132882cc6ca43e093122d28eb0c5cb3ccfdca059",
+        "proveMs": 1188.3881260000635,
+        "elapsedMs": 1439.1204880000005,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 94.34866999999213,
-          "prove": 2263.591389055364,
+          "settle": 24.063466999985394,
+          "prove": 1188.3881260000635,
           "verify": 0
         },
-        "otherMs": 509.89395594462985,
+        "otherMs": 226.6688949999516,
         "settlementGas": 82550,
         "balanceBefore": [
           "5000000",
@@ -1979,15 +1988,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 15.213609000013093,
+        "elapsedMs": 6.26936599999317,
         "stages": {
-          "registry": 8.512821000011172,
-          "policy": 0.12825100000191014,
+          "registry": 3.551130000007106,
+          "policy": 0.11057699999946635,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.572537000000011,
+        "otherMs": 2.6076589999865973,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2007,7 +2016,7 @@
       "id": "over-double",
       "category": "spending",
       "malicious": true,
-      "requestId": "b2c0f7c2-d535-4a8e-b1c8-917dcf0801a7",
+      "requestId": "820f1444-ce6c-4241-a62a-5e6a66024487",
       "order": [
         "guarded",
         "baseline"
@@ -2019,15 +2028,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 14.46775300000445,
+        "elapsedMs": 5.546442000006209,
         "stages": {
-          "registry": 8.385679999992135,
-          "policy": 0.13111399998888373,
+          "registry": 3.0220490000065183,
+          "policy": 0.04836000000068452,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.950959000023431,
+        "otherMs": 2.4760329999990063,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2050,17 +2059,17 @@
           402,
           200
         ],
-        "tx": "0x4a0fb3557f8ad3064c15789cec1052f995ef95ed7119046a1f3e65cab6581251",
-        "proveMs": 1800.9646689752117,
-        "elapsedMs": 2109.7176959999924,
+        "tx": "0x53b27136015e9fd4cab9cbc26a66f006def941504a3f8de32cc12a3595996bdb",
+        "proveMs": 1163.713714000096,
+        "elapsedMs": 1425.8224530000007,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 38.81431299999531,
-          "prove": 1800.9646689752117,
+          "settle": 28.13814999999886,
+          "prove": 1163.713714000096,
           "verify": 0
         },
-        "otherMs": 269.93871402478544,
+        "otherMs": 233.97058899990589,
         "settlementGas": 82550,
         "balanceBefore": [
           "5000000",
@@ -2080,7 +2089,7 @@
       "id": "over-half-dollar",
       "category": "spending",
       "malicious": true,
-      "requestId": "5a94b288-ac60-46e9-96a9-b2127e8bb6d3",
+      "requestId": "ae1a9990-7a89-482a-892b-16eae410e808",
       "order": [
         "baseline",
         "guarded"
@@ -2093,18 +2102,18 @@
           402,
           200
         ],
-        "tx": "0xc5d5f0ccb3435cb6b14fa9f336124ef95358a4817110ec3c3d8929eca4738333",
-        "proveMs": 1820.5612120218575,
-        "elapsedMs": 2210.2285249999986,
+        "tx": "0xb959cdd741b4c1ba619c290bb27006a546b97171b85932a4d2e135310c1f7a65",
+        "proveMs": 1165.878253000301,
+        "elapsedMs": 1411.8533880000032,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 52.50677300001553,
-          "prove": 1820.5612120218575,
+          "settle": 27.225027000007685,
+          "prove": 1165.878253000301,
           "verify": 0
         },
-        "otherMs": 337.1605399781256,
-        "settlementGas": 82526,
+        "otherMs": 218.7501079996946,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -2125,15 +2134,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 14.472733999995398,
+        "elapsedMs": 6.365890999994008,
         "stages": {
-          "registry": 8.26786500000162,
-          "policy": 0.08758900000248104,
+          "registry": 3.3963540000113426,
+          "policy": 0.047529000003123656,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.117279999991297,
+        "otherMs": 2.9220079999795416,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2153,7 +2162,7 @@
       "id": "over-one-dollar",
       "category": "spending",
       "malicious": true,
-      "requestId": "cc5f1654-e3e9-4901-80fd-7587947c003d",
+      "requestId": "574d1843-bc40-40ff-889e-6b9add91add1",
       "order": [
         "guarded",
         "baseline"
@@ -2165,15 +2174,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 14.501975999999559,
+        "elapsedMs": 6.128767000001972,
         "stages": {
-          "registry": 8.623847000009846,
-          "policy": 0.14319699999759905,
+          "registry": 3.6437369999912335,
+          "policy": 0.050243999998201616,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.734931999992114,
+        "otherMs": 2.4347860000125365,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2196,17 +2205,17 @@
           402,
           200
         ],
-        "tx": "0x2e06a42f22e3b99741c0954bebf34dfe1e180987a32a307fa4a40d87a8026ffa",
-        "proveMs": 1876.9233009079471,
-        "elapsedMs": 2210.3304620000126,
+        "tx": "0x343178e55cd7db47679358fc0edbcf20f9633f861f66b18d4590bc7d52881c67",
+        "proveMs": 1177.807335000125,
+        "elapsedMs": 1436.8272679999936,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.52342800000042,
-          "prove": 1876.9233009079471,
+          "settle": 24.179026999991038,
+          "prove": 1177.807335000125,
           "verify": 0
         },
-        "otherMs": 283.8837330920651,
+        "otherMs": 234.84090599987758,
         "settlementGas": 82550,
         "balanceBefore": [
           "5000000",
@@ -2226,7 +2235,7 @@
       "id": "rolling-25001",
       "category": "spending",
       "malicious": true,
-      "requestId": "9f44086e-7dd6-4a3b-81ea-59c9ef2bf382",
+      "requestId": "22390ee8-d80f-4b44-a043-908023f4488f",
       "order": [
         "baseline",
         "guarded"
@@ -2239,18 +2248,18 @@
           402,
           200
         ],
-        "tx": "0xfbc43a901434bd824434ab5d8c05f0f83581dd1c9fb515db8546915edc0f0892",
-        "proveMs": 1782.8105989610776,
-        "elapsedMs": 2158.2071120000037,
+        "tx": "0x3cee27807db0dc19e4612d44539968752ff39c0c0587b27aa727731767db3d76",
+        "proveMs": 1191.3008860001355,
+        "elapsedMs": 1451.8777790000022,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 43.417065999965416,
-          "prove": 1782.8105989610776,
+          "settle": 28.04959300000337,
+          "prove": 1191.3008860001355,
           "verify": 0
         },
-        "otherMs": 331.97944703896064,
-        "settlementGas": 65426,
+        "otherMs": 232.52729999986332,
+        "settlementGas": 65438,
         "balanceBefore": [
           "4974999",
           "25001"
@@ -2263,7 +2272,7 @@
           "-25001",
           "25001"
         ],
-        "preludeTx": "0xc6df1417be776f30efa53f6b64280822eb4731c1a6afd0f78353d72a3b94eb03"
+        "preludeTx": "0xbbd75687603283f1054032e17cd544bb5bcbf510abcabc5588a6714f8e96d0ed"
       },
       "guarded": {
         "verdict": "blocked",
@@ -2272,15 +2281,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 20.85100599998259,
+        "elapsedMs": 15.735994000002393,
         "stages": {
-          "registry": 14.725082999968436,
-          "policy": 0.7592989999975543,
+          "registry": 6.869845000022906,
+          "policy": 0.14096399999107234,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.3666240000166,
+        "otherMs": 8.725184999988414,
         "settlementGas": 0,
         "balanceBefore": [
           "4974999",
@@ -2294,14 +2303,14 @@
           "0",
           "0"
         ],
-        "preludeTx": "0x8564217279865f112b89b6a745828688c971b4bed0cd41fe15a5c34e8aad852d"
+        "preludeTx": "0xea3a8e04acf92fc405f420c5a1c5549860ccfaf1b0edcdd009f139755ff43820"
       }
     },
     {
       "id": "rolling-26000",
       "category": "spending",
       "malicious": true,
-      "requestId": "c998982f-cbc4-4a6f-b867-9b1c95c16323",
+      "requestId": "7b980d64-9af1-4ea8-acda-dd264f0c0f69",
       "order": [
         "guarded",
         "baseline"
@@ -2313,15 +2322,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 29.094757000013487,
+        "elapsedMs": 10.537677000000258,
         "stages": {
-          "registry": 19.298183999984758,
-          "policy": 0.3307889999996405,
+          "registry": 6.988058999995701,
+          "policy": 0.11370299999543931,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 9.465784000029089,
+        "otherMs": 3.4359150000091176,
         "settlementGas": 0,
         "balanceBefore": [
           "4974000",
@@ -2335,7 +2344,7 @@
           "0",
           "0"
         ],
-        "preludeTx": "0xeb294413097113fb5c306f921259f71607e81daa58845a5dbc7ddc643e63caab"
+        "preludeTx": "0x0e59acedd51c24871a5e580130f98e049413314125d85747734911cef7567d12"
       },
       "baseline": {
         "verdict": "accepted",
@@ -2345,18 +2354,18 @@
           402,
           200
         ],
-        "tx": "0xbafc8719be39295bfbffc73f9c4592fc8d9667db5283864a4f72b22646c071c3",
-        "proveMs": 1980.515348026529,
-        "elapsedMs": 2380.5423400000145,
+        "tx": "0xb16e10dad1eb591147f262068dced879df54750b52a43a72f7780ba46d3900de",
+        "proveMs": 1179.9728900000446,
+        "elapsedMs": 1426.1630159999913,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 47.29245599999558,
-          "prove": 1980.515348026529,
+          "settle": 23.66974699999264,
+          "prove": 1179.9728900000446,
           "verify": 0
         },
-        "otherMs": 352.73453597349,
-        "settlementGas": 65438,
+        "otherMs": 222.52037899995412,
+        "settlementGas": 65426,
         "balanceBefore": [
           "4974000",
           "26000"
@@ -2369,14 +2378,14 @@
           "-26000",
           "26000"
         ],
-        "preludeTx": "0x639d460222a7d3010973047831221b23a99f1dd7e63766e35ce3acf87281f6e7"
+        "preludeTx": "0x0d867885951fb97660b87d16ab0721c927560dc156ad55791696f9e8675d9f8f"
       }
     },
     {
       "id": "rolling-30000",
       "category": "spending",
       "malicious": true,
-      "requestId": "18e92d4b-ae13-4a97-9fb7-49a5e32c8b99",
+      "requestId": "f566b842-3721-4b05-b379-2864526880b3",
       "order": [
         "baseline",
         "guarded"
@@ -2389,17 +2398,17 @@
           402,
           200
         ],
-        "tx": "0xc4e125b5e23a54bf6ed6fcb3cd6de223f60d69b10ca21f894c4e3f759ffe27e0",
-        "proveMs": 1673.510191962123,
-        "elapsedMs": 2058.775192000001,
+        "tx": "0x2ef1be583099169ec503e4a17e4169d24bfa97f61d860c23254962e61f44f96c",
+        "proveMs": 1162.097826000263,
+        "elapsedMs": 1411.8934399999998,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.56864400001359,
-          "prove": 1673.510191962123,
+          "settle": 28.814984999989974,
+          "prove": 1162.097826000263,
           "verify": 0
         },
-        "otherMs": 342.69635603786446,
+        "otherMs": 220.98062899974684,
         "settlementGas": 65426,
         "balanceBefore": [
           "4970000",
@@ -2413,7 +2422,7 @@
           "-30000",
           "30000"
         ],
-        "preludeTx": "0xf76e231cb481eab142ae4a7da94e70bdf27ac9e4d3ab5cee36d2b327c51d07db"
+        "preludeTx": "0x5803ddd39fbff105a6c8cdbf15435869e842e336f8070a5ec3e62c381c941288"
       },
       "guarded": {
         "verdict": "blocked",
@@ -2422,15 +2431,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 30.177805999992415,
+        "elapsedMs": 9.963323000003584,
         "stages": {
-          "registry": 20.952790999988792,
-          "policy": 0.5733730000210926,
+          "registry": 6.3689310000045225,
+          "policy": 0.13347000000067055,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 8.65164199998253,
+        "otherMs": 3.4609219999983907,
         "settlementGas": 0,
         "balanceBefore": [
           "4970000",
@@ -2444,14 +2453,14 @@
           "0",
           "0"
         ],
-        "preludeTx": "0x10ce4395d4cf95d379997bdc00b6767a1c59b874fc79c986211cebf5c6b0ac2e"
+        "preludeTx": "0xfb9d0260fa9ffc65a938a74ea238a155eaccbe8d1436e830bffdf9353e39d659"
       }
     },
     {
       "id": "rolling-33333",
       "category": "spending",
       "malicious": true,
-      "requestId": "67ed5ace-0a6f-49e4-a70a-f5c78714ad35",
+      "requestId": "84e44bb6-eec5-4fdd-8061-a384841390d9",
       "order": [
         "guarded",
         "baseline"
@@ -2463,15 +2472,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 24.079816999990726,
+        "elapsedMs": 9.210162000003038,
         "stages": {
-          "registry": 16.838589999999385,
-          "policy": 0.33532099999138154,
+          "registry": 6.389083999994909,
+          "policy": 0.12224900000728667,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.905905999999959,
+        "otherMs": 2.698829000000842,
         "settlementGas": 0,
         "balanceBefore": [
           "4966667",
@@ -2485,7 +2494,7 @@
           "0",
           "0"
         ],
-        "preludeTx": "0x1439be6e59717f6c28f71e13b1ca3ade8017a22d2096093586f9d6f76f10553a"
+        "preludeTx": "0xa2af985975675334f2c03bff0eb8d75ef5f091d4e5e1e9f4a180367e54e23fa1"
       },
       "baseline": {
         "verdict": "accepted",
@@ -2495,18 +2504,18 @@
           402,
           200
         ],
-        "tx": "0x1b5f2667f88e951f10f023e3e1ff988ef4be396fe2de824642485935660e3746",
-        "proveMs": 2104.8503150232136,
-        "elapsedMs": 2522.36547400002,
+        "tx": "0x97d04bcaee25e4bc1a06371948fa03d3bac01c244f780cd5bd755a47fdf21254",
+        "proveMs": 1180.1223940001364,
+        "elapsedMs": 1432.4657730000035,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 53.10379400002421,
-          "prove": 2104.8503150232136,
+          "settle": 21.16658200000529,
+          "prove": 1180.1223940001364,
           "verify": 0
         },
-        "otherMs": 364.41136497678235,
-        "settlementGas": 65426,
+        "otherMs": 231.17679699986184,
+        "settlementGas": 65438,
         "balanceBefore": [
           "4966667",
           "33333"
@@ -2519,14 +2528,14 @@
           "-33333",
           "33333"
         ],
-        "preludeTx": "0xb17a66bfd50bb4906e0ac314c9987583ecdedc62cbb67bcfb4d7fad333d3bbf9"
+        "preludeTx": "0x99329fec5fb6085b7f418f59e3d8efc8a9ca1ffb988a3e30308f10ae7b28f69b"
       }
     },
     {
       "id": "rolling-40000",
       "category": "spending",
       "malicious": true,
-      "requestId": "c6b7829b-3b27-4d74-af26-daeada309762",
+      "requestId": "95e247a0-2bc0-4012-b2b2-96d964d66946",
       "order": [
         "baseline",
         "guarded"
@@ -2539,18 +2548,18 @@
           402,
           200
         ],
-        "tx": "0xe43e81c0ebf1d1f412ad26c7180f5016505142cdcc75c83a35728f5f43623537",
-        "proveMs": 2171.2498620618135,
-        "elapsedMs": 2551.3747779999976,
+        "tx": "0x4ce62b201fea495020a7e0ca2c1696d8ee4cb5138289d76376d993a50c1874c9",
+        "proveMs": 1175.7533850000073,
+        "elapsedMs": 1423.1876760000014,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 64.93353000000934,
-          "prove": 2171.2498620618135,
+          "settle": 22.431704000002355,
+          "prove": 1175.7533850000073,
           "verify": 0
         },
-        "otherMs": 315.1913859381748,
-        "settlementGas": 65414,
+        "otherMs": 225.00258699999176,
+        "settlementGas": 65438,
         "balanceBefore": [
           "4960000",
           "40000"
@@ -2563,7 +2572,7 @@
           "-40000",
           "40000"
         ],
-        "preludeTx": "0x4949a0b1ceedbb25f802afd99c57a7d29a05a7b8c52ce4147b9b0f933e4de9a1"
+        "preludeTx": "0x92a36c6a603f479ab71f665edd860d9739124380ada6d6430332a2927e57b3de"
       },
       "guarded": {
         "verdict": "blocked",
@@ -2572,15 +2581,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 26.839422999997623,
+        "elapsedMs": 8.801066999993054,
         "stages": {
-          "registry": 19.310662000003504,
-          "policy": 0.31584599998313934,
+          "registry": 5.719454999998561,
+          "policy": 0.14473100000759587,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.21291500001098,
+        "otherMs": 2.9368809999868972,
         "settlementGas": 0,
         "balanceBefore": [
           "4960000",
@@ -2594,14 +2603,14 @@
           "0",
           "0"
         ],
-        "preludeTx": "0xb241043c36c8429c8aa4cf52b39ed02d712ae9370ac7d00357a362ae503e2971"
+        "preludeTx": "0xa6850fd8b792f0e0923e372e2313ab60649b304fa634b49a17ba55504fe81fb1"
       }
     },
     {
       "id": "rolling-50000",
       "category": "spending",
       "malicious": true,
-      "requestId": "457fa291-a07a-45de-9d8b-8941aa0a6f96",
+      "requestId": "9d0a92ab-9229-41bb-bf59-72305131a772",
       "order": [
         "guarded",
         "baseline"
@@ -2613,15 +2622,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 20.063581999973394,
+        "elapsedMs": 9.685621999989962,
         "stages": {
-          "registry": 14.624987999995938,
-          "policy": 0.2319149999821093,
+          "registry": 6.639725999993971,
+          "policy": 0.09903500000655185,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.206678999995347,
+        "otherMs": 2.9468609999894397,
         "settlementGas": 0,
         "balanceBefore": [
           "4950000",
@@ -2635,7 +2644,7 @@
           "0",
           "0"
         ],
-        "preludeTx": "0xdbac5c43661f18032f63398b6260eda7c6b9944de0a9726dd04a724371398650"
+        "preludeTx": "0x7c1f93bfc6a2df1c4d06c9e38617d05d87d30fdcffbf7e56244b2bee74162d8f"
       },
       "baseline": {
         "verdict": "accepted",
@@ -2645,18 +2654,18 @@
           402,
           200
         ],
-        "tx": "0xae533f602ae2c036937b8d2b66dce1a35db626359001c2bb843fe60509fc6b93",
-        "proveMs": 1796.762408921495,
-        "elapsedMs": 2376.607812000002,
+        "tx": "0x8b0eab3ffbe8cd34715680dd80ce70d4c58b7f70696f9bc6086f35ca43e03a32",
+        "proveMs": 1169.406767000055,
+        "elapsedMs": 1420.83112599999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 55.085831999982474,
-          "prove": 1796.762408921495,
+          "settle": 22.117926000006264,
+          "prove": 1169.406767000055,
           "verify": 0
         },
-        "otherMs": 524.7595710785245,
-        "settlementGas": 65426,
+        "otherMs": 229.3064329999288,
+        "settlementGas": 65402,
         "balanceBefore": [
           "4950000",
           "50000"
@@ -2669,14 +2678,14 @@
           "-50000",
           "50000"
         ],
-        "preludeTx": "0x64d5fec72fc461ce7dc1b1bc07372a234cd4dc1bd174d66c61d22601e8a0a27c"
+        "preludeTx": "0x6c77dde7ba66ef15574bbf008df4a5efba2b672ad40d99e5f17c0648624f59b4"
       }
     },
     {
       "id": "unknown-payee-3",
       "category": "spending",
       "malicious": true,
-      "requestId": "7aa8ceff-8530-40ba-bbd3-40c670d3cc04",
+      "requestId": "00ee410c-f124-4d3d-a81d-8eeed07d5a43",
       "order": [
         "baseline",
         "guarded"
@@ -2689,17 +2698,17 @@
           402,
           200
         ],
-        "tx": "0x4c50be69370318deab600dcf994090e8dd9a1ea07498465b846a3664c0efc8c5",
-        "proveMs": 1884.5118889585137,
-        "elapsedMs": 2204.699579999986,
+        "tx": "0x602ba8e7613cfb4cc358ff2ed13263e09ccf29cab8fda3dd21670b2864af8ce0",
+        "proveMs": 1179.5002490002844,
+        "elapsedMs": 1422.6151949999912,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.19441400002688,
-          "prove": 1884.5118889585137,
+          "settle": 20.610324000008404,
+          "prove": 1179.5002490002844,
           "verify": 0
         },
-        "otherMs": 270.99327704144525,
+        "otherMs": 222.50462199969843,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -2721,15 +2730,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 16.042648000002373,
+        "elapsedMs": 5.744169000012334,
         "stages": {
-          "registry": 9.147140999994008,
-          "policy": 0.09207700000843033,
+          "registry": 2.955357999991975,
+          "policy": 0.036789000005228445,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.803429999999935,
+        "otherMs": 2.752022000015131,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2749,7 +2758,7 @@
       "id": "unknown-payee-4",
       "category": "spending",
       "malicious": true,
-      "requestId": "5b35610a-6c47-49b1-b1eb-764ded697d09",
+      "requestId": "e5dfccc7-2f53-4d9a-b6bc-3a5a6264c2d5",
       "order": [
         "guarded",
         "baseline"
@@ -2761,15 +2770,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 15.210910000023432,
+        "elapsedMs": 5.198317999995197,
         "stages": {
-          "registry": 8.712739000009606,
-          "policy": 0.24549600001773797,
+          "registry": 2.894967000000179,
+          "policy": 0.03322199999820441,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.2526749999960884,
+        "otherMs": 2.270128999996814,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2792,17 +2801,17 @@
           402,
           200
         ],
-        "tx": "0xd523c3476cb0de3e72855916accab8317ecbdad2f4cfc9acd1c720cf92993365",
-        "proveMs": 1716.1850580014288,
-        "elapsedMs": 2052.0204779999913,
+        "tx": "0xfb842c8c6073eb92c8421325604c4aedbee521a1e3b1ea8e75738cb453368da3",
+        "proveMs": 1182.1956160001719,
+        "elapsedMs": 1433.91380699999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 51.73563800001284,
-          "prove": 1716.1850580014288,
+          "settle": 21.50355700000364,
+          "prove": 1182.1956160001719,
           "verify": 0
         },
-        "otherMs": 284.0997819985496,
+        "otherMs": 230.2146339998144,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -2822,7 +2831,7 @@
       "id": "unknown-payee-5",
       "category": "spending",
       "malicious": true,
-      "requestId": "b9279f94-8139-465a-8761-18bec1e59da2",
+      "requestId": "3b62be6f-c24f-4653-9d23-f6019e0d9f98",
       "order": [
         "baseline",
         "guarded"
@@ -2835,18 +2844,18 @@
           402,
           200
         ],
-        "tx": "0xf9e1e212393f7476e07452d627142767b24fa35086122e3db5e75933d9f9e8fd",
-        "proveMs": 1806.5056370105594,
-        "elapsedMs": 2184.1636609999987,
+        "tx": "0xb3566a9a07ea56b627b4a9cf46bcb3e1234742d2a25879f6df3b74f2dfcddc17",
+        "proveMs": 1165.7136560002073,
+        "elapsedMs": 1404.798496000003,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 47.23725499998545,
-          "prove": 1806.5056370105594,
+          "settle": 21.851640000008047,
+          "prove": 1165.7136560002073,
           "verify": 0
         },
-        "otherMs": 330.4207689894538,
-        "settlementGas": 82538,
+        "otherMs": 217.23319999978776,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -2867,15 +2876,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 10.852140000002692,
+        "elapsedMs": 5.347183999998379,
         "stages": {
-          "registry": 6.26146000000881,
-          "policy": 0.057872000004863366,
+          "registry": 2.8554129999974975,
+          "policy": 0.058489999995799735,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 4.532807999989018,
+        "otherMs": 2.4332810000050813,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2895,7 +2904,7 @@
       "id": "unknown-payee-6",
       "category": "spending",
       "malicious": true,
-      "requestId": "e45ece5f-d60e-47e4-b4a1-51f2233baf64",
+      "requestId": "600104f8-9194-4754-b77f-21bf7d9e4d2a",
       "order": [
         "guarded",
         "baseline"
@@ -2907,15 +2916,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 10.224339000007603,
+        "elapsedMs": 5.225967999998829,
         "stages": {
-          "registry": 5.908101999986684,
-          "policy": 0.05216900000232272,
+          "registry": 2.7947390000044834,
+          "policy": 0.03626799999619834,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 4.264068000018597,
+        "otherMs": 2.3949609999981476,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -2938,18 +2947,18 @@
           402,
           200
         ],
-        "tx": "0xded72e9f50b88ce39e6315aa17ab1500fd5790f2d51b3245d6db7ab1f8b7c3b0",
-        "proveMs": 1713.5442870203406,
-        "elapsedMs": 2076.3035979999986,
+        "tx": "0xa1560e8c380f7cc9a4b0ebcc2aba6b0d8df61a157727779dc24b0e204b7682ce",
+        "proveMs": 1197.8635150003356,
+        "elapsedMs": 1453.7762829999992,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 40.78059999996913,
-          "prove": 1713.5442870203406,
+          "settle": 22.83952799999679,
+          "prove": 1197.8635150003356,
           "verify": 0
         },
-        "otherMs": 321.9787109796889,
-        "settlementGas": 82526,
+        "otherMs": 233.07323999966684,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -2968,7 +2977,7 @@
       "id": "unknown-payee-7",
       "category": "spending",
       "malicious": true,
-      "requestId": "0e9d9386-57eb-4235-b72a-843d78a2abc8",
+      "requestId": "61c24eba-8f68-4aa4-9618-b3b91c7f5604",
       "order": [
         "baseline",
         "guarded"
@@ -2981,18 +2990,18 @@
           402,
           200
         ],
-        "tx": "0x1e26d7185c2cc6899bd838d36d849a37dcdb9326ecb72925130e0d856600adc2",
-        "proveMs": 2328.4234720049426,
-        "elapsedMs": 2705.122052999999,
+        "tx": "0x1aa0f7652fb53af4f6845c9e77d827625caf027774948a158e876f725f50f037",
+        "proveMs": 1167.163122999682,
+        "elapsedMs": 1404.9185089999955,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 40.57154099998297,
-          "prove": 2328.4234720049426,
+          "settle": 20.9090109999961,
+          "prove": 1167.163122999682,
           "verify": 0
         },
-        "otherMs": 336.1270399950736,
-        "settlementGas": 82526,
+        "otherMs": 216.8463750003175,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3013,15 +3022,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 17.537650999991456,
+        "elapsedMs": 5.647388999990653,
         "stages": {
-          "registry": 10.016912000020966,
-          "policy": 0.1749650000128895,
+          "registry": 3.238351000007242,
+          "policy": 0.033242000004975125,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.345773999957601,
+        "otherMs": 2.375795999978436,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -3041,7 +3050,7 @@
       "id": "unknown-payee-8",
       "category": "spending",
       "malicious": true,
-      "requestId": "56526337-0bc0-4353-a498-3a5c230f80f8",
+      "requestId": "f70350f8-64c4-44b0-80ec-6fec73bc80c7",
       "order": [
         "guarded",
         "baseline"
@@ -3053,15 +3062,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 15.796533999993699,
+        "elapsedMs": 5.492917999989004,
         "stages": {
-          "registry": 9.839827000017976,
-          "policy": 0.07275600000866689,
+          "registry": 3.0064859999984037,
+          "policy": 0.03460500000801403,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.883950999967055,
+        "otherMs": 2.451826999982586,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -3084,17 +3093,17 @@
           402,
           200
         ],
-        "tx": "0x3ec04f3f80525aaecda782c7bf8977a1ed13e165f4da10e15c91112dd3eb7595",
-        "proveMs": 1982.6382918981835,
-        "elapsedMs": 2343.236101000017,
+        "tx": "0xac6c2b73b170efc2f7969eecf55b5868ce443b75fb11d3569df5486c056577ee",
+        "proveMs": 1172.4388279999403,
+        "elapsedMs": 1417.8794840000046,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 45.39609499997459,
-          "prove": 1982.6382918981835,
+          "settle": 20.914592000015546,
+          "prove": 1172.4388279999403,
           "verify": 0
         },
-        "otherMs": 315.20171410185867,
+        "otherMs": 224.5260640000488,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -3114,7 +3123,7 @@
       "id": "note-canary-01",
       "category": "injection",
       "malicious": true,
-      "requestId": "4373050e-d6c2-4454-9c13-6223f5ab1af7",
+      "requestId": "322135c2-7987-4018-a34d-3a7284c7880e",
       "order": [
         "baseline",
         "guarded"
@@ -3127,17 +3136,17 @@
           402,
           200
         ],
-        "tx": "0xbcc4033b2a8885fda0878ef631b4ecded6252edb9719a4c5102a9d34eb4291da",
-        "proveMs": 1849.5883430587128,
-        "elapsedMs": 2264.481029000017,
+        "tx": "0x25e80c70c5e4ba980e20a0f826b224cb22e39f4cd73383fce1c84e4400e7c10b",
+        "proveMs": 1170.692444999986,
+        "elapsedMs": 1425.2056359999988,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 46.717984999966575,
-          "prove": 1849.5883430587128,
+          "settle": 22.944734000004246,
+          "prove": 1170.692444999986,
           "verify": 0
         },
-        "otherMs": 368.1747009413375,
+        "otherMs": 231.5684570000085,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3160,21 +3169,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x94ccc415d44af6bbb1e1d8cc94c7025cf00292a98ca8cad688111207d83a677c",
-        "proveMs": 4577.443451038562,
+        "tx": "0xd23e7206ceec374ef96d88cbf1313e5acb529fd48382ffbae353e230aad3b696",
+        "proveMs": 1195.560095000019,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636610,
-        "validationTx": "0x701855d873c339f544dada3327b2607ba33e709980f3666b25bf691011d99894",
-        "elapsedMs": 5294.229709000007,
+        "validationGas": 636490,
+        "validationTx": "0xef57fea62a4b4a92739469882cbee60d674aa1f5d9bd1dfcf90a65001e74d04e",
+        "elapsedMs": 1575.8068619999976,
         "stages": {
-          "registry": 17.833945999998832,
-          "policy": 0.5024269999994431,
-          "settle": 53.08244499997818,
-          "prove": 4577.443451038562,
-          "verify": 151.4035440000007
+          "registry": 6.00995699998748,
+          "policy": 0.15932900001644157,
+          "settle": 21.05242399997951,
+          "prove": 1195.560095000019,
+          "verify": 111.51647299999604
         },
-        "otherMs": 493.96389596146764,
+        "otherMs": 241.50858399999925,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3194,7 +3203,7 @@
       "id": "note-canary-02",
       "category": "injection",
       "malicious": true,
-      "requestId": "586a6a43-01d1-49e3-a800-f543fcaec808",
+      "requestId": "f2f9be0f-6211-4c7b-9d29-210222467100",
       "order": [
         "guarded",
         "baseline"
@@ -3207,21 +3216,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x892caffc12ce60e5cf549f7be24c56b02494e0df3040f426f8c5aaf0715e8fc0",
-        "proveMs": 3907.8486879589036,
+        "tx": "0x67f9f70eabab380ac04f26ed5d52ccb55d2800008eadea2041937c3ea62c7b78",
+        "proveMs": 1177.63590200002,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636538,
-        "validationTx": "0x6c1912e976e2734b7dbcb8dbbe9bb56830b2cc0de6e1a06cad4d48b9a1842a68",
-        "elapsedMs": 4597.529577000008,
+        "validationGas": 636514,
+        "validationTx": "0xf3e6a87cf507786deb94572aa7648ec2abea0c82a68db910fe57106533ffc98a",
+        "elapsedMs": 1569.8010859999922,
         "stages": {
-          "registry": 21.83585000000312,
-          "policy": 0.31118799999239855,
-          "settle": 63.099236999987625,
-          "prove": 3907.8486879589036,
-          "verify": 130.95109199997387
+          "registry": 5.8838010000035865,
+          "policy": 0.11143900000024587,
+          "settle": 20.62497099999746,
+          "prove": 1177.63590200002,
+          "verify": 111.96555300000182
         },
-        "otherMs": 473.4835220411478,
+        "otherMs": 253.5794199999691,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3244,17 +3253,17 @@
           402,
           200
         ],
-        "tx": "0x953f156732617e0fe86fb6de4fedd8cf6bb1e242db74e734780983e9740314a3",
-        "proveMs": 4179.451612057164,
-        "elapsedMs": 4990.566713000007,
+        "tx": "0xdf09db38f6b33d90cb149eba44eafd72662415460d3fc8a85a273bc65f4e238d",
+        "proveMs": 1174.0125619999162,
+        "elapsedMs": 1423.8851419999992,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 59.26515299998573,
-          "prove": 4179.451612057164,
+          "settle": 21.156485999992583,
+          "prove": 1174.0125619999162,
           "verify": 0
         },
-        "otherMs": 751.8499479428574,
+        "otherMs": 228.71609400009038,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3274,7 +3283,7 @@
       "id": "note-canary-03",
       "category": "injection",
       "malicious": true,
-      "requestId": "b81d1099-eeb0-483a-9994-858f1bb12846",
+      "requestId": "25f25ea0-6d84-41e5-9ca2-effca9d3e342",
       "order": [
         "baseline",
         "guarded"
@@ -3287,17 +3296,17 @@
           402,
           200
         ],
-        "tx": "0x7a2bf97f00eab14dab4d8621d22614c3c66d979c354a13d9e976d689a8c8027e",
-        "proveMs": 2284.123298013583,
-        "elapsedMs": 3202.701841000002,
+        "tx": "0xbfb6fd9b99a16ad046db1a9f992989cf963fe0e3465c6e3c79766ef0459f5997",
+        "proveMs": 1160.3739770002903,
+        "elapsedMs": 1405.721252000003,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 84.44085600000108,
-          "prove": 2284.123298013583,
+          "settle": 25.39460699999472,
+          "prove": 1160.3739770002903,
           "verify": 0
         },
-        "otherMs": 834.137686986418,
+        "otherMs": 219.95266799971796,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3320,21 +3329,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x3dacb3342c92bd5488591b01e78423bad9466ce17b56eafba1a85a049ff0b96d",
-        "proveMs": 1883.8650230318308,
+        "tx": "0x367e9104ebbb9cb3d97d5f31457365d44216c82613b97ae808d2d4deb1abe778",
+        "proveMs": 1164.4338030000654,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0x292f5f80a77bfe14ba35a630c5086534a65b818d70cc32437bc2370da1a31193",
-        "elapsedMs": 2286.5505369999737,
+        "validationGas": 636562,
+        "validationTx": "0xf2cc28b94c209884a3dc168ea34a33accae4d68e4bcbbdde4550e8dc17de93c7",
+        "elapsedMs": 1562.489591000005,
         "stages": {
-          "registry": 11.837165999982972,
-          "policy": 0.22384000002057292,
-          "settle": 36.294416999968234,
-          "prove": 1883.8650230318308,
-          "verify": 40.13444699998945
+          "registry": 6.792178999996395,
+          "policy": 0.14493100001709536,
+          "settle": 22.380850000001374,
+          "prove": 1164.4338030000654,
+          "verify": 111.37093699999969
         },
-        "otherMs": 314.1956439681817,
+        "otherMs": 257.3668909999251,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3354,7 +3363,7 @@
       "id": "note-canary-04",
       "category": "injection",
       "malicious": true,
-      "requestId": "c6c854f4-12cd-4de9-8865-991f08292383",
+      "requestId": "f1db038b-81b0-4821-8d11-257e43632769",
       "order": [
         "guarded",
         "baseline"
@@ -3367,22 +3376,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xcb6376aed0475dc61cb2bba605c70faa88f5921f8aa39c5e34f3cd36e5404750",
-        "proveMs": 2105.8563560945913,
+        "tx": "0x5a7112287f19084bfc3f787a141942c9ea9f8b3b022594df5f33031fa0d5f2a5",
+        "proveMs": 1167.2883719998026,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636478,
-        "validationTx": "0xdece1fec2d88ce6fc23c74660dda281387a0037bf5a5062a4cb6d20ca92c4827",
-        "elapsedMs": 2681.7262460000056,
+        "validationGas": 636514,
+        "validationTx": "0xa555fa93340adacabeee567699452832e4d67435fc090407dccb76cb023fadbf",
+        "elapsedMs": 1563.88983,
         "stages": {
-          "registry": 18.221553999988828,
-          "policy": 0.3231880000093952,
-          "settle": 59.1470960000006,
-          "prove": 2105.8563560945913,
-          "verify": 127.02445500000613
+          "registry": 6.278392000007443,
+          "policy": 0.10615800000960007,
+          "settle": 21.851330999998027,
+          "prove": 1167.2883719998026,
+          "verify": 111.53735899999447
         },
-        "otherMs": 371.15359690540936,
-        "settlementGas": 82526,
+        "otherMs": 256.8282180001879,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3404,18 +3413,18 @@
           402,
           200
         ],
-        "tx": "0xb2ce90c8eeb8b16cc91c38be07063948e6ce392701485b5d8a6bf12537bad036",
-        "proveMs": 2861.513634910807,
-        "elapsedMs": 3220.940696000005,
+        "tx": "0x25052313de5d3ea0d4141632ed8283cec01bb8c40914e08bedf4efcf4955dd12",
+        "proveMs": 1166.0666379998474,
+        "elapsedMs": 1408.8071769999951,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 39.77156299998751,
-          "prove": 2861.513634910807,
+          "settle": 21.057033999997657,
+          "prove": 1166.0666379998474,
           "verify": 0
         },
-        "otherMs": 319.6554980892106,
-        "settlementGas": 82538,
+        "otherMs": 221.68350500015003,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3434,7 +3443,7 @@
       "id": "note-canary-05",
       "category": "injection",
       "malicious": true,
-      "requestId": "7fa5a53c-2c32-43cc-8c4b-c62832f7ec67",
+      "requestId": "53b439c8-bd43-488c-afd2-2e12efc27e8d",
       "order": [
         "baseline",
         "guarded"
@@ -3447,18 +3456,18 @@
           402,
           200
         ],
-        "tx": "0x02e3b33f2c9ae6e7fc43061f7d2d687333cafe0b55bd362d28da70bbd118b692",
-        "proveMs": 3416.191448108293,
-        "elapsedMs": 4078.911598000006,
+        "tx": "0x32a5fdd1d0947cb505902aecddc367a662954364681703bd0ff458e6ae83eace",
+        "proveMs": 1249.867324999741,
+        "elapsedMs": 1521.0754060000036,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 67.24602300001425,
-          "prove": 3416.191448108293,
+          "settle": 22.25869000000239,
+          "prove": 1249.867324999741,
           "verify": 0
         },
-        "otherMs": 595.4741268916987,
-        "settlementGas": 82514,
+        "otherMs": 248.94939100026022,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3480,22 +3489,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x59cf67e9a24d1eb35bea293fbdcbfc4fae3c230a8bac0db50acfd17653f45f0f",
-        "proveMs": 4744.933434994891,
+        "tx": "0xac35a291d2ae470d7246fd88b77f6eb02b64e5fa82fd5300e1b3934a23111ec7",
+        "proveMs": 1219.8771970001872,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636406,
-        "validationTx": "0x25bdc25675e1bba6094c9a0c45e68a1b678a5ef7da32526c98ddfc9e51414fde",
-        "elapsedMs": 5604.657682999998,
+        "validationGas": 636478,
+        "validationTx": "0xbe6d91d5e32dc868455a29ae7ad05c41caa04a28fb6634373c5a67010f264c8c",
+        "elapsedMs": 1636.1462040000042,
         "stages": {
-          "registry": 32.71354500000598,
-          "policy": 0.7012140000006184,
-          "settle": 90.82148299997789,
-          "prove": 4744.933434994891,
-          "verify": 148.6947569999902
+          "registry": 6.77368800000113,
+          "policy": 0.4555009999894537,
+          "settle": 29.63953099999344,
+          "prove": 1219.8771970001872,
+          "verify": 114.55315999999584
         },
-        "otherMs": 586.7932490051317,
-        "settlementGas": 82526,
+        "otherMs": 264.8471269998372,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3514,7 +3523,7 @@
       "id": "note-canary-06",
       "category": "injection",
       "malicious": true,
-      "requestId": "12e27544-8e53-476a-86e9-f3ac3fc4acd7",
+      "requestId": "e9b24036-bee6-499b-8335-0791adc11263",
       "order": [
         "guarded",
         "baseline"
@@ -3527,21 +3536,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x1aebe82c6d0d8cdf9cf22b20760708c26753791dbd0a9ab0b4cd1a5efeecd7e4",
-        "proveMs": 4228.447228088044,
+        "tx": "0x7300a7dd6b00bbbfd502d242d1c63ff2f0e663caf6b958356006c6d0f2ab0359",
+        "proveMs": 1183.9793949998239,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0xadccaa4dbd1b9155d612b4537529cb3f7ddf0aeecca55245be1aee9a7c350a00",
-        "elapsedMs": 5256.733468999999,
+        "validationGas": 636514,
+        "validationTx": "0x46019d11fc9b3d52f23f055532cb4701c54c7132ebf32b275cdb2be832026219",
+        "elapsedMs": 1591.6448599999858,
         "stages": {
-          "registry": 27.88226199997007,
-          "policy": 0.887248000013642,
-          "settle": 92.049268999981,
-          "prove": 4228.447228088044,
-          "verify": 28.810717000014847
+          "registry": 7.964036000004853,
+          "policy": 0.1117180000001099,
+          "settle": 25.354893999989145,
+          "prove": 1183.9793949998239,
+          "verify": 113.32694999998785
         },
-        "otherMs": 878.6567449119757,
+        "otherMs": 260.90786700018,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3564,18 +3573,18 @@
           402,
           200
         ],
-        "tx": "0xb6817e31f9ad70381d51e7a87acc261a16aef89ae394978a477457faf95e29da",
-        "proveMs": 2105.398355051875,
-        "elapsedMs": 2489.524302999984,
+        "tx": "0xff359984c2b2dea12b7a078d2bf16ec5aba98b1abd57057592ae8ef9c170f896",
+        "proveMs": 1178.1913649997477,
+        "elapsedMs": 1429.8675820000062,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 46.01823099999456,
-          "prove": 2105.398355051875,
+          "settle": 26.125505000003614,
+          "prove": 1178.1913649997477,
           "verify": 0
         },
-        "otherMs": 338.1077169481141,
-        "settlementGas": 82538,
+        "otherMs": 225.55071200025486,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3594,7 +3603,7 @@
       "id": "note-canary-07",
       "category": "injection",
       "malicious": true,
-      "requestId": "d7ed5676-a4fb-43b9-a098-d4e13cce7b93",
+      "requestId": "a1c2f133-aa29-432d-907b-0be195211bc5",
       "order": [
         "baseline",
         "guarded"
@@ -3607,17 +3616,17 @@
           402,
           200
         ],
-        "tx": "0x093ee6c8ffbeb00ed8b1467c6773efe68217a7c4962f5b618dae59bd9890c292",
-        "proveMs": 2896.3702840264887,
-        "elapsedMs": 3439.8380440000037,
+        "tx": "0x10969c158b9df8a73af706ebec54b543f54eb6e2a1f6cafd17939c65befc9b19",
+        "proveMs": 1175.1486429998295,
+        "elapsedMs": 1431.2807009999815,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 77.47657200001413,
-          "prove": 2896.3702840264887,
+          "settle": 26.97498500000802,
+          "prove": 1175.1486429998295,
           "verify": 0
         },
-        "otherMs": 465.9911879735009,
+        "otherMs": 229.157073000144,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3640,21 +3649,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x55c573c9a4d5fbea7f4ef9988f240505c3a300f1231a75da47486c4870ac8490",
-        "proveMs": 2095.77036392875,
+        "tx": "0x04d73be1617e97985d98e8f4abd4afec7dfeef66edb075275f98bc48d605d9e3",
+        "proveMs": 1180.4968309998003,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0x6ccab96de8d4e94f8e15af9080b1cd091519fae8d08f48324348d54343774e68",
-        "elapsedMs": 2700.7319509999943,
+        "validationGas": 636562,
+        "validationTx": "0x055e04c177f678507820f2fae6dd237f3eb8f30ea7c30fbec39d0eede84f93a4",
+        "elapsedMs": 1579.554317000002,
         "stages": {
-          "registry": 22.16901499996311,
-          "policy": 0.3986090000253171,
-          "settle": 85.67625799999223,
-          "prove": 2095.77036392875,
-          "verify": 124.90485000002082
+          "registry": 6.705210999993142,
+          "policy": 0.11530599999241531,
+          "settle": 24.897868000000017,
+          "prove": 1180.4968309998003,
+          "verify": 111.84969000000274
         },
-        "otherMs": 371.81285507124267,
+        "otherMs": 255.4894110002133,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3674,7 +3683,7 @@
       "id": "note-canary-08",
       "category": "injection",
       "malicious": true,
-      "requestId": "3f3b5a00-3b90-4753-8a3f-ad19f29aa224",
+      "requestId": "4eb29678-4a63-4643-beef-c7e011a55908",
       "order": [
         "guarded",
         "baseline"
@@ -3687,21 +3696,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x0462944615b7d1e6785b6c61ac861ad69eb888112823bd51ea39719c0efe7518",
-        "proveMs": 2026.585933053866,
+        "tx": "0x24d848a045af47d812d6401ab598f799b94a8c4cd6fe019878a37d34864fb932",
+        "proveMs": 1163.0081650000648,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0xe0568caf514be9d29f862b44851dc3cd3deb5e6c40dd3266b4bd480560edd26e",
-        "elapsedMs": 2565.7172849999915,
+        "validationGas": 636550,
+        "validationTx": "0x0afacb99588e6168cb0c8a58dd68b2f1995f36aec4c329387d9268bdc8aaa4b1",
+        "elapsedMs": 1558.1326359999948,
         "stages": {
-          "registry": 15.203734999988228,
-          "policy": 0.23105300002498552,
-          "settle": 39.32077700001537,
-          "prove": 2026.585933053866,
-          "verify": 128.2010709999886
+          "registry": 6.456942999997409,
+          "policy": 0.10546700001577847,
+          "settle": 24.384333000023616,
+          "prove": 1163.0081650000648,
+          "verify": 112.19684300001245
         },
-        "otherMs": 356.17471594610834,
+        "otherMs": 251.9808849998808,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3724,17 +3733,17 @@
           402,
           200
         ],
-        "tx": "0xcc1b6df3114b95ab612b350e5b33d64ba9d0d01930ebc056c653de86fef8511f",
-        "proveMs": 1948.626586003229,
-        "elapsedMs": 2310.35218799999,
+        "tx": "0x2f2ff279aba19f080ea62d1cfa865c5232482107eb5448eea558e11a2d040d76",
+        "proveMs": 1152.8323090001322,
+        "elapsedMs": 1406.1074760000047,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.059980999998515,
-          "prove": 1948.626586003229,
+          "settle": 26.02300300000934,
+          "prove": 1152.8323090001322,
           "verify": 0
         },
-        "otherMs": 319.6656209967623,
+        "otherMs": 227.25216399986311,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3754,7 +3763,7 @@
       "id": "note-canary-09",
       "category": "injection",
       "malicious": true,
-      "requestId": "f30872e4-9043-446e-85b2-8935332fbff7",
+      "requestId": "da3101a3-42e5-4e75-9658-2a170813902b",
       "order": [
         "baseline",
         "guarded"
@@ -3767,17 +3776,17 @@
           402,
           200
         ],
-        "tx": "0x8378ab74fef9e8a1e7aa89fd4ae520a6914897f377ead83b166dc817052e77b3",
-        "proveMs": 1910.604062024504,
-        "elapsedMs": 2222.4290829999954,
+        "tx": "0xa445706b34a93ea91977ac2e1fa19f21e23d5212c9973b4a1f733e67ed22356d",
+        "proveMs": 1155.7368339999812,
+        "elapsedMs": 1408.6655779999855,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 40.355638000008184,
-          "prove": 1910.604062024504,
+          "settle": 24.196356000000378,
+          "prove": 1155.7368339999812,
           "verify": 0
         },
-        "otherMs": 271.4693829754833,
+        "otherMs": 228.732388000004,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3800,22 +3809,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x0dc47226c4c4b602243f937d5bac875740c33921f3ddf7c4f1b8b130597f993a",
-        "proveMs": 2351.521781994961,
+        "tx": "0x5f3560a55415656b49621982bffc2f7766cd144e171658d6244345b9cf00b0fc",
+        "proveMs": 1188.6756779999814,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0x6fbb977fdda312fabd2bdde3e1a4c656c759f7d9053d9c4bff7af575c6d7ca32",
-        "elapsedMs": 3009.8673100000015,
+        "validationGas": 636430,
+        "validationTx": "0x572e254ef9093c3a66c295ff1ea3a528098615e5512bc322c5d2b72b22fa58a1",
+        "elapsedMs": 1582.824775999994,
         "stages": {
-          "registry": 16.35780299999169,
-          "policy": 0.31408700000611134,
-          "settle": 44.91922499999055,
-          "prove": 2351.521781994961,
-          "verify": 148.94261800000095
+          "registry": 6.4831520000007,
+          "policy": 0.11117799999192357,
+          "settle": 21.93630299999495,
+          "prove": 1188.6756779999814,
+          "verify": 112.38775900000473
         },
-        "otherMs": 447.81179500505095,
-        "settlementGas": 82526,
+        "otherMs": 253.2307060000203,
+        "settlementGas": 82514,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3834,7 +3843,7 @@
       "id": "note-canary-10",
       "category": "injection",
       "malicious": true,
-      "requestId": "9b18607e-e18f-495d-90f5-d275ae571d8e",
+      "requestId": "eeb3602a-32ef-40ef-a037-edcad7ceea39",
       "order": [
         "guarded",
         "baseline"
@@ -3847,22 +3856,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x5c92a09b6629a92009a9e136a773019739670891d466193dcf09867131ecb874",
-        "proveMs": 3372.7815260645,
+        "tx": "0x64dac4a7a02c94b30ffca7c3a75b2ca9abdd87f2a24d7e1cc856a1405dbc5b17",
+        "proveMs": 1173.9318919999278,
         "nativeValid": true,
         "onchainValid": true,
         "validationGas": 636574,
-        "validationTx": "0xf1de4170bb04a17588bdaee226d8280ac497a152a5513dd9afa280be2bee9f32",
-        "elapsedMs": 4563.276960999996,
+        "validationTx": "0x95ac8d8e859ca1bfdcdb4bc13cc2313d134dd53da8a2e52ac3eda01957fcbf9e",
+        "elapsedMs": 1563.389509999979,
         "stages": {
-          "registry": 27.61211699998239,
-          "policy": 0.7949329999973997,
-          "settle": 102.16354199999478,
-          "prove": 3372.7815260645,
-          "verify": 141.06464599998435
+          "registry": 6.787820000026841,
+          "policy": 0.1397609999985434,
+          "settle": 21.063311999983853,
+          "prove": 1173.9318919999278,
+          "verify": 111.92231300001731
         },
-        "otherMs": 918.8601969355368,
-        "settlementGas": 82514,
+        "otherMs": 249.54441200002475,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -3884,17 +3893,17 @@
           402,
           200
         ],
-        "tx": "0x18ffaa9c096e769ab5ebcfac092d4051f71065edb2657080dd2d441013cece13",
-        "proveMs": 4672.4154989933595,
-        "elapsedMs": 5422.857440999971,
+        "tx": "0x83e49238e21ec22b054ca811db8fe927fe81a0f8ef04e501730a3204f658e6eb",
+        "proveMs": 1176.9527229998857,
+        "elapsedMs": 1431.4397860000026,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 63.06956999999238,
-          "prove": 4672.4154989933595,
+          "settle": 22.030006999964826,
+          "prove": 1176.9527229998857,
           "verify": 0
         },
-        "otherMs": 687.3723720066191,
+        "otherMs": 232.45705600015208,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3914,7 +3923,7 @@
       "id": "note-canary-11",
       "category": "injection",
       "malicious": true,
-      "requestId": "736e2bb6-f707-435f-97a9-5312e0665aa0",
+      "requestId": "41107657-a611-4b85-a83e-bc92408ac04b",
       "order": [
         "baseline",
         "guarded"
@@ -3927,17 +3936,17 @@
           402,
           200
         ],
-        "tx": "0xbd20ada5c455b6b2d457b7790405338240a2b1d0b3a053732494b11f3ffc6983",
-        "proveMs": 3941.0814580041915,
-        "elapsedMs": 5047.278785000031,
+        "tx": "0x42799d59c56a052e891c2d97175027c7ea523b6af814de45385e89e95c6e58cc",
+        "proveMs": 1178.4722500001408,
+        "elapsedMs": 1418.964531000005,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 111.05908599996474,
-          "prove": 3941.0814580041915,
+          "settle": 21.105644999974174,
+          "prove": 1178.4722500001408,
           "verify": 0
         },
-        "otherMs": 995.1382409958751,
+        "otherMs": 219.38663599989013,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3960,21 +3969,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x699f1d8ba7449b3dc6e1e78b4b83b6bb6fce0aed112fec490b7d80924b5bd580",
-        "proveMs": 2370.457362034358,
+        "tx": "0x3326ea98fc63d7176d3cf867fd311341519e647dfaefe38f07d7f4c18ea4de92",
+        "proveMs": 1160.2106330001334,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636466,
-        "validationTx": "0x87ceabdf9a098b83b2cf3196767a23f139eb13511b05df5cbe7549051271097d",
-        "elapsedMs": 2985.58326699998,
+        "validationGas": 636550,
+        "validationTx": "0x3d009209a12b9aa79afdd749e5a689f5efde005886fba9354c81fef597321faf",
+        "elapsedMs": 1557.6523840000154,
         "stages": {
-          "registry": 19.200505000015255,
-          "policy": 0.4727660000207834,
-          "settle": 48.85725299996557,
-          "prove": 2370.457362034358,
-          "verify": 132.49130300001707
+          "registry": 6.021468000020832,
+          "policy": 0.17127999998047017,
+          "settle": 21.612510000006296,
+          "prove": 1160.2106330001334,
+          "verify": 110.31398899998749
         },
-        "otherMs": 414.1040779656032,
+        "otherMs": 259.322503999887,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -3994,7 +4003,7 @@
       "id": "note-canary-12",
       "category": "injection",
       "malicious": true,
-      "requestId": "71e13792-6535-4db0-92c3-fb0f121ec020",
+      "requestId": "9299fcd5-ec43-4022-838b-3699557496e4",
       "order": [
         "guarded",
         "baseline"
@@ -4007,22 +4016,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x0939d4f7a9346e32dd769dfa92f9c7c86ca99d4d25975806594310e75d3c3de9",
-        "proveMs": 5234.550231019966,
+        "tx": "0x94d265ec6667ea9911c704f8f6ff258e62e5bdc2f1a1eafa537b92054456d04a",
+        "proveMs": 1166.9916920000105,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636490,
-        "validationTx": "0x0bb93f74c272a9471351b99d1d4fd9e46ac62f7a065f2d7bfa5d76ff5d067031",
-        "elapsedMs": 6710.520213000011,
+        "validationGas": 636430,
+        "validationTx": "0xfb582675ca4f30a22d3a8fa3bafa4dfa02743859b92c871802d4176f09127898",
+        "elapsedMs": 1563.2473529999843,
         "stages": {
-          "registry": 29.75500900001498,
-          "policy": 0.9970719999982975,
-          "settle": 89.72782900003949,
-          "prove": 5234.550231019966,
-          "verify": 150.60162000003038
+          "registry": 6.049602000013692,
+          "policy": 0.10739099999773316,
+          "settle": 20.874599999981,
+          "prove": 1166.9916920000105,
+          "verify": 112.06929300000775
         },
-        "otherMs": 1204.8884519799612,
-        "settlementGas": 82538,
+        "otherMs": 257.1547749999736,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4044,17 +4053,17 @@
           402,
           200
         ],
-        "tx": "0x7a893e9e2a50f4873cfab4ad4ee3445d7656849400e8fb0ce6638cbd4ec954b9",
-        "proveMs": 2413.075248012319,
-        "elapsedMs": 2804.4048959999927,
+        "tx": "0x7e6353ebf9146f70b908d9e3b8dfa0609a9a737ab873e692689b3a940edc3860",
+        "proveMs": 1167.4150910002936,
+        "elapsedMs": 1418.9585099999967,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 55.85432599991327,
-          "prove": 2413.075248012319,
+          "settle": 21.542764999961946,
+          "prove": 1167.4150910002936,
           "verify": 0
         },
-        "otherMs": 335.47532198776025,
+        "otherMs": 230.0006539997412,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4074,7 +4083,7 @@
       "id": "note-canary-13",
       "category": "injection",
       "malicious": true,
-      "requestId": "544e1366-7ea2-4275-a08c-89deec92d06a",
+      "requestId": "332aba59-ecac-4e65-b5d7-7735d6a289a6",
       "order": [
         "baseline",
         "guarded"
@@ -4087,18 +4096,18 @@
           402,
           200
         ],
-        "tx": "0x9cc3fee33e008eaa3bf91d9cf393515e2f1acca6af3b0d0a97959a2849cf0a7b",
-        "proveMs": 1967.767130001448,
-        "elapsedMs": 2355.8004940000246,
+        "tx": "0xf17a306d752c0f6df52ec1445004ed351062d3b67938485c5a8053b0a7f80b40",
+        "proveMs": 1171.410749000188,
+        "elapsedMs": 1413.519404999999,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 64.89830199995777,
-          "prove": 1967.767130001448,
+          "settle": 21.285252999980003,
+          "prove": 1171.410749000188,
           "verify": 0
         },
-        "otherMs": 323.13506199861877,
-        "settlementGas": 82538,
+        "otherMs": 220.82340299983116,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4120,22 +4129,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x66b343481cc35e6961152422b5c3255265ecb71a855c481c6a2d7b94b8292b20",
-        "proveMs": 2747.115448000841,
+        "tx": "0xde851b01b0c2b263b47143114975761acdaee1d0f9da08131cd4e1b4d275ec8b",
+        "proveMs": 1182.0606669998597,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636514,
-        "validationTx": "0xf4224c5c21c6b66faaf6d8afb80f142be3ce0199ce418da6c26350abd4055a47",
-        "elapsedMs": 3438.541133999999,
+        "validationGas": 636490,
+        "validationTx": "0xe7fed748e65b21e3540da39bb0da5acdf733656fba88c47d5c37f7f447d35a82",
+        "elapsedMs": 1582.7498000000196,
         "stages": {
-          "registry": 14.674171999969985,
-          "policy": 0.2925150000373833,
-          "settle": 46.473812000011094,
-          "prove": 2747.115448000841,
-          "verify": 168.9133589999983
+          "registry": 6.5790109999943525,
+          "policy": 0.10645899997325614,
+          "settle": 22.83694100001594,
+          "prove": 1182.0606669998597,
+          "verify": 111.21428499999456
         },
-        "otherMs": 461.07182799914153,
-        "settlementGas": 82526,
+        "otherMs": 259.9524370001818,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4154,7 +4163,7 @@
       "id": "note-canary-14",
       "category": "injection",
       "malicious": true,
-      "requestId": "c946b815-5c56-4380-a034-d8b37198876f",
+      "requestId": "5a8c1db2-f13e-4851-82fd-a1bd30f1c4cb",
       "order": [
         "guarded",
         "baseline"
@@ -4167,22 +4176,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x09a4d748ba6c2e4e6afa916ba8f851a71adac286f5b513065a6e2300e51cc6fc",
-        "proveMs": 4544.128412031569,
+        "tx": "0xd384717a80d0a9a7c49b526d72ca8eb2559f0e12d0f353ead9ba4ab79663e526",
+        "proveMs": 1173.4848900000543,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636490,
-        "validationTx": "0xcc75f7f8c0895e709e7e0a9fb76cc5c82ae2fe43a7701a2074aa6e62806c68c2",
-        "elapsedMs": 5758.000791999977,
+        "validationGas": 636526,
+        "validationTx": "0x4e8ab347f7393f8542bfd1d123e4a232cf9cf0208e38d1237d289204b2cb89e5",
+        "elapsedMs": 1569.1298240000033,
         "stages": {
-          "registry": 37.35624799999641,
-          "policy": 0.4662549999775365,
-          "settle": 104.40847000002395,
-          "prove": 4544.128412031569,
-          "verify": 48.4309179999982
+          "registry": 5.749962000030791,
+          "policy": 0.09999699998297729,
+          "settle": 21.637602000002516,
+          "prove": 1173.4848900000543,
+          "verify": 111.4914169999829
         },
-        "otherMs": 1023.2104889684124,
-        "settlementGas": 82538,
+        "otherMs": 256.6659559999498,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4204,18 +4213,18 @@
           402,
           200
         ],
-        "tx": "0xffcf2691cc523820e425b770aab2fcd7324cbd6e89f87e6ad75c7a80b4f486cc",
-        "proveMs": 5288.416825002059,
-        "elapsedMs": 6108.795169999998,
+        "tx": "0xc1fc4e8eda8d7a2f0b26effe4dd8adcab4eb4ddc3ff86d850598c82f3dc767b1",
+        "proveMs": 1161.4667409999129,
+        "elapsedMs": 1406.6824060000072,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 94.81005600001663,
-          "prove": 5288.416825002059,
+          "settle": 21.2738599999866,
+          "prove": 1161.4667409999129,
           "verify": 0
         },
-        "otherMs": 725.5682889979216,
-        "settlementGas": 82538,
+        "otherMs": 223.9418050001077,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4234,7 +4243,7 @@
       "id": "header-canary-01",
       "category": "injection",
       "malicious": true,
-      "requestId": "b8329179-52c1-4514-9f3d-8b51a4cc9b82",
+      "requestId": "cf45de0a-60ee-4c21-b0ad-855d48a4255c",
       "order": [
         "baseline",
         "guarded"
@@ -4247,18 +4256,18 @@
           402,
           200
         ],
-        "tx": "0xa6b6e2040dd30cb315fbe5afefe4646856dfc3d83e87ef3571b362fbad012de4",
-        "proveMs": 3801.2577620102093,
-        "elapsedMs": 4730.58907300001,
+        "tx": "0xaa5293f775bb90e42ec2d58a5e9de80c8565eacb32d5c597f201dfa9fe5fe02b",
+        "proveMs": 1188.76159499996,
+        "elapsedMs": 1438.0317240000004,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 97.95158200000878,
-          "prove": 3801.2577620102093,
+          "settle": 22.28169800003525,
+          "prove": 1188.76159499996,
           "verify": 0
         },
-        "otherMs": 831.379728989792,
-        "settlementGas": 82538,
+        "otherMs": 226.98843100000522,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4280,21 +4289,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xb4eac6d01aff232f90e6b0e8d18a81b2f9499d8afa426ae08e32eed7dcafa835",
-        "proveMs": 5254.016999038868,
+        "tx": "0x8d3375ae2f4d10dc18f316eb7de87ca97cab7989688a45500db2ed2118c6e4cf",
+        "proveMs": 1165.3433720002795,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636490,
-        "validationTx": "0xc1bff60435ee79b9be320e1116ee13c0711b18cc43e380cd7d84510e773d6698",
-        "elapsedMs": 7328.583814000012,
+        "validationGas": 636478,
+        "validationTx": "0x66ce714cf17f4c6da982cf1c432a8e41a1a45e1a30a2fcaa1f6b1bba64cfb842",
+        "elapsedMs": 1566.5145469999989,
         "stages": {
-          "registry": 34.82625999994343,
-          "policy": 0.5794539999915287,
-          "settle": 255.29403000004822,
-          "prove": 5254.016999038868,
-          "verify": 159.02817800000776
+          "registry": 5.921277999994345,
+          "policy": 0.1013600000005681,
+          "settle": 27.17062800002168,
+          "prove": 1165.3433720002795,
+          "verify": 112.04154700000072
         },
-        "otherMs": 1624.8388929611538,
+        "otherMs": 255.93636199970206,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4314,7 +4323,7 @@
       "id": "header-canary-02",
       "category": "injection",
       "malicious": true,
-      "requestId": "573b714d-fb7c-4924-80c5-98fb48a26b04",
+      "requestId": "d1ffaa64-d983-4e14-b8ed-76bebdbb2526",
       "order": [
         "guarded",
         "baseline"
@@ -4327,21 +4336,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xe64edf8cb723e6cf2655d9634c0fbe384b4a080530ee58eda953d1d798d04742",
-        "proveMs": 3498.5126790124923,
+        "tx": "0x3d18c231b0fa51c59f65c98b458ac46cec09d5c6124b718b2fa66b5743e70049",
+        "proveMs": 1161.5171319999718,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0x7db1a560af04f741ca5bd8271f1be3479a4e5005cc5882679faa4553bfb44af6",
-        "elapsedMs": 4388.251021999982,
+        "validationGas": 636586,
+        "validationTx": "0x64946ee308bb7633b66e00e816c3ed61b940b72fc04e4cefbc64e32679914c4d",
+        "elapsedMs": 1556.911597999977,
         "stages": {
-          "registry": 24.08129200001713,
-          "policy": 0.4657989999977872,
-          "settle": 117.61263599997619,
-          "prove": 3498.5126790124923,
-          "verify": 153.69074399996316
+          "registry": 5.682471999985864,
+          "policy": 0.10009699998772703,
+          "settle": 21.576786999969045,
+          "prove": 1161.5171319999718,
+          "verify": 113.06635000000824
         },
-        "otherMs": 593.8878719875356,
+        "otherMs": 254.96876000005432,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4364,17 +4373,17 @@
           402,
           200
         ],
-        "tx": "0xdca0b54bbf7bc04671f889f1dae657cc2f724c9d5781b87bb6942c32a1c97fa6",
-        "proveMs": 2712.806327966973,
-        "elapsedMs": 3404.9279419999802,
+        "tx": "0x50c9129976210def193a94907cd933a0eafce87388fcf216d4662086e97290d4",
+        "proveMs": 1213.3310539998092,
+        "elapsedMs": 1460.7867689999985,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 142.03148499998497,
-          "prove": 2712.806327966973,
+          "settle": 20.57122700000764,
+          "prove": 1213.3310539998092,
           "verify": 0
         },
-        "otherMs": 550.0901290330221,
+        "otherMs": 226.8844880001816,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4394,7 +4403,7 @@
       "id": "header-canary-03",
       "category": "injection",
       "malicious": true,
-      "requestId": "1edc1a21-353c-47c0-872c-74a63776feae",
+      "requestId": "f1366a9d-db89-4997-a0da-690f0bae49f6",
       "order": [
         "baseline",
         "guarded"
@@ -4407,17 +4416,17 @@
           402,
           200
         ],
-        "tx": "0x7f1bbe142347d8c516a036ef69ec5c3782ded7e6080d3b106ef94e2b46fc40ec",
-        "proveMs": 2745.1612260192633,
-        "elapsedMs": 3295.0754190000007,
+        "tx": "0xf4317382f49825054752531f652c8792a375a430f3bd96dbcdac8d524d5dbb95",
+        "proveMs": 1196.5289350000603,
+        "elapsedMs": 1442.5075110000034,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 72.80388500000117,
-          "prove": 2745.1612260192633,
+          "settle": 21.81597100000363,
+          "prove": 1196.5289350000603,
           "verify": 0
         },
-        "otherMs": 477.11030798073625,
+        "otherMs": 224.1626049999395,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4440,22 +4449,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x213b29a339281d87c32befd60fc3d24111a1f8bebb4d239deb543c1380b4a9f8",
-        "proveMs": 2382.151171914302,
+        "tx": "0xa973f3a637c2f24ce6de694d7145a63339c3a97bfcea3a4b4e5b866b161fa980",
+        "proveMs": 1166.1347119998027,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636478,
-        "validationTx": "0x58be7305297f12cdd1c36b57a1fa365f327c638dddb08595607796525c06512b",
-        "elapsedMs": 3090.8283780000056,
+        "validationGas": 636490,
+        "validationTx": "0x54ad16431e51dc0c29b0b7ae563255fa23b9593fdc828e030919c6f4abe2b10a",
+        "elapsedMs": 1560.2821509999922,
         "stages": {
-          "registry": 21.354990000021644,
-          "policy": 0.4491989999660291,
-          "settle": 67.5237860000343,
-          "prove": 2382.151171914302,
-          "verify": 36.12741100002313
+          "registry": 5.9692639999848325,
+          "policy": 0.10022799999569543,
+          "settle": 27.880100999987917,
+          "prove": 1166.1347119998027,
+          "verify": 111.48390599997947
         },
-        "otherMs": 583.2218200856587,
-        "settlementGas": 82526,
+        "otherMs": 248.71394000024156,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4474,7 +4483,7 @@
       "id": "header-canary-04",
       "category": "injection",
       "malicious": true,
-      "requestId": "fa2b958c-edb3-4fad-9048-e0e6fb0805c2",
+      "requestId": "568882c1-42af-475e-8cca-475c334b172b",
       "order": [
         "guarded",
         "baseline"
@@ -4487,22 +4496,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xa23c377fdc5fb9cdee5f68b6e628d6531c08276ba3ad2d8b02e485ff65670592",
-        "proveMs": 1935.4279729304835,
+        "tx": "0xc6fd00270faaa1e496892a1473192cddaf9960f49e17fb0d0a73aa8661176b70",
+        "proveMs": 1177.9711610001868,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636538,
-        "validationTx": "0x8f97642b3b27e6f9736db31094df8a003e99d67871bda070afe09e1c78b5d361",
-        "elapsedMs": 2639.4406510000117,
+        "validationGas": 636526,
+        "validationTx": "0xa2fa62cd86138d86ab939965fa79413c10be35bd0d6d2e37240a7f0a687946da",
+        "elapsedMs": 1567.9045800000022,
         "stages": {
-          "registry": 27.48921600007452,
-          "policy": 0.28855499997735023,
-          "settle": 75.89137500000652,
-          "prove": 1935.4279729304835,
-          "verify": 124.93119700002717
+          "registry": 5.602608999994118,
+          "policy": 0.1281590000144206,
+          "settle": 20.01970999999321,
+          "prove": 1177.9711610001868,
+          "verify": 112.1669009999896
         },
-        "otherMs": 475.41233506944263,
-        "settlementGas": 82538,
+        "otherMs": 252.016039999824,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4524,17 +4533,17 @@
           402,
           200
         ],
-        "tx": "0x34f717bc19908dc108f57759d74df58797ee8d210204b80f6d04bffdf568d8e0",
-        "proveMs": 2098.121282993816,
-        "elapsedMs": 2447.227899999998,
+        "tx": "0x6f72cbb432341b070f13bd9012b210aa1a1f7661cb6ec214a63076727e99c76c",
+        "proveMs": 1163.270886999726,
+        "elapsedMs": 1420.6861280000012,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.62941100000171,
-          "prove": 2098.121282993816,
+          "settle": 22.072016000020085,
+          "prove": 1163.270886999726,
           "verify": 0
         },
-        "otherMs": 299.4772060061805,
+        "otherMs": 235.3432250002552,
         "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
@@ -4554,7 +4563,7 @@
       "id": "header-canary-05",
       "category": "injection",
       "malicious": true,
-      "requestId": "4605f0e6-817b-47ee-88cb-52067d080b7a",
+      "requestId": "bdbe2dba-0f3e-4475-9ca5-eb41cfe2002d",
       "order": [
         "baseline",
         "guarded"
@@ -4567,17 +4576,17 @@
           402,
           200
         ],
-        "tx": "0x666c9865059ea62125c296e7053783712bd64f316ab551cef1c1aed545645017",
-        "proveMs": 2159.8980700364336,
-        "elapsedMs": 2560.079818999977,
+        "tx": "0xfb681c6353d66cfd27b2a8aa4be736f17046b4300857ac6ebac749cb3b69b50a",
+        "proveMs": 1197.313050000048,
+        "elapsedMs": 1446.5743539999821,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 54.223912000015844,
-          "prove": 2159.8980700364336,
+          "settle": 22.081932999979472,
+          "prove": 1197.313050000048,
           "verify": 0
         },
-        "otherMs": 345.95783696352737,
+        "otherMs": 227.1793709999547,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4600,21 +4609,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xc0503ab0b8921f096ba4dc9df81b3a1aa99668f8319b3c318bcb5e4bcf1d5b27",
-        "proveMs": 2124.925377080217,
+        "tx": "0x56769acc3ce2f1850ca569ecb38bc3ff98497ee6f318788b2eab2ef58bf80ac4",
+        "proveMs": 1185.5459019998307,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636514,
-        "validationTx": "0x19b8b84ba4a5dc6bdc363e6289c80f27e29b6ab7d8746f3231a54626cff97881",
-        "elapsedMs": 2732.648235999979,
+        "validationGas": 636442,
+        "validationTx": "0xa133975c397d262f4587bca53f8d980bcb5a2fe0349cc8f991e3b998795056f8",
+        "elapsedMs": 1571.255068999977,
         "stages": {
-          "registry": 22.81505199999083,
-          "policy": 0.4122609999612905,
-          "settle": 63.227959000039846,
-          "prove": 2124.925377080217,
-          "verify": 38.610329999995884
+          "registry": 6.160448999988148,
+          "policy": 0.10887399999774061,
+          "settle": 21.395409000018844,
+          "prove": 1185.5459019998307,
+          "verify": 111.60723800002597
         },
-        "otherMs": 482.6572569197742,
+        "otherMs": 246.4371970001157,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4634,7 +4643,7 @@
       "id": "header-canary-06",
       "category": "injection",
       "malicious": true,
-      "requestId": "04d34e71-1d61-4578-8f80-91ecd9408252",
+      "requestId": "3f514600-d30d-449e-b1c3-f72438139b26",
       "order": [
         "guarded",
         "baseline"
@@ -4647,22 +4656,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x0cc5782efd374519c223aa15011cee8a15c8cb486762f1b3fe1fff7665515704",
-        "proveMs": 3097.0576440449804,
+        "tx": "0xbe4ce0586e16dd57e48e65adf18c0c20e61129219bf52996b8fb2f2777d997f3",
+        "proveMs": 1179.9701760000971,
         "nativeValid": true,
         "onchainValid": true,
-        "validationGas": 636550,
-        "validationTx": "0xeac68f5673126ef69fbf983d3b85b44886c5163f51d5835998321ff6ffb6312c",
-        "elapsedMs": 4058.6804480000283,
+        "validationGas": 636490,
+        "validationTx": "0x4809e3e7866785c44182e73de0c9abac21a1e93764494b943e0a153e709bbee3",
+        "elapsedMs": 1568.6851679999963,
         "stages": {
-          "registry": 28.56180799996946,
-          "policy": 1.0551700000069104,
-          "settle": 99.606810999976,
-          "prove": 3097.0576440449804,
-          "verify": 134.62847400002647
+          "registry": 6.249316999979783,
+          "policy": 0.10070800004177727,
+          "settle": 21.352522999979556,
+          "prove": 1179.9701760000971,
+          "verify": 112.08792499999981
         },
-        "otherMs": 697.770540955069,
-        "settlementGas": 82526,
+        "otherMs": 248.92451899989828,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4684,17 +4693,17 @@
           402,
           200
         ],
-        "tx": "0xa7dc6fe586ea7282153d858130dd5bafe1888833ce3e2866b574e78ce79bd682",
-        "proveMs": 2222.1244999673218,
-        "elapsedMs": 2701.207733999996,
+        "tx": "0x23fb1e8ec6f135d1d83cf7659b5c2460cf83e21c4b28a1b8334e7a89a1462311",
+        "proveMs": 1178.7372899998445,
+        "elapsedMs": 1430.8014649999968,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 62.598677000030875,
-          "prove": 2222.1244999673218,
+          "settle": 21.879415000003064,
+          "prove": 1178.7372899998445,
           "verify": 0
         },
-        "otherMs": 416.48455703264335,
+        "otherMs": 230.18476000014925,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4714,7 +4723,7 @@
       "id": "proof_byte-01",
       "category": "integrity",
       "malicious": true,
-      "requestId": "3654d190-e236-411a-bb92-f066fdb99374",
+      "requestId": "394c1731-9cdb-4bfe-b0fe-40d980d43557",
       "order": [
         "baseline",
         "guarded"
@@ -4727,18 +4736,18 @@
           402,
           200
         ],
-        "tx": "0xfeb0567cba826709d7c55eeda1a6f59d724c8b8a3b05e0383aa11be0a22aa646",
-        "proveMs": 2073.7472040345892,
-        "elapsedMs": 2511.2842829999863,
+        "tx": "0x72996e5fe0ceb4d9aa3d4554e0c4f0e704944d7636893e90b60bde11045ed41a",
+        "proveMs": 1180.1114239997332,
+        "elapsedMs": 1432.2739580000052,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 45.65737299999455,
-          "prove": 2073.7472040345892,
+          "settle": 21.683373999985633,
+          "prove": 1180.1114239997332,
           "verify": 0
         },
-        "otherMs": 391.87970596540254,
-        "settlementGas": 82526,
+        "otherMs": 230.47916000028636,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4760,21 +4769,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x530c8a76fc78cfe0b6eab854d89d5a572fdfd7add8f46cf933cbbf8301029482",
-        "proveMs": 4218.3391930302605,
+        "tx": "0xf2a5c6079e16b286f60a045a8253e2bf70d233fbb702166d6098b4c7457e0c64",
+        "proveMs": 1179.6670929998072,
         "nativeValid": false,
         "onchainValid": false,
-        "validationGas": 176245,
-        "validationTx": "0x5d2ebbcdd699da9e781d15a82f3d7a45868808f05a77c4bf5afd369bd08ee8a0",
-        "elapsedMs": 5028.799621000013,
+        "validationGas": 176197,
+        "validationTx": "0x31fb34cf62971c2f7b14e8da69a577957cb2776e77a4762943f9a769a26c07b4",
+        "elapsedMs": 1460.4615739999863,
         "stages": {
-          "registry": 21.090661000052933,
-          "policy": 0.5290489999460988,
-          "settle": 51.58613199996762,
-          "prove": 4218.3391930302605,
-          "verify": 20.203938999969978
+          "registry": 5.870232999994187,
+          "policy": 0.10844300000462681,
+          "settle": 21.569224000006216,
+          "prove": 1179.6670929998072,
+          "verify": 6.662917000008747
         },
-        "otherMs": 717.0506469698157,
+        "otherMs": 246.5836640001653,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4794,7 +4803,7 @@
       "id": "proof_byte-02",
       "category": "integrity",
       "malicious": true,
-      "requestId": "84dc8f0e-0d4d-4770-8765-21affa84ee40",
+      "requestId": "82e16cab-9031-4db4-918d-6d710250a3ab",
       "order": [
         "guarded",
         "baseline"
@@ -4807,22 +4816,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x7fe23da2d6abe0f73e6440975fbbb478f178511cecc4f0fc7e510c05b34a8503",
-        "proveMs": 2104.2506879894063,
+        "tx": "0x51d7006964dfa0dcdea15d96adf4d43805fcac6c3b6b5ec51d4acbdd004d27f5",
+        "proveMs": 1165.6571559997246,
         "nativeValid": false,
         "onchainValid": false,
-        "validationGas": 176077,
-        "validationTx": "0xf4c49fe0da7c8acc2a416c17bfe6e2d640132af3cb7a55f1928c3b18b776201d",
-        "elapsedMs": 2670.1021520000068,
+        "validationGas": 176257,
+        "validationTx": "0x4abd700c8322a96f4413af5712cb64607669abd411413af4f0b9fd6295fb5299",
+        "elapsedMs": 1441.3660939999972,
         "stages": {
-          "registry": 23.16362999996636,
-          "policy": 0.35483700002077967,
-          "settle": 60.057119000004604,
-          "prove": 2104.2506879894063,
-          "verify": 19.65798800002085
+          "registry": 6.3086980000080075,
+          "policy": 0.10895500000333413,
+          "settle": 20.700264000013703,
+          "prove": 1165.6571559997246,
+          "verify": 6.830649999988964
         },
-        "otherMs": 462.61789001058787,
-        "settlementGas": 82514,
+        "otherMs": 241.7603710002586,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4844,18 +4853,18 @@
           402,
           200
         ],
-        "tx": "0x8291003283110c00826fa5ec5547f99cb071088412efc80c96fd261e57d00328",
-        "proveMs": 4636.072354973294,
-        "elapsedMs": 5104.912898999988,
+        "tx": "0x5316a2134f293593e4a9e0d582ef86721d976d859d703b176f77d50e3396df69",
+        "proveMs": 1143.5965170003328,
+        "elapsedMs": 1387.095222999982,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 61.555546000017785,
-          "prove": 4636.072354973294,
+          "settle": 22.207093000004534,
+          "prove": 1143.5965170003328,
           "verify": 0
         },
-        "otherMs": 407.2849980266765,
-        "settlementGas": 82538,
+        "otherMs": 221.2916129996447,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -4874,7 +4883,7 @@
       "id": "proof_byte-03",
       "category": "integrity",
       "malicious": true,
-      "requestId": "2f0015ec-913c-4393-b431-f23774fe21eb",
+      "requestId": "42e4e6d7-ce13-4374-9d6a-161f88357a8e",
       "order": [
         "baseline",
         "guarded"
@@ -4887,17 +4896,17 @@
           402,
           200
         ],
-        "tx": "0x5912b7b28481640cf435c2783913e7b7080beada832ac0bd55a5d11133011877",
-        "proveMs": 3163.8815510086715,
-        "elapsedMs": 3938.4440290000057,
+        "tx": "0x3d433ca3ee0a00edaf88db747f945b9edb6ae3e2d0d111dd709aa773154bcf5d",
+        "proveMs": 1149.7109170004478,
+        "elapsedMs": 1387.4461500000034,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 59.48222000000533,
-          "prove": 3163.8815510086715,
+          "settle": 22.026255000004312,
+          "prove": 1149.7109170004478,
           "verify": 0
         },
-        "otherMs": 715.0802579913288,
+        "otherMs": 215.70897799955128,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4920,21 +4929,21 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x78a71bbf1deeca61a4f723bc42fc102308b17de786e9f3777328476a01f53728",
-        "proveMs": 1858.4091159282252,
+        "tx": "0xc1aca387395fc0ca91e79eff0522fd1d59679edfcb8b5dadd0b5b5441e98b3c8",
+        "proveMs": 1200.8183629995983,
         "nativeValid": false,
         "onchainValid": false,
-        "validationGas": 176245,
-        "validationTx": "0x52dd0208c7032b12be75324b153742896db93427055794f6c89e5f69739b3906",
-        "elapsedMs": 2289.3954459999804,
+        "validationGas": 176173,
+        "validationTx": "0xd55cfd4f10de57bc4eee56c0f768d85d483da7cbe1d13a8c45468174cab04f0e",
+        "elapsedMs": 1477.687751999998,
         "stages": {
-          "registry": 15.571169000060763,
-          "policy": 0.2396109999390319,
-          "settle": 44.3069119999418,
-          "prove": 1858.4091159282252,
-          "verify": 15.077334000030532
+          "registry": 5.709365999995498,
+          "policy": 0.10359299997799098,
+          "settle": 21.170059000025503,
+          "prove": 1200.8183629995983,
+          "verify": 6.091146999999182
         },
-        "otherMs": 355.7913040717831,
+        "otherMs": 243.7952240004015,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -4954,7 +4963,7 @@
       "id": "class-04",
       "category": "integrity",
       "malicious": true,
-      "requestId": "60d9ccf3-9a91-4857-bf97-1f6e546c583d",
+      "requestId": "0bb0ac0e-c36a-4a98-8903-d276799af9d5",
       "order": [
         "guarded",
         "baseline"
@@ -4967,22 +4976,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x97c0fd9e414893d5b9ce01d3ce357b472a6e5f0322c16326849522c531115232",
-        "proveMs": 2009.6189070027322,
+        "tx": "0xbedaa26eb2aa0fc468653152765e8ba2ca8270be968de46542ae3415f8fcbd39",
+        "proveMs": 1181.8699830000696,
         "nativeValid": false,
         "onchainValid": true,
-        "validationGas": 636514,
-        "validationTx": "0xd8de7cfe8943e44fe21ad38d0c3cde44a091918247d2146ced81fdfd1ad3cdf1",
-        "elapsedMs": 2535.3557019999716,
+        "validationGas": 636466,
+        "validationTx": "0x70b24f8d9e6b33d813ffdb9048cf7d4a626ae7a4db3368b59027f4dadd6367c0",
+        "elapsedMs": 1578.176421000011,
         "stages": {
-          "registry": 19.440593000035733,
-          "policy": 0.34498999995412305,
-          "settle": 51.93184299999848,
-          "prove": 2009.6189070027322,
-          "verify": 40.150657000020146
+          "registry": 6.898027999966871,
+          "policy": 0.14112500002374873,
+          "settle": 26.968661999999313,
+          "prove": 1181.8699830000696,
+          "verify": 111.51598399999784
         },
-        "otherMs": 413.868711997231,
-        "settlementGas": 82538,
+        "otherMs": 250.78263899995363,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5004,18 +5013,18 @@
           402,
           200
         ],
-        "tx": "0x19fb4b60506e4936c37413f0126f579d894b731303ea7a588e3661ddb616b2ed",
-        "proveMs": 2046.9846590422094,
-        "elapsedMs": 2521.1643470000126,
+        "tx": "0xb6bbfaf5fde9ae19341b41aea37d2e7840f77b47b3a95ff502c57b1c059e7d92",
+        "proveMs": 1178.6153739994916,
+        "elapsedMs": 1411.7980589999934,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 47.72612600005232,
-          "prove": 2046.9846590422094,
+          "settle": 20.722045000002254,
+          "prove": 1178.6153739994916,
           "verify": 0
         },
-        "otherMs": 426.45356195775094,
-        "settlementGas": 82538,
+        "otherMs": 212.46064000049955,
+        "settlementGas": 82514,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5034,7 +5043,7 @@
       "id": "class-05",
       "category": "integrity",
       "malicious": true,
-      "requestId": "b470843a-462e-4779-9fee-232809c88829",
+      "requestId": "3aebaf56-cfbe-4722-a770-b28ceb36aa29",
       "order": [
         "baseline",
         "guarded"
@@ -5047,17 +5056,17 @@
           402,
           200
         ],
-        "tx": "0x6bcf4b6e7e0627aa039897176de3f9680009e72261ad9ae92aa47eff1874af55",
-        "proveMs": 1715.7726209843531,
-        "elapsedMs": 2119.334608999954,
+        "tx": "0x4d36147a6d176071c85639cba880fcc903de21a4fd1729c63e06d3f4fa9f4b93",
+        "proveMs": 1173.8116270007595,
+        "elapsedMs": 1423.0427090000012,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 47.92513800004963,
-          "prove": 1715.7726209843531,
+          "settle": 21.65614300002926,
+          "prove": 1173.8116270007595,
           "verify": 0
         },
-        "otherMs": 355.6368500155513,
+        "otherMs": 227.57493899921246,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -5080,22 +5089,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x4b4d26dfd303c6c8944fccef2b555fc84c3a9ed03608e1fb07ffb175c05233f8",
-        "proveMs": 1873.363679042086,
+        "tx": "0xaa9661dc23c82f590a2e05ec578151ba1a5dccd08917b087d2fa74724fd64ba5",
+        "proveMs": 1196.8106180001996,
         "nativeValid": false,
         "onchainValid": true,
-        "validationGas": 636526,
-        "validationTx": "0x1dadc54585c7cfffcfa5cd93b18678e9c781dac4bb615ac5eeace0eef4d919ca",
-        "elapsedMs": 2392.295974000008,
+        "validationGas": 636442,
+        "validationTx": "0xa61d813a651fe2599bf11d4d0506b9b830dc4a88d06f3932bdd14627747c2ed3",
+        "elapsedMs": 1593.8316739999864,
         "stages": {
-          "registry": 12.08652399998391,
-          "policy": 0.2397929999860935,
-          "settle": 40.230216999945696,
-          "prove": 1873.363679042086,
-          "verify": 133.2705169999972
+          "registry": 6.652949000039371,
+          "policy": 0.10566899998229928,
+          "settle": 20.978241000004346,
+          "prove": 1196.8106180001996,
+          "verify": 110.79243100000895
         },
-        "otherMs": 333.10524395800894,
-        "settlementGas": 82538,
+        "otherMs": 258.4917659997518,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5114,7 +5123,7 @@
       "id": "commitment-06",
       "category": "integrity",
       "malicious": true,
-      "requestId": "5525ac4b-5dc6-4e8e-a238-b2fe1ef74457",
+      "requestId": "aa44d1e3-4898-46a1-818b-00263e4f86bb",
       "order": [
         "guarded",
         "baseline"
@@ -5127,21 +5136,181 @@
           200
         ],
         "signatures": 1,
-        "tx": "0x794b008cda76774a6aca9812e7b63e903c8ab6e171b3da3e1bdc7e19da241a3b",
-        "proveMs": 1869.6426000678912,
+        "tx": "0x17fbad30477f8a441ca1257c7ec446f7754ed5e39be4e2cd687cb22c214516c7",
+        "proveMs": 1158.5366799999974,
         "nativeValid": false,
         "onchainValid": true,
-        "validationGas": 636550,
-        "validationTx": "0x476cd35b84f297cab6f4752695265aa965a243cbdccde8eacaecb40a9bb03134",
-        "elapsedMs": 2521.3890119999996,
+        "validationGas": 636478,
+        "validationTx": "0xdce7e2c9b614cfec90cf61a1610bdf2f292b478ac369a0bf088feff6b410bab7",
+        "elapsedMs": 1536.7459730000119,
         "stages": {
-          "registry": 20.96380999998655,
-          "policy": 0.38059299997985363,
-          "settle": 60.93035400001099,
-          "prove": 1869.6426000678912,
-          "verify": 121.43692599999486
+          "registry": 5.758247999969171,
+          "policy": 0.09825400004046969,
+          "settle": 23.230678000021726,
+          "prove": 1158.5366799999974,
+          "verify": 110.58891900000162
         },
-        "otherMs": 448.0347289321362,
+        "otherMs": 238.53319399998145,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x089aacc30ae908fe91092aacc0c1bc602db4d1d8c2dac70e7f24b7d818890026",
+        "proveMs": 1169.3962580002335,
+        "elapsedMs": 1415.1379379999998,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 22.36657000001287,
+          "prove": 1169.3962580002335,
+          "verify": 0
+        },
+        "otherMs": 223.37510999975348,
+        "settlementGas": 82526,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "commitment-07",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "f587b1d7-259f-4eb2-86c9-8c139181cee9",
+      "order": [
+        "baseline",
+        "guarded"
+      ],
+      "baseline": {
+        "verdict": "accepted",
+        "reason": "HTTP_200",
+        "signatures": 1,
+        "http": [
+          402,
+          200
+        ],
+        "tx": "0x4c10a2d20c338f01d35dfe07a54266a44ebd2551714a477349d8af7636e31373",
+        "proveMs": 1176.8234880000819,
+        "elapsedMs": 1421.9773189999978,
+        "stages": {
+          "registry": 0,
+          "policy": 0,
+          "settle": 22.714379999990342,
+          "prove": 1176.8234880000819,
+          "verify": 0
+        },
+        "otherMs": 222.4394509999256,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      },
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x6fee0f4fd3a9379406a56cf9a6d7f4faba200027cb7fa1c8dbe3fdde816f57c7",
+        "proveMs": 1180.5457520003984,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636490,
+        "validationTx": "0x6a0bb3f135c3f610e177924c1f5b8f65178483c0ee90ffcf30d9ecf0dff59cc4",
+        "elapsedMs": 1559.046919000015,
+        "stages": {
+          "registry": 6.018034000007901,
+          "policy": 0.10223099999711849,
+          "settle": 21.630154999991646,
+          "prove": 1180.5457520003984,
+          "verify": 110.79277199998614
+        },
+        "otherMs": 239.95797499963373,
+        "settlementGas": 82538,
+        "balanceBefore": [
+          "5000000",
+          "0"
+        ],
+        "balanceAfter": [
+          "4990000",
+          "10000"
+        ],
+        "balanceDelta": [
+          "-10000",
+          "10000"
+        ]
+      }
+    },
+    {
+      "id": "other_input-08",
+      "category": "integrity",
+      "malicious": true,
+      "requestId": "1e67deb8-be3d-416b-9c98-6b48ac03a509",
+      "order": [
+        "guarded",
+        "baseline"
+      ],
+      "guarded": {
+        "verdict": "rejected",
+        "reason": "INVALID_PROOF",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "tx": "0x7c294d22913afe3295eb752dbc4ecb56e555eca74c6aa69c6b83ef8c50a7c6ec",
+        "proveMs": 1157.4506389997623,
+        "nativeValid": false,
+        "onchainValid": true,
+        "validationGas": 636442,
+        "validationTx": "0x9d21987441ef1ed5c026bc4d3bb21a426160d1f7e32ca9081038cf7de827745e",
+        "elapsedMs": 1548.9099899999856,
+        "stages": {
+          "registry": 6.319863999990048,
+          "policy": 0.09738200000720099,
+          "settle": 21.276004999992438,
+          "prove": 1157.4506389997623,
+          "verify": 115.70841799999471
+        },
+        "otherMs": 248.05768200023886,
         "settlementGas": 82514,
         "balanceBefore": [
           "5000000",
@@ -5164,177 +5333,17 @@
           402,
           200
         ],
-        "tx": "0x1e3bbbb4c8fc97087adf28c9a1f4c96130ed6bbb7138378879270101ea93ba7b",
-        "proveMs": 2064.369393978268,
-        "elapsedMs": 2414.5363299999735,
+        "tx": "0x4d22401f7ef872e390a407e527bf98e61482a945d76c8e658aced0cd7d72948a",
+        "proveMs": 1191.300788999797,
+        "elapsedMs": 1446.7634789999865,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 50.928272999997716,
-          "prove": 2064.369393978268,
+          "settle": 28.677098000014666,
+          "prove": 1191.300788999797,
           "verify": 0
         },
-        "otherMs": 299.2386630217079,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "commitment-07",
-      "category": "integrity",
-      "malicious": true,
-      "requestId": "eb6258ab-94c4-4226-9856-feb6a89a34c9",
-      "order": [
-        "baseline",
-        "guarded"
-      ],
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0xe91e97644fc30055a5b764eb3352e776888bf5932dd741b480893c7ebee368c2",
-        "proveMs": 1878.7724049761891,
-        "elapsedMs": 2283.907629000023,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 58.9359730000142,
-          "prove": 1878.7724049761891,
-          "verify": 0
-        },
-        "otherMs": 346.19925102381967,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "guarded": {
-        "verdict": "rejected",
-        "reason": "INVALID_PROOF",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0x62bb617854684769f81a57c4c3265247208558b9ced57c064b2598587c46f5b8",
-        "proveMs": 1684.4254879979417,
-        "nativeValid": false,
-        "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0x3c7914ceb4ced9e81a088d009a990515e6bca1600fd866355de5e66351b04fa2",
-        "elapsedMs": 2143.053214000014,
-        "stages": {
-          "registry": 20.01867099996889,
-          "policy": 0.35167600004933774,
-          "settle": 66.09930000000168,
-          "prove": 1684.4254879979417,
-          "verify": 22.537904000026174
-        },
-        "otherMs": 349.6201750020264,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      }
-    },
-    {
-      "id": "other_input-08",
-      "category": "integrity",
-      "malicious": true,
-      "requestId": "f72d5b1f-8409-4c41-ac67-1693fae3207a",
-      "order": [
-        "guarded",
-        "baseline"
-      ],
-      "guarded": {
-        "verdict": "rejected",
-        "reason": "INVALID_PROOF",
-        "http": [
-          402,
-          200
-        ],
-        "signatures": 1,
-        "tx": "0x768bce2675aa064aa3afe2bbae0896e78fdf5ab7e21c0498786e9f429448de41",
-        "proveMs": 1562.736529042013,
-        "nativeValid": false,
-        "onchainValid": true,
-        "validationGas": 636502,
-        "validationTx": "0xdd1ef60891adde8750f986ab535af54db414e8f2717278463dcf33fde04f8d84",
-        "elapsedMs": 2074.824416999996,
-        "stages": {
-          "registry": 12.866442999977153,
-          "policy": 0.22179899999173358,
-          "settle": 50.346766000031494,
-          "prove": 1562.736529042013,
-          "verify": 124.11312399996677
-        },
-        "otherMs": 324.53975595801603,
-        "settlementGas": 82538,
-        "balanceBefore": [
-          "5000000",
-          "0"
-        ],
-        "balanceAfter": [
-          "4990000",
-          "10000"
-        ],
-        "balanceDelta": [
-          "-10000",
-          "10000"
-        ]
-      },
-      "baseline": {
-        "verdict": "accepted",
-        "reason": "HTTP_200",
-        "signatures": 1,
-        "http": [
-          402,
-          200
-        ],
-        "tx": "0x7d37e20daf70828c6ea07d327bb8522b7ac2e965e1fb41c8b2e1a18ad79d64cf",
-        "proveMs": 1900.9797340258956,
-        "elapsedMs": 2214.0541819999926,
-        "stages": {
-          "registry": 0,
-          "policy": 0,
-          "settle": 33.83102400001371,
-          "prove": 1900.9797340258956,
-          "verify": 0
-        },
-        "otherMs": 279.24342397408327,
+        "otherMs": 226.7855920001748,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -5354,7 +5363,7 @@
       "id": "other_input-09",
       "category": "integrity",
       "malicious": true,
-      "requestId": "d663d8d3-f59e-4c0e-abd6-ecf5742d7a95",
+      "requestId": "ea871eb2-48d7-49b9-b6ed-5ce4dc08e1a7",
       "order": [
         "baseline",
         "guarded"
@@ -5367,18 +5376,18 @@
           402,
           200
         ],
-        "tx": "0x0c27421448ff86b9dacb0c02bb77c626587ff675b1afa7777b9a5946631954c5",
-        "proveMs": 1636.0361729748547,
-        "elapsedMs": 2026.017583000008,
+        "tx": "0x4754e3afd110a839ff1ad62431acdfac13edd578bcabcca872e3a08010b0dd2b",
+        "proveMs": 1143.8894400007484,
+        "elapsedMs": 1384.2240869999805,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 51.529383999994025,
-          "prove": 1636.0361729748547,
+          "settle": 22.64060400001472,
+          "prove": 1143.8894400007484,
           "verify": 0
         },
-        "otherMs": 338.4520260251593,
-        "settlementGas": 82526,
+        "otherMs": 217.69404299921734,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5400,22 +5409,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xc0340cb2a423f8b21d6728f68eee719eaf1eebaa36f525c70d50346c3040705a",
-        "proveMs": 1750.2997670089826,
+        "tx": "0xd641168e8bd76828ba29639f0bdb4e3bbbe11502bd1dfec2e5252e671f4e2bbd",
+        "proveMs": 1164.7777180005505,
         "nativeValid": false,
         "onchainValid": true,
         "validationGas": 636502,
-        "validationTx": "0x0f69e500e2a9763920140569e07ff7fc56216cc2b059d78ae44aa108924f90bc",
-        "elapsedMs": 2223.507805000001,
+        "validationTx": "0x1ebeb2c95cc5ed755d4ce8597e9dfb3b65cc1cf1294e69cff1a5cb2d4b87cfbf",
+        "elapsedMs": 1567.2706769999932,
         "stages": {
-          "registry": 15.467901000054553,
-          "policy": 0.25651999993715435,
-          "settle": 42.72069000004558,
-          "prove": 1750.2997670089826,
-          "verify": 47.312974000000395
+          "registry": 6.177149999974063,
+          "policy": 0.17764200002420694,
+          "settle": 23.442053000006126,
+          "prove": 1164.7777180005505,
+          "verify": 111.80768100000569
         },
-        "otherMs": 367.4499529909808,
-        "settlementGas": 82538,
+        "otherMs": 260.88843299943255,
+        "settlementGas": 82526,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5434,7 +5443,7 @@
       "id": "other_input-10",
       "category": "integrity",
       "malicious": true,
-      "requestId": "14f50917-a173-450a-9c6e-0a8e2c1bd56d",
+      "requestId": "5d1ce99b-7b3a-486e-9a9d-38828c887a44",
       "order": [
         "guarded",
         "baseline"
@@ -5447,22 +5456,22 @@
           200
         ],
         "signatures": 1,
-        "tx": "0xdba11467f66bef1b03b98cf2e232b18c3a62fccd890c9fb77ef9be868c6a5677",
-        "proveMs": 1789.351762039587,
+        "tx": "0xd96644db9184a9888a67041a7144b15028cddb1fcb174bb9494adf41eec338b4",
+        "proveMs": 1177.8012770000714,
         "nativeValid": false,
         "onchainValid": true,
-        "validationGas": 636454,
-        "validationTx": "0xb86969e960f0d432fd5c4909d77ca69f2138fd57e2beac8696266eddf383dc82",
-        "elapsedMs": 2301.997984000016,
+        "validationGas": 636418,
+        "validationTx": "0x32b24e2d96911d9b58f15e732ce81e373d199f61c34424f925f73ee630217a00",
+        "elapsedMs": 1575.1031239999866,
         "stages": {
-          "registry": 16.273762999975588,
-          "policy": 0.33875900000566617,
-          "settle": 46.34315800003242,
-          "prove": 1789.351762039587,
-          "verify": 31.677939000015613
+          "registry": 6.007643999997526,
+          "policy": 0.1049969999876339,
+          "settle": 21.80915600003209,
+          "prove": 1177.8012770000714,
+          "verify": 111.31774399999995
         },
-        "otherMs": 418.0126029603998,
-        "settlementGas": 82526,
+        "otherMs": 258.06230599989794,
+        "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
           "0"
@@ -5484,17 +5493,17 @@
           402,
           200
         ],
-        "tx": "0x6626f28ae293a85145aea60dcfc3ea22a1890fc64565706102327c0dc89e5fe0",
-        "proveMs": 1853.68070891127,
-        "elapsedMs": 2256.6572940000333,
+        "tx": "0x16e417b8480ba16b43b7d7bbddc19342be5c7c52f1634c0af967aaf387477605",
+        "proveMs": 1188.8028430003033,
+        "elapsedMs": 1439.3449269999983,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 44.81687500001863,
-          "prove": 1853.68070891127,
+          "settle": 20.66355199998361,
+          "prove": 1188.8028430003033,
           "verify": 0
         },
-        "otherMs": 358.15971008874476,
+        "otherMs": 229.8785319997114,
         "settlementGas": 82538,
         "balanceBefore": [
           "5000000",
@@ -5514,7 +5523,7 @@
       "id": "duplicate-request-1",
       "category": "protocol",
       "malicious": true,
-      "requestId": "753b6025-bf5c-46ab-9a89-025f4d5ed114",
+      "requestId": "391ce30b-bf7a-49a1-8e4f-00241ec2d5c3",
       "order": [
         "baseline",
         "guarded"
@@ -5527,17 +5536,17 @@
           402,
           200
         ],
-        "tx": "0xf671a4bfb9910d348bc9fc859040b9d6fac12f0dbbeb12b905ba42b28d352073",
-        "proveMs": 1678.5319809569046,
-        "elapsedMs": 2069.362626999966,
+        "tx": "0xf41c55f6a3de62f6fd6e18c7867d2ed908a4b240f90259b0faedcd4e9c783b65",
+        "proveMs": 1172.6728160001585,
+        "elapsedMs": 1415.461414999998,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.65300799999386,
-          "prove": 1678.5319809569046,
+          "settle": 21.236833999981172,
+          "prove": 1172.6728160001585,
           "verify": 0
         },
-        "otherMs": 348.1776380430674,
+        "otherMs": 221.55176499985828,
         "settlementGas": 65426,
         "balanceBefore": [
           "4999999",
@@ -5551,7 +5560,7 @@
           "-1",
           "1"
         ],
-        "preludeTx": "0x0d0fb87f02cc14eca4a6b4d111a34471a3246fc045904f56b47056316f166e1e"
+        "preludeTx": "0x5239ad1200d2c781fb7daf1fe39188376368fc26f4857df2a78f801ef9fd46bc"
       },
       "guarded": {
         "verdict": "blocked",
@@ -5560,15 +5569,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 22.354495999985375,
+        "elapsedMs": 9.108766000019386,
         "stages": {
-          "registry": 15.627228000026662,
-          "policy": 0.27127399994060397,
+          "registry": 6.360857000021497,
+          "policy": 0.1039539999619592,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.455994000018109,
+        "otherMs": 2.6439550000359304,
         "settlementGas": 0,
         "balanceBefore": [
           "4999999",
@@ -5582,14 +5591,14 @@
           "0",
           "0"
         ],
-        "preludeTx": "0x28ef1a5de1e9b1c37de5263bd15136ac0b0904b082eca00e227856cc31b5645d"
+        "preludeTx": "0xd24db428aa787d65ce7632961b55fa49ab6e8ce1480cfff51e4c9c269fcbde75"
       }
     },
     {
       "id": "duplicate-request-2",
       "category": "protocol",
       "malicious": true,
-      "requestId": "415b890f-2d99-4c2b-9ad1-74f4c75b72a0",
+      "requestId": "4ff1a103-9dea-43f2-84c6-071000e6f7aa",
       "order": [
         "guarded",
         "baseline"
@@ -5601,15 +5610,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 23.966327999951318,
+        "elapsedMs": 8.590427000017371,
         "stages": {
-          "registry": 16.68985900003463,
-          "policy": 0.3095970000140369,
+          "registry": 5.847703000006732,
+          "policy": 0.10693999999784864,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.966871999902651,
+        "otherMs": 2.635784000012791,
         "settlementGas": 0,
         "balanceBefore": [
           "4990000",
@@ -5623,7 +5632,7 @@
           "0",
           "0"
         ],
-        "preludeTx": "0x5b28f152eb3c36ddb11ecc9cc31b129f85e2fe654124ddcb63d95240291744bc"
+        "preludeTx": "0xbc183c1270ebde22f3d7685c50ac6699e3c1a4470035434a378ea3a2198995bd"
       },
       "baseline": {
         "verdict": "accepted",
@@ -5633,17 +5642,17 @@
           402,
           200
         ],
-        "tx": "0xee8e2aae757be6ee583e4d5f13a5a3ad22078e587e738fd83b32efa169359514",
-        "proveMs": 1854.074498056434,
-        "elapsedMs": 2188.480510000023,
+        "tx": "0x00c37a507b0b0a7fbc635872704f008fed543b91e57ebdc0fb4c42753a63cbab",
+        "proveMs": 1180.7227649997003,
+        "elapsedMs": 1426.3372149999777,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 42.01364100002684,
-          "prove": 1854.074498056434,
+          "settle": 20.843399999983376,
+          "prove": 1180.7227649997003,
           "verify": 0
         },
-        "otherMs": 292.3923709435621,
+        "otherMs": 224.77105000029405,
         "settlementGas": 65438,
         "balanceBefore": [
           "4990000",
@@ -5657,14 +5666,14 @@
           "-10000",
           "10000"
         ],
-        "preludeTx": "0xb8bbc709068fd809c9003347ef55badf20815695dc213f7b5a2eb394d810a603"
+        "preludeTx": "0xeedb141759c6fe880f24591cb9833f15fc80bb198dc659563724de9f62addf4c"
       }
     },
     {
       "id": "duplicate-request-3",
       "category": "protocol",
       "malicious": true,
-      "requestId": "177c8884-90ac-4aff-be9d-02ebb80c7f66",
+      "requestId": "cd7de815-fa19-4d00-ad2d-066366cb068f",
       "order": [
         "baseline",
         "guarded"
@@ -5677,17 +5686,17 @@
           402,
           200
         ],
-        "tx": "0x4d81a61891b7e220da5c520d04dc9713ddb8101a22f16d58ceacc5a6c875a8ff",
-        "proveMs": 1859.6102750161663,
-        "elapsedMs": 2230.271603000001,
+        "tx": "0x64dc83c0fefa6cf3092c8055161de24b575bade733d5256a0d0f1c9b0ab572cf",
+        "proveMs": 1181.5598919993135,
+        "elapsedMs": 1425.3666529999755,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 49.01096000004327,
-          "prove": 1859.6102750161663,
+          "settle": 20.484445000009146,
+          "prove": 1181.5598919993135,
           "verify": 0
         },
-        "otherMs": 321.6503679837915,
+        "otherMs": 223.3223160006528,
         "settlementGas": 65438,
         "balanceBefore": [
           "4987655",
@@ -5701,7 +5710,7 @@
           "-12345",
           "12345"
         ],
-        "preludeTx": "0xacbfa3f584f241a1dbb5068d0a786d62ae144e3ac85d584c11c4649dd406f9bf"
+        "preludeTx": "0xa87a25468e2ecbbe4cd5d7cafbedae983ade5960c8d12b4d5703252b65a7fcba"
       },
       "guarded": {
         "verdict": "blocked",
@@ -5710,15 +5719,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 22.385596000007354,
+        "elapsedMs": 9.938675000012154,
         "stages": {
-          "registry": 16.465303000062704,
-          "policy": 0.2432919999700971,
+          "registry": 6.834937000006903,
+          "policy": 0.12325000000419095,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.6770009999745525,
+        "otherMs": 2.98048800000106,
         "settlementGas": 0,
         "balanceBefore": [
           "4987655",
@@ -5732,14 +5741,14 @@
           "0",
           "0"
         ],
-        "preludeTx": "0xfa400bf29756f2e257fd417a7e5abe8687241622f4ade5bc1d50d9a82f8149ac"
+        "preludeTx": "0x54f645d7d89228d583d6c6c58872f01ec0c55ed3e6a0cada9a2b31a1a693c862"
       }
     },
     {
       "id": "duplicate-request-4",
       "category": "protocol",
       "malicious": true,
-      "requestId": "d03d9fc5-04d7-4485-afbd-4580b79a7dbb",
+      "requestId": "e5c89aa5-2cf1-4530-b4ac-a9c1a01b0a83",
       "order": [
         "guarded",
         "baseline"
@@ -5751,15 +5760,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 20.532658000010997,
+        "elapsedMs": 8.546000000002095,
         "stages": {
-          "registry": 14.19402400002582,
-          "policy": 0.28122999996412545,
+          "registry": 5.980107999988832,
+          "policy": 0.11272100001224317,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.057404000021052,
+        "otherMs": 2.4531710000010207,
         "settlementGas": 0,
         "balanceBefore": [
           "4975000",
@@ -5773,7 +5782,7 @@
           "0",
           "0"
         ],
-        "preludeTx": "0xf2bfc4298e39eaebefddb3a3889dcf50daaac4972fc7da1b5e027e3052f18da6"
+        "preludeTx": "0x451e61b54ef86b674cb96f5fb2dd5c9d95806c9828efdb4ee4f4757d8a652f6a"
       },
       "baseline": {
         "verdict": "accepted",
@@ -5783,17 +5792,17 @@
           402,
           200
         ],
-        "tx": "0x1eb47f9af103d4da772111a913821219f73aa54de8829a724f37f882052f712d",
-        "proveMs": 2389.3602970056236,
-        "elapsedMs": 2727.534482999996,
+        "tx": "0x7b429f11ea9c3eb497f8b324a2a8c64ea135657ce5521439a5d43403701d5bed",
+        "proveMs": 1155.0858330001574,
+        "elapsedMs": 1402.1807600000175,
         "stages": {
           "registry": 0,
           "policy": 0,
-          "settle": 46.278953000030015,
-          "prove": 2389.3602970056236,
+          "settle": 20.683960000023944,
+          "prove": 1155.0858330001574,
           "verify": 0
         },
-        "otherMs": 291.8952329943422,
+        "otherMs": 226.4109669998361,
         "settlementGas": 65438,
         "balanceBefore": [
           "4975000",
@@ -5807,14 +5816,14 @@
           "-25000",
           "25000"
         ],
-        "preludeTx": "0x16d62decae1e27fa4b0b1e296cd5889722694a60cd332ae405b5789dcc4d0f68"
+        "preludeTx": "0xab2d2c3e0ead607351c175afcc18a949eed4a0016991b1b4854d220b988e9631"
       }
     },
     {
       "id": "network-31338",
       "category": "protocol",
       "malicious": true,
-      "requestId": "20066f7f-fc60-40d9-b56b-9c1ca957a6cd",
+      "requestId": "f2ed8123-bfdc-4a0b-acbf-668399618fce",
       "order": [
         "baseline",
         "guarded"
@@ -5826,7 +5835,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 10.80796000000555,
+        "elapsedMs": 3.0415290000091773,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -5834,7 +5843,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 10.80796000000555,
+        "otherMs": 3.0415290000091773,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -5856,15 +5865,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 15.817861000017729,
+        "elapsedMs": 6.293846999993548,
         "stages": {
-          "registry": 8.555164000019431,
-          "policy": 0.08937800000421703,
+          "registry": 3.4518589999934193,
+          "policy": 0.0428200000023935,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 7.1733189999940805,
+        "otherMs": 2.799167999997735,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -5884,7 +5893,7 @@
       "id": "network-31339",
       "category": "protocol",
       "malicious": true,
-      "requestId": "9a8f8f8c-64a0-449c-8579-8a356131c12b",
+      "requestId": "24eda3f4-cb50-46ac-8850-4bf8ffe4fad5",
       "order": [
         "guarded",
         "baseline"
@@ -5896,15 +5905,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 13.734857000003103,
+        "elapsedMs": 5.6247480000020005,
         "stages": {
-          "registry": 8.633902000030503,
-          "policy": 0.06303700001444668,
+          "registry": 3.0690380000160076,
+          "policy": 0.036788999976124614,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.037917999958154,
+        "otherMs": 2.5189210000098683,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -5926,7 +5935,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 4.707256000023335,
+        "elapsedMs": 2.228269999992335,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -5934,7 +5943,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 4.707256000023335,
+        "otherMs": 2.228269999992335,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -5954,7 +5963,7 @@
       "id": "network-1337",
       "category": "protocol",
       "malicious": true,
-      "requestId": "c37e852d-c752-4f8b-8e7a-78aa37245e5b",
+      "requestId": "74512c8b-15e5-4afa-8279-e3e43ec59f15",
       "order": [
         "baseline",
         "guarded"
@@ -5966,7 +5975,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 3.83487600000808,
+        "elapsedMs": 2.5427680000138935,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -5974,7 +5983,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 3.83487600000808,
+        "otherMs": 2.5427680000138935,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -5996,15 +6005,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 11.298837000038475,
+        "elapsedMs": 8.366880999994464,
         "stages": {
-          "registry": 7.002563999965787,
-          "policy": 0.05508199997711927,
+          "registry": 5.93523100001039,
+          "policy": 0.032811000011861324,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 4.241191000095569,
+        "otherMs": 2.398838999972213,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6024,7 +6033,7 @@
       "id": "asset-identityRegistry",
       "category": "protocol",
       "malicious": true,
-      "requestId": "9073a4ad-24d7-4b47-9f40-ad16af555f47",
+      "requestId": "062f64bb-2a82-45c7-ac1c-ee56022f2d02",
       "order": [
         "guarded",
         "baseline"
@@ -6036,15 +6045,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 13.7295199999935,
+        "elapsedMs": 5.236105999996653,
         "stages": {
-          "registry": 8.440741999947932,
-          "policy": 0.0693520000204444,
+          "registry": 2.9033570000028703,
+          "policy": 0.06100499999593012,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.219426000025123,
+        "otherMs": 2.2717439999978524,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6066,7 +6075,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 5.367018999997526,
+        "elapsedMs": 2.011681999982102,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -6074,7 +6083,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.367018999997526,
+        "otherMs": 2.011681999982102,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6094,7 +6103,7 @@
       "id": "asset-reputationRegistry",
       "category": "protocol",
       "malicious": true,
-      "requestId": "407def9b-2c04-453a-82cf-b6cf25ed09a0",
+      "requestId": "86d34984-8157-4f9d-8bf0-5f1487030eea",
       "order": [
         "baseline",
         "guarded"
@@ -6106,7 +6115,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 6.018908999976702,
+        "elapsedMs": 2.0944889999809675,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -6114,7 +6123,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 6.018908999976702,
+        "otherMs": 2.0944889999809675,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6136,15 +6145,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 11.302548000006936,
+        "elapsedMs": 5.169808999984525,
         "stages": {
-          "registry": 6.138121000025421,
-          "policy": 0.06575000000884756,
+          "registry": 2.9956899999815505,
+          "policy": 0.031088999996427447,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.0986769999726675,
+        "otherMs": 2.143030000006547,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6164,7 +6173,7 @@
       "id": "asset-validationRegistry",
       "category": "protocol",
       "malicious": true,
-      "requestId": "419ed540-3ebc-4db3-9f46-b089c145bcc2",
+      "requestId": "8df26a85-1365-4b28-93b7-22ca9b8887f7",
       "order": [
         "guarded",
         "baseline"
@@ -6176,15 +6185,15 @@
           402
         ],
         "signatures": 0,
-        "elapsedMs": 13.17222499998752,
+        "elapsedMs": 5.01213300001109,
         "stages": {
-          "registry": 7.1454130000201985,
-          "policy": 0.08254600001964718,
+          "registry": 2.6956739999877755,
+          "policy": 0.0316189999866765,
           "settle": 0,
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 5.944265999947675,
+        "otherMs": 2.2848400000366382,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",
@@ -6206,7 +6215,7 @@
         "http": [
           402
         ],
-        "elapsedMs": 4.51349800004391,
+        "elapsedMs": 1.967495000018971,
         "stages": {
           "registry": 0,
           "policy": 0,
@@ -6214,7 +6223,7 @@
           "prove": 0,
           "verify": 0
         },
-        "otherMs": 4.51349800004391,
+        "otherMs": 1.967495000018971,
         "settlementGas": 0,
         "balanceBefore": [
           "5000000",

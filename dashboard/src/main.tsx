@@ -15,7 +15,21 @@ const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const units = (micro: string) => (Number(micro) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
 const verdict = (valid?: boolean) => valid === undefined ? "Not reached" : valid ? "Valid" : "Invalid";
 
-function Receipt({ row }: { row: Decision }) {
+function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState("");
+  async function reconcile() {
+    setChecking(true);
+    try {
+      const response = await fetch("/api/decisions/" + row.id + "/reconcile", { method: "POST" });
+      if (!response.ok) throw new Error();
+      const updated: Decision = await response.json();
+      setMessage(updated.settlementTx ? "" : "No matching receipt yet. No new payment was sent.");
+      refresh();
+    } catch {
+      setMessage("Could not confirm payment. No new payment was sent.");
+    } finally { setChecking(false); }
+  }
   return <details className={"receipt " + row.status}>
     <summary>
       <span className="receipt-main"><span className="receipt-name">{scenarios[row.scenario]}</span><code>{row.rule}</code></span>
@@ -23,6 +37,10 @@ function Receipt({ row }: { row: Decision }) {
       <time dateTime={row.time}>{timeFormat.format(new Date(row.time))}</time>
     </summary>
     <div className="receipt-body">
+      {row.status === "error" && !row.settlementTx && <div className="recovery">
+        <button type="button" disabled={checking} onClick={reconcile}>{checking ? "Checking…" : "Check payment"}</button>
+        <span aria-live="polite">{message || "Look up the original authorization without paying again."}</span>
+      </div>}
       <dl className="fields">
         <div><dt>Agent</dt><dd>#{row.agentId}</dd></div>
         <div><dt>Gateway HTTP</dt><dd>{row.http.join(" → ") || "No response"}</dd></div>
@@ -69,7 +87,8 @@ function App() {
   async function run(scenario: ScenarioName) {
     setPending(scenario); setNotice("");
     try {
-      const response = await fetch("/api/scenarios", { method: "POST", headers: { "Content-Type": "application/json" },
+      const response = await fetch("/api/scenarios", { method: "POST", headers: {
+        "Content-Type": "application/json", "X-Request-Id": crypto.randomUUID() },
         body: JSON.stringify({ scenario }) });
       if (response.status === 409) throw new Error("Another request is running. Check the decision log.");
       if (!response.ok && response.status !== 502) throw new Error("Request did not complete. Check the decision log and the local services.");
@@ -115,7 +134,8 @@ function App() {
         </aside>
       </div>
       <section id="activity" className="section"><div className="section-title"><h2>Decision log</h2><span>Latest 100 requests</span></div>
-        <div className="log">{rows?.length ? rows.map(row => <Receipt key={row.id} row={row}/>) :
+        <div className="log">{rows?.length ? rows.map(row => <Receipt key={row.id} row={row}
+          refresh={() => { setNotice(""); refresh(value => value + 1); }}/>) :
           <p className="empty">{state ? "Run a local request to inspect its rule, HTTP exchange and receipts." : "Waiting for the local decision log."}</p>}</div>
       </section>
       <section id="agents" className="section"><div className="section-title"><h2>Agent registry</h2><span>ERC-8004 · {state ? "block " + state.block : "awaiting block"}</span></div>

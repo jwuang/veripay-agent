@@ -18,16 +18,18 @@ function deny(reason: PolicyRejection): PolicyDecision {
   return { allowed: false, reason };
 }
 
+type Ledger = Pick<SpendLedger, "reserve" | "bindNonce">;
+
 export class PolicyEngine {
   private readonly policy: PolicyConfig;
   private readonly singleCap: bigint;
   private readonly hourlyCap: bigint;
   private readonly dailyCap: bigint;
-  private readonly ledger: SpendLedger;
+  private readonly ledger: Ledger;
   private readonly lookupReputation?: ReputationLookup;
   private readonly trustedUnratedRecipient?: Address;
 
-  constructor(config: unknown, options: { ledger?: SpendLedger; lookupReputation?: ReputationLookup; trustedUnratedRecipient?: Address } = {}) {
+  constructor(config: unknown, options: { ledger?: Ledger; lookupReputation?: ReputationLookup; trustedUnratedRecipient?: Address } = {}) {
     this.policy = PolicyConfigSchema.parse(config);
     this.singleCap = microUsdc(this.policy.maxSingleRequestUsd);
     this.hourlyCap = microUsdc(this.policy.maxHourlySpendUsd);

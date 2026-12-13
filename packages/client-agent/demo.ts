@@ -93,6 +93,22 @@ try {
     }
     const summary = await reputation();
     assert.deepEqual(summary, [ratings, totalScore / ratings]);
+    if (result.status !== "blocked") {
+      const reopened = await createAgent(runtime, agent.payer, { maxHourlySpendUsd: 0.01 });
+      const record = reopened.payment(result.payment.requestId);
+      assert.equal(record?.status, result.status.toUpperCase());
+      assert.equal(record?.settlementTx, result.payment.txHash);
+      assert.equal(record?.feedbackTx, evidence.feedbackTx);
+      if (label === "happy") {
+        const replay = await reopened.run(req, undefined, result.payment.requestId);
+        assert.deepEqual(replay.result, { status: "blocked", reason: "REQUEST_REPLAY" });
+        const excess = await reopened.run(req);
+        assert.deepEqual(excess.result, { status: "blocked", reason: "HOURLY_BUDGET_EXCEEDED" });
+        assert.equal(replay.evidence.signatures + excess.evidence.signatures, 0);
+        assert.deepEqual(await Promise.all([balance(agent.payer), balance(owner)]), after);
+        assert.deepEqual(await reputation(), summary);
+      }
+    }
     console.log(JSON.stringify({ scenario: label, status: result.status,
       reason: result.status === "accepted" ? "verified" : result.reason, ...evidence, facilitatorCalls, elapsedMs,
       buyerBefore: String(before[0]), buyerAfter: String(after[0]), providerBefore: String(before[1]), providerAfter: String(after[1]),

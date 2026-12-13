@@ -42,7 +42,7 @@ PY
 
 ## 回到开头的 502
 
-读 [网关的执行顺序](../packages/server-gateway/src/server.ts#L55-L78)，再看 [付款回执核对](../packages/client-agent/src/agent.ts#L82-L94)。如果服务在收款后中断，客户端确认过链上转账就显示 `Paid · incomplete`。如果只有响应正文里的哈希，界面保留 `Unconfirmed`。这两种情况下都先查账，直接重新下单可能再次付款。
+读 [网关的执行顺序](../packages/server-gateway/src/server.ts#L55-L78)，再看 [付款回执核对](../packages/client-agent/src/agent.ts#L68-L83)。如果服务在收款后中断，客户端确认过链上转账就显示 `Paid · incomplete`。如果只有响应正文里的哈希，界面保留 `Unconfirmed`。可展开未确认记录并选择 `Check payment` 对账。直接用新 ID 下单仍可能再次付款。
 
 **自测**　把代码中的 `row["guarded"]` 改成 `row["baseline"]`，比较同一笔超额报价。基线客户端签了几次，花了多少？观察它如何处理另外三个异常响应。缺少验证字段时 Python 打印 `None`，表示这份记录里没有该项结果。
 

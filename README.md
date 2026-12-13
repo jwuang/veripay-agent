@@ -81,7 +81,7 @@ bash scripts/audit_honesty.sh
 
 ## Prerequisites
 
-- Node.js 20 or newer and pnpm 9 or newer.
+- Node.js 22.13 or newer (built-in SQLite) and pnpm 9 or newer.
 - uv and CPython 3.11. Run `uv python install 3.11` if that interpreter is missing.
 - Foundry with `forge`, `anvil`, and `cast` on `PATH`.
 
@@ -123,8 +123,8 @@ pnpm -r --if-present run typecheck
 
 - `@veripay/shared` validates risk requests and responses, policy configuration, and the fields of an x402 v2 quote needed by the payment policy. Shape validation does not verify a zk proof.
 - `PolicyEngine.evaluate(quote, { requestId, nonce })` takes a stable, client-generated UUID and an optional authorization nonce. Reuse the request ID on retries. The engine validates the quote and reserves allowed amounts in integer micro-USDC before returning approval. It only approves the returned quote, not unvalidated fields from the server. Required reputation checks use an injected registry lookup and deny on failure.
-- `pnpm run bench:ledger` measures only local budget reservations at 1,000, 5,000 and 10,000 requests. Each batch uses a fresh ledger. Both windows retain all entries, and the script reports five timings and their median. Each window keeps a running total and advances past expired entries, making reservation work amortized O(1).
-- Keep one `SpendLedger` per wallet in the process. An approval counts against the hourly and daily windows even if no payment settles. Replay IDs remain recorded for the lifetime of that ledger. This phase does not persist state across restarts or coordinate multiple processes.
+- `pnpm run bench:ledger` measures only in-memory reservations, not SQLite or payment latency, at 1,000, 5,000 and 10,000 requests. Each batch uses a fresh ledger. Both windows retain all entries, and the script reports five timings and their median. Each window keeps a running total and advances past expired entries, making reservation work amortized O(1).
+- `PolicyEngine` defaults to an in-memory `SpendLedger`. The client agent injects a persistent `SqliteLedger` for same-host coordination. Approvals count against both windows even if no payment settles. See [payment recovery](#payment-recovery).
 - `PromptFirewall.inspect(text)` checks one untrusted field at a time. Its text rules inspect one layer of contiguous Base64 candidates, including Unicode formatting characters in decoded UTF-8 text. A flagged field is replaced with an empty string. A field that passes is still untrusted data and cannot grant payment authority.
 
 The [Phase 1 guide](learning/phase-1-guide.md) traces a payment decision and includes experiments with the spending cap and text quarantine.
@@ -229,16 +229,16 @@ The demo starts a fresh loopback Anvil and FastAPI, deploys in a temporary direc
 | Changed proof byte | Payment settles, both verifiers reject, score 0 and the client persists a denylist entry |
 | Flagged advisory text | Payment settles, both verifiers accept the proof, the firewall quarantines the response, score 0 |
 
-The gateway uses the x402 v2 `upfront` flow. It verifies the authorization through the facilitator, settles it, and then requests inference. A paid response failure can therefore leave the transfer mined. A third wallet makes an independent verified purchase. The two negative cases each reopen their buyer and confirm that the denylist prevents a second signature. When the average falls to 50, the independent buyer is blocked by its 60-point reputation threshold. On a new local deployment, the client permits its explicitly configured registered recipient to receive its first review. The spending windows and request replay ledger are scoped to one agent instance. The local denylist survives restarts.
+The gateway uses the x402 v2 `upfront` flow. It verifies the authorization through the facilitator, settles it, and then requests inference. A paid response failure can therefore leave the transfer mined. A third wallet makes an independent verified purchase. The two negative cases each reopen their buyer and confirm that the denylist prevents a second signature. When the average falls to 50, the independent buyer is blocked by its 60-point reputation threshold. On a new local deployment, the client permits its explicitly configured registered recipient to receive its first review. The client shares spending windows and replay records across processes using the same ledger directory, network, asset and payer. The local denylist survives restarts.
 
 If a request fails, check the inspector before paying again. In the upfront flow a gateway 502 can follow a successful transfer. The client checks the x402 receipt against the token's `Transfer` and `AuthorizationUsed` logs, including the signed nonce.
 
 | Inspector | What the client knows | Next step |
 | --- | --- | --- |
 | Paid · incomplete (`SETTLED_INCOMPLETE`) | A transfer is confirmed. Inference, verification or feedback did not finish. | Inspect the transaction hash, amount and Gas. A new purchase can charge again. |
-| Incomplete (`REQUEST_INCOMPLETE`) | The client could not confirm payment. A hash in the response body alone is insufficient. | Reconcile the wallet and token events before retrying. |
+| Incomplete (`REQUEST_INCOMPLETE`) | The client could not confirm payment. A hash in the response body alone is insufficient. | Expand the receipt and select **Check payment**. This never signs a new authorization. |
 
-The CLI writes confirmed, incomplete charges as JSON to stderr and exits 1. A service outage alone does not trigger negative feedback or a denylist entry. Run `pnpm run dashboard:e2e` after the dashboard build to exercise both outages and a missing receipt on Anvil.
+The CLI prints the request ID to stderr before purchase. It reports confirmed incomplete charges on stderr and exits 1. A service outage alone does not trigger negative feedback or a denylist entry. Run `pnpm run dashboard:e2e` after the dashboard build to exercise both outages and a missing receipt on Anvil.
 
 For a persistent local development chain, follow Phase 3 to deploy and start the Phase 2 FastAPI service. With Anvil defaults, account 0 owns the token, account 1 buys, and account 2 relays. From the repo root, mint 0.10 MockUSDC for the buyer on that local chain.
 
@@ -259,6 +259,23 @@ pnpm --filter @veripay/client-agent start
 ```
 
 The CLI accepts an optional JSON risk request and an optional local `--scenario=overcharge|fake_proof|prompt_injection` argument. A blocked or rejected request exits 2. Set `LOCAL_FAULTS=1` when starting the local gateway to enable the `attack` query parameter or `x-veripay-fault` header. The demo creates its own short-lived state. For configuration and a packet-by-packet walkthrough, see the [environment example](.env.example) and [Phase 4 guide](learning/phase-4-guide.md).
+
+## Payment recovery
+
+Use the persistent Phase 4 local stack above, not the disposable demo. Save a UUID **before** starting a purchase. A fresh ID authorizes a new purchase; a retry must reuse the original ID.
+
+```sh
+id=$(node -p 'crypto.randomUUID()')
+pnpm --filter @veripay/client-agent start --request-id "$id"
+pnpm --filter @veripay/client-agent start --history
+pnpm --filter @veripay/client-agent start --recover "$id"
+```
+
+- Retrying a recorded ID returns `REQUEST_REPLAY` (exit 2) with its ledger record, not a new result. The CLI attempts reconciliation if the payment is unconfirmed. Do not use an old ID for a different order.
+- `--recover` never signs, pays, rates or requests another inference. It searches up to 2,000 blocks from the signing checkpoint for the payer and nonce. If needed, append `--tx 0x...` with the original transaction hash. The receipt must match the token, payer, payee, amount and nonce. A recovered transfer is not a refund or proof of delivery.
+- `--history` lists the latest 100 reservations for the configured wallet. `RESERVED` and `UNCONFIRMED` do not establish payment. Only `SETTLED_INCOMPLETE`, `ACCEPTED` and `REJECTED` have a confirmed charge. No signing keys, signed authorizations, model inputs or predictions are stored in the ledger.
+- The default directory is `.veripay/ledger`. All processes for a wallet must use the same local filesystem and absolute `VERIPAY_LEDGER_DIR` override, if set. Back it up privately. Changing or deleting it loses local replay protection. Reservations lapse from the one-hour and 24-hour budgets but IDs and nonces are retained. Database errors stop the purchase rather than falling back to memory. Use a fresh directory for an unrelated Anvil chain reset.
+- The demo and dashboard launcher use disposable ledgers. Each benchmark case has isolated storage. The inspector accepts a UUIDv4 `X-Request-Id` on scenario POSTs; identical retries in its 100-row session return the original decision. [中文实验指南](learning/phase-8-guide.md)
 
 ## Reproduce the Phase 5 CPU benchmarks
 

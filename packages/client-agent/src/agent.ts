@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { keccak256, parseEventLogs, stringToHex, toFunctionSelector, type Address, type Hash } from "viem";
-import { guardedX402Fetch, PolicyEngine, type PaidContext } from "@veripay/guardrail";
-import { type RiskRequest, type RiskResponse } from "@veripay/shared";
+import { guardedX402Fetch, PolicyEngine, SqliteLedger, type PaidContext } from "@veripay/guardrail";
+import { Bytes32Schema, type RiskRequest, type RiskResponse } from "@veripay/shared";
 import { hookAbi, identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
 import { chainReader, chainWallet, repoRoot, type Runtime } from "@veripay/shared/runtime";
 
@@ -35,6 +35,8 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
   const payer = wallet.account.address;
   const provider = runtime.manifest;
   const id = BigInt(provider.providerAgentId);
+  const ledger = new SqliteLedger(process.env.VERIPAY_LEDGER_DIR || join(repoRoot, ".veripay", "ledger"),
+    { network: runtime.network, asset: runtime.asset, payer, payTo: provider.providerWallet });
   const denied = join(process.env.DENYLIST_DIR || join(repoRoot, ".cache", "denylist"),
     runtime.network.replace(":", "-"), provider.identityRegistry, payer.toLowerCase(), provider.providerWallet);
   async function discover(recipient: Address) {
@@ -51,7 +53,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
     minReputationScore: Number(process.env.MIN_REPUTATION_SCORE || 60),
     maxSingleRequestUsd: 0.05, maxHourlySpendUsd: options.maxHourlySpendUsd ?? 0.5, maxDailySpendUsd: 2,
     requireZkVerification: true, enablePromptFirewall: true,
-  }, { trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : undefined, lookupReputation: async (_network, recipient) => {
+  }, { ledger, trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : undefined, lookupReputation: async (_network, recipient) => {
     const start = performance.now();
     const found = await discover(recipient);
     options.observe?.("policyLookup", performance.now() - start);
@@ -63,8 +65,48 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
     if (receipt.status !== "success") throw new Error("On-chain transaction reverted: " + hash);
     return receipt;
   }
+  async function reconcile(requestId: string, hash: Hash) {
+    const record = ledger.get(requestId);
+    if (!record?.nonce || !record.fromBlock) throw new Error("No signed attempt to reconcile");
+    const receipt = await mined(hash);
+    const logs = receipt.logs.filter(log => log.address.toLowerCase() === runtime.asset);
+    const transfers = parseEventLogs({ abi: tokenAbi, logs, eventName: "Transfer" }).filter(({ args }) =>
+      args.from.toLowerCase() === payer.toLowerCase() && args.to.toLowerCase() === record.payTo &&
+      args.value === BigInt(record.amount));
+    const used = parseEventLogs({ abi: tokenAbi, logs, eventName: "AuthorizationUsed" }).filter(({ args }) =>
+      args.authorizer.toLowerCase() === payer.toLowerCase() && args.nonce === record.nonce);
+    if (receipt.blockNumber < BigInt(record.fromBlock) || transfers.length !== 1 || used.length !== 1) {
+      throw new Error("Settlement did not consume this authorized transfer");
+    }
+    ledger.confirm(requestId, record.nonce, hash, Number(receipt.gasUsed));
+    return Number(receipt.gasUsed);
+  }
   return {
     payer,
+    history: () => ledger.history(),
+    payment: (requestId: string) => ledger.get(requestId),
+    async recover(requestId: string, transaction?: Hash) {
+      const record = ledger.get(requestId);
+      if (!record) throw new Error("Unknown payment request");
+      if (record.settlementTx && transaction && record.settlementTx !== transaction) {
+        throw new Error("Different transaction already recorded");
+      }
+      if (record.status !== "UNCONFIRMED" || !record.nonce || record.fromBlock === null) return record;
+      let hash = transaction && Bytes32Schema.parse(transaction);
+      if (!hash) {
+        const fromBlock = BigInt(record.fromBlock);
+        const head = await reader.getBlockNumber({ cacheTime: 0 });
+        if (head < fromBlock) throw new Error("Chain head is behind the signing block");
+        const matches = await reader.getContractEvents({ address: runtime.asset, abi: tokenAbi,
+          eventName: "AuthorizationUsed", args: { authorizer: payer, nonce: record.nonce }, strict: true,
+          fromBlock, toBlock: head > fromBlock + 1999n ? fromBlock + 1999n : head });
+        if (!matches.length) return record;
+        if (matches.length !== 1) throw new Error("Ambiguous authorization receipts");
+        hash = matches[0].transactionHash;
+      }
+      await reconcile(requestId, hash);
+      return ledger.get(requestId)!;
+    },
     async run(request: RiskRequest, scenario?: Scenario, requestId: string = randomUUID()) {
       const evidence: Evidence = { http: [], signatures: 0 };
       const discoveryStart = performance.now();
@@ -81,15 +123,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
 
       let charge: ConfirmedCharge | undefined;
       async function confirmSettlement(payment: PaidContext) {
-        const receipt = await mined(payment.txHash);
-        const logs = receipt.logs.filter((log) => log.address.toLowerCase() === runtime.asset);
-        const transfers = parseEventLogs({ abi: tokenAbi, logs, eventName: "Transfer" }).filter(({ args }) =>
-          args.from.toLowerCase() === payer.toLowerCase() && args.to.toLowerCase() === payment.quote.payTo &&
-          args.value === BigInt(payment.quote.amount));
-        const used = parseEventLogs({ abi: tokenAbi, logs, eventName: "AuthorizationUsed" }).filter(({ args }) =>
-          args.authorizer.toLowerCase() === payer.toLowerCase() && args.nonce === payment.nonce);
-        if (transfers.length !== 1 || used.length !== 1) throw new Error("Settlement did not consume this authorized transfer");
-        evidence.settlementGas = Number(receipt.gasUsed);
+        evidence.settlementGas = await reconcile(payment.requestId, payment.txHash);
         charge = { requestId: payment.requestId, amount: payment.quote.amount, settlementTx: payment.txHash };
       }
 
@@ -133,6 +167,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
         const result = await guardedX402Fetch(url.href, request, {
           policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
           signer: { address: payer, signTypedData: async (message) => {
+            ledger.startSigning(requestId, await reader.getBlockNumber({ cacheTime: 0 }));
             const signed = await wallet.signTypedData(message as Parameters<typeof wallet.signTypedData>[0]);
             evidence.signatures++;
             return signed;
@@ -154,6 +189,8 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
           const receipt = await mined(feedback);
           evidence.feedbackGas = Number(receipt.gasUsed);
           evidence.feedbackTx = feedback;
+          ledger.finish(requestId, result.payment.txHash, positive ? "ACCEPTED" : "REJECTED",
+            result.status === "accepted" ? "VERIFIED" : result.reason, feedback);
         }
         return { result, evidence };
       } catch (error) {

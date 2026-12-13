@@ -8,6 +8,7 @@ import { parseEventLogs, type Address } from "viem";
 import { createAgent, exampleFeatures, SettledRequestError, type Evidence } from "@veripay/client-agent";
 import { createFacilitator } from "@veripay/local-facilitator";
 import { createGateway } from "@veripay/server-gateway";
+import { RequestIdSchema } from "@veripay/shared";
 import { identityAbi, reputationAbi, tokenAbi } from "@veripay/shared/chain";
 import { chainReader, chainWallet, readRuntime, repoRoot, type Runtime } from "@veripay/shared/runtime";
 import { scenarios, type Decision, type ScenarioName, type State } from "../src/types.js";
@@ -101,15 +102,40 @@ export async function startInspector(port: number) {
     });
     app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
     app.get("/api/state", async (_req, res) => { res.json(await snapshot()); });
+    app.post("/api/decisions/:id/reconcile", async (req, res) => {
+      const row = decisions.find(item => item.id === req.params.id);
+      if (!row || row.status !== "error") {
+        res.status(404).json({ error: "No incomplete request in this session" }); return;
+      }
+      const { agent } = routes[row.scenario];
+      try {
+        const record = await agent.recover(row.id);
+        if (record.settlementTx) {
+          Object.assign(row, { rule: "SETTLED_INCOMPLETE", settlementTx: record.settlementTx,
+            settlementGas: record.settlementGas, amount: record.amount });
+        }
+        res.json(row);
+      } catch {
+        res.status(502).json({ error: "Cannot confirm this request. No new payment was sent." });
+      }
+    });
     app.post("/api/scenarios", express.json({ limit: "1kb" }), async (req, res) => {
       const name: unknown = req.body?.scenario;
       if (typeof name !== "string" || !Object.hasOwn(scenarios, name) || Object.keys(req.body).length !== 1) {
         res.status(400).json({ error: "Select one of the four local scenarios" }); return;
       }
+      const parsed = RequestIdSchema.safeParse(req.get("x-request-id") ?? randomUUID());
+      if (!parsed.success) { res.status(400).json({ error: "Invalid request ID" }); return; }
+      const requestId = parsed.data.toLowerCase();
+      const previous = decisions.find(row => row.id === requestId);
+      if (previous) {
+        if (previous.scenario !== name) { res.status(409).json({ error: "Request ID already in use" }); return; }
+        res.status(previous.status === "error" ? 502 : 200).json(previous);
+        return;
+      }
       if (running) { res.status(409).json({ error: "A request is already running" }); return; }
       running = name as ScenarioName;
       const { agent, id } = routes[running];
-      const requestId = randomUUID();
       const http: number[] = [];
       trace = { id: requestId, http };
       const started = performance.now();

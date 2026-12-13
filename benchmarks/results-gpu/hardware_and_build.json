@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-12-09T23:41:00+08:00",
+  "baseGitCommit": "29012dab9ab0e78015db8b7eb8da979ab902bf37f7de7d8ae877423d5d07397e",
+  "status": "blocked_on_icicle_license_server",
+  "host": {
+    "os": "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64",
+    "cpu": "AMD Ryzen 9 7945HX with Radeon Graphics (16 cores / 32 threads)",
+    "rayonNumThreads": 4,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vramMiB": 8188,
+    "nvidiaSmiVersion": "620.70.03",
+    "kmdVersion": "621.14",
+    "cudaUmdVersion": "13.5",
+    "python": "3.11.18",
+    "rustToolchain": "rustc 1.100.1 (with RUSTC_BOOTSTRAP=1)",
+    "gcc": "16.2.1 20260810"
+  },
+  "cudaRuntimeAndProfiler": {
+    "nvidiaCudaRuntimeCu12": "12.9.79",
+    "nvidiaCudaCuptiCu12": "12.9.79",
+    "cuptiTracerVerified": true,
+    "cuptiTracerSample": {
+      "vramTotalMb": 8585.216,
+      "vramPeakUsedMb": 1157.103616,
+      "idleKernelCount": 0
+    }
+  },
+  "ezkl": {
+    "tag": "v23.0.5",
+    "sourceCommit": "534ff3e6c13d4c2c1aca2358910d62dac466d3cc",
+    "features": ["python-bindings", "gpu-accelerated"],
+    "patchFile": "benchmarks/results-gpu/ezkl_v23.0.5_python_gpu_init.patch",
+    "patchSha256": "5d2375d9e25cb6067aac4ebef7ec48f93f3419f1945c86ffd99c241b365cd88c",
+    "wheelPath": ".cache/wheels/ezkl-23.0.5-cp37-abi3-linux_x86_64.whl",
+    "wheelSha256": "6cf4eb4b7786258606158af3513f9964bda9e24174b33d0a2aee4af5800c74c2",
+    "gpuVenv": ".cache/ezkl-gpu-venv"
+  },
+  "icicleBackendsTested": [
+    {
+      "name": "zkonduit/halo2 prebuilt CUDA backend (ac/conditional-compilation-icicle2)",
+      "icicleVersion": "3.7.0",
+      "dir": ".cache/icicle-backend/icicle/backend",
+      "filesSha256": {
+        "libicicle_backend_cuda_curve_bn254.so": "e8323cbaa116930c18c4093d9e6828927df90caf93f18c67da0e9134ba610905",
+        "libicicle_backend_cuda_device.so": "b2ac1c5098540d97d457a0c4cf5cb1b65dbb03d19d23f033c8f69f4149c154e3",
+        "libicicle_backend_cuda_field_bn254.so": "89ac81b74a706c954a3a727b595616750486b12e27f1b8444c13b9ecc74f088a",
+        "libicicle_backend_cuda_hash.so": "18c836e6803a0ae0e0e9697407c6e003847c2b33079a30ddad04fcc84b7550d4"
+      },
+      "checkoutError": "License checkout failed: Communications error with license server (-17) / Timeout on read() (comm: -13)"
+    },
+    {
+      "name": "moonmath-ai/icicle official v3.7.0 ubuntu22-cuda122 release",
+      "icicleVersion": "3.7.0",
+      "archive": ".cache/icicle-v3.7.0-moonmath/icicle.tar.gz",
+      "archiveSha256": "26e38da57cf10e77f432d09808fd0a80f2b611d67cf830bea5e3acfa4663bb91",
+      "dir": ".cache/icicle-v3.7.0-bn254",
+      "filesSha256": {
+        "libicicle_backend_cuda_curve_bn254.so": "15033605bc849c05ecd3adafb8ad8a336336dd6463624b4fd364e78801bfacea",
+        "libicicle_backend_cuda_device.so": "873e8b8102c424370bf688dee3c2a8400eda8a0b043a43aaf14c4e052a840994",
+        "libicicle_backend_cuda_field_bn254.so": "dd1a5a2e91a83744cae6fecf98db3342258c1dc94d7654a6342ae37241e6cdc7",
+        "libicicle_backend_cuda_hash.so": "5cf6c8e923eb9fb60d1a68e2eb9a1441660159ade5f941deb0382d4f38c678cb"
+      },
+      "checkoutError": "License checkout failed: Communications error with license server (-17) / Timeout on read() (comm: -13)"
+    }
+  ],
+  "commandsOnceUnblocked": {
+    "pairedZkmlBench": "RAYON_NUM_THREADS=4 uv run --project zkml-service --locked python benchmarks/run_zkml_bench.py --paired-dir benchmarks/results-gpu --bundle-dir .cache/paired-bundles --gpu-python .cache/ezkl-gpu-venv/bin/python --repeats 5",
+    "securityCpuBench": "env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR RAYON_NUM_THREADS=4 BENCH_RESULTS_DIR=\"$PWD/benchmarks/results-gpu\" BENCH_SECURITY_FILENAME=security_bench_cpu.json python3 scripts/demo_local.py --benchmark --device cpu",
+    "securityGpuBench": "RAYON_NUM_THREADS=4 BENCH_RESULTS_DIR=\"$PWD/benchmarks/results-gpu\" BENCH_SECURITY_FILENAME=security_bench_gpu.json python3 scripts/demo_local.py --benchmark --device gpu --zkml-python \"$PWD/.cache/ezkl-gpu-venv/bin/python\" --cuda-trace-dir \"$PWD/benchmarks/results-gpu/profiler/security\"",
+    "pairedPlots": "uv run --project zkml-service --locked python benchmarks/plot_results.py --paired-dir benchmarks/results-gpu",
+    "pairedCheck": "uv run --project zkml-service --locked python benchmarks/check_results.py --paired-dir benchmarks/results-gpu"
+  }
+}

@@ -134,6 +134,21 @@ class BenchmarkComparison(unittest.TestCase):
         self.results = shutil.copytree(benchmarks / "results", Path(directory) / "results")
         self.command = [sys.executable, str(benchmarks / "check_results.py"), "--compare", str(self.results)]
 
+    def test_model_preflight_and_paired_modes_cannot_fall_through_to_cpu_sweep(self):
+        runner = Path(__file__).resolve().parents[1] / "benchmarks/run_zkml_bench.py"
+        output = self.results.parent / "output"
+        for arguments, message in (
+            (["--check-models", "--paired-dir", str(output)], "not allowed with argument"),
+            (["--devices", "gpu"], "require --paired-dir"),
+            (["--paired-dir", str(output), "--repeats", "0"], "--repeats must be positive"),
+        ):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run([sys.executable, str(runner), *arguments], capture_output=True,
+                                        text=True, timeout=10, env=dict(os.environ, BENCH_RESULTS_DIR=str(output)))
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(output.exists())
+
     def test_reports_all_changed_fingerprints_and_rejects_the_run(self):
         subprocess.run(self.command, check=True, capture_output=True)
         path = self.results / "zkml_bench.csv"

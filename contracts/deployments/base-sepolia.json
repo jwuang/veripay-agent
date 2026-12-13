@@ -1,0 +1,16 @@
+{
+  "chainId": 84532,
+  "identityRegistry": "0x265f5ce65221403e0beecce972f8d770ecc7e5be",
+  "reputationRegistry": "0xa232b343ecb461b71f41192f5eb1abf30f219e90",
+  "halo2Verifier": "0xbe9a8f8f7cede120058bffd702e7a35fe91f4aaf",
+  "validationRegistry": "0x4a880ce4524a2d3fa0116e7c69d954d450e87e00",
+  "zkValidationHook": "0xF09C61fE0477879A52713fF35A833adFd27fBAf9",
+  "providerWallet": "0xa3062D4B26dE74D09E6665dCeb0a92d8cB7226F6",
+  "providerAgentId": 1,
+  "verifierSourceSha256": "15ef3b5686605a83d31027dcabbf02b577d04447e3a526b3ee125ce623faa1b2",
+  "verifierDeploymentTx": "0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c",
+  "verificationTx": "0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e",
+  "requestHash": "0x343b43d5b6b070bd16348a3ee54ec4d19108379c137fc9e528113dc6263e87f9",
+  "gasUsed": "636478",
+  "verifierGas": "480270"
+}

@@ -4,6 +4,8 @@ VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockU
 
 [中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
 
+[Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA proof generation is [blocked on license checkout](BLOCKER.md); no GPU speedup is claimed.
+
 ## Run the payment inspector
 
 Start on Linux or WSL2 with Node, pnpm, Python 3.11 via uv, Foundry and native solc 0.8.28. In a fresh clone, install the pinned Solidity dependencies once. The launcher builds any missing model artifacts and runs the prover, Anvil, facilitator, gateway and inspector locally. The first setup needs internet access to download public ceremony parameters.
@@ -34,24 +36,31 @@ flowchart LR
 
 ## Measured CPU results
 
-Each cell used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per cell on an Intel Core i5-1340P.
+The reference run used an AMD Ryzen 9 7945HX on WSL2, Python 3.11.18, EZKL 23.0.5 and four Rayon threads. Each configuration used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per configuration.
 
 | Model | Resources · prove (ms) | Accuracy · prove (ms) | Resources · receipt Gas | Accuracy · receipt Gas |
 | --- | ---: | ---: | ---: | ---: |
-| Small | 395.72 | 708.51 | 548,929 | 549,018 |
-| Medium | 673.76 | 1,302.60 | 548,982 | 549,047 |
-| Large | 1,687.17 | 2,866.38 | 549,083 | 549,148 |
+| Small | 411.43 | 741.09 | 548,953 | 549,054 |
+| Medium | 626.45 | 1,245.17 | 548,994 | 549,083 |
+| Large | 1,052.25 | 1,864.37 | 549,011 | 549,160 |
 
 | Client | Rejected malicious / 60 | Rejected benign / 20 | F1 |
 | --- | ---: | ---: | ---: |
 | x402 SDK baseline | 6 | 0 | 0.1818 |
 | VeriPay | 60 | 0 | 1.0000 |
 
-VeriPay stopped 30 cases before signing and rejected 30 responses after settlement. The paired end-to-end overhead on the 20 benign purchases was +66.46 ms at p50 and +503.14 ms at p95. GPU timings are pending a same-machine CPU/GPU comparison. [Raw zkML trials](benchmarks/results/zkml_bench.csv) · [Paired client observations](benchmarks/results/security_bench.json) · [GPU protocol](PROGRESS.md#phase-5-定量实验)
+VeriPay stopped 30 cases before signing and rejected 30 responses after settlement. For 20 benign purchases, guarded end-to-end latency was 1,578.81 ms at p50 and 1,601.27 ms at p95. The paired overhead relative to the SDK was +140.10 ms at p50 and +179.75 ms at p95. [Raw zkML trials](benchmarks/results/zkml_bench.csv) · [Paired client observations](benchmarks/results/security_bench.json) · [Local baseline](PROGRESS.md#本机基准验收)
 
 ## Verification and Base Sepolia
 
-For the funded testnet run, the two Basescan links to publish, and deployment of the prover on a GPU host, follow the [中文交接文档](docs/HANDOFF.md).
+**Verified on Base Sepolia (chain 84532).** On 2026-12-13 at 16:01:58 UTC, the registry recorded `valid=true` for agent 1 and the digest of a synthetic EZKL proof packet. This was a public proof verification, not a USDC payment.
+
+| Transaction | Block | Receipt Gas |
+| --- | ---: | ---: |
+| [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) | 71,279,195 | 2,959,031 |
+| [ZkValidationHook proof verification](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) | 71,279,248 | 636,478 |
+
+Run `pnpm run verify:sepolia` after installing JS dependencies to check the [public manifest](contracts/deployments/base-sepolia.json). It reads the two receipts, transaction input, validation events and registry state from the official RPC. The verifier call used 480,270 Gas within the second transaction. No wallet, model download or signing is required. [中文交接文档](docs/HANDOFF.md) · [Phase 7 walkthrough](learning/phase-7-guide.md)
 
 Install the pinned Chromium headless shell once for the browser suite. The full audit builds the production UI, runs real browser purchases, exercises the deployment workflow on a disposable Anvil, and repeats the Phase 5 experiments in a separate directory.
 
@@ -62,7 +71,13 @@ pnpm run dashboard:e2e
 bash scripts/audit_honesty.sh
 ```
 
-**Public testnet verification is pending a funded signer and a live receipt.** After local setup, `pnpm run deploy:sepolia --rehearse` exercises registration, deployment, valid-proof recording and an idempotent retry on a disposable node. For a public verification, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` in the ignored root `.env` and fund the testnet deployer with faucet ETH. A paid USDC demo additionally needs test USDC and a separate client wallet. Run `pnpm run deploy:sepolia` for the public deployment and proof check. It validates chain 84532 and its genesis, waits for confirmed receipts on the official RPC, and reads back the proof verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print the two Basescan transaction links. A retry with the same signer uses the saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
+**Optional: deploy again with your own dedicated test wallet.** Run these from the repository root. A successful new deployment replaces the local manifest; use the read-only command above to check the published result instead.
+
+- `pnpm run deploy:sepolia --rehearse` runs a disposable Anvil deployment, proof check and retry.
+- `pnpm run deploy:sepolia --init-wallet` creates an ignored, owner-only `.env` with a fresh test key and the official RPC. It prints only the public address and refuses to replace an existing configuration. Alternatively, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` yourself.
+- Fund the address with [Base Sepolia test ETH](https://docs.base.org/get-started/get-funds#testnet-base-sepolia), then run `pnpm run deploy:sepolia --check` to read the network, address and balance without signing. No USDC is needed for proof verification.
+
+**Only the command without options broadcasts:** `pnpm run deploy:sepolia`. It checks chain 84532 and compares the block hash at the official RPC's finalized height, waits for confirmations on the official RPC, then reads back the verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print two Basescan links. Retries use the same signer and saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
 
 ## Prerequisites
 
@@ -247,14 +262,15 @@ The CLI accepts an optional JSON risk request and an optional local `--scenario=
 
 ## Reproduce the Phase 5 CPU benchmarks
 
-Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. On a new CPU, run `pnpm run bench:zkml --check-models` first. It retrains all three networks in a temporary directory, checks each ONNX SHA-256 against the published CSV and exits nonzero on a difference. No proof, SRS download or chain is needed for this step. Pass a results directory after `--check-models` to check a separate reference.
+The published baseline is the local Ryzen 9 7945HX run. Acceptance checks repeatability on that machine, not byte-for-byte agreement across CPU architectures. Use the locked Python environment, native solc and the local Phase 4 dependencies. The optional `pnpm run bench:zkml --check-models` preflight retrains all three networks in a temporary directory and checks each ONNX SHA-256 against the published CSV without proving or starting a chain.
 
 The first full sweep downloads the public SRS for each newly selected circuit size. Keep new runs separate from the published evidence. Run the two workloads sequentially for comparable latency measurements.
 
 ```sh
 (
   set -eu
-  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR BENCH_DEVICE BENCH_SECURITY_FILENAME
+  export VERIPAY_PROVER_DEVICE=cpu RAYON_NUM_THREADS=4
   mkdir -p .cache
   BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/benchmark.XXXXXX")
   export BENCH_RESULTS_DIR
@@ -266,7 +282,7 @@ The first full sweep downloads the public SRS for each newly selected circuit si
 )
 ```
 
-An exact comparison requires the model, circuit and verifier fingerprints to match even when accuracy and client verdicts agree. The published Intel run and a later AMD run differed on these fingerprints. To measure repeatability on one machine, compare two newly generated directories with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. Report that result separately from the comparison with the published run. [Reproduction notes](learning/phase-5-guide.md)
+The final command checks the independent run against the checked-in baseline. It requires matching model, circuit and verifier fingerprints even when accuracy and client verdicts agree. On other hardware, keep separate outputs and compare two runs on that host with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. [Reproduction notes](learning/phase-5-guide.md)
 
 The CSV contains one row per proof. Each row identifies the ONNX, calibrated settings, VK, SRS and generated Solidity by SHA-256. The settings digest omits the timestamp and sorts JSON object keys. Setup orders all calibrated range intervals before allocating tables. Each pair of calibration targets uses the same trained ONNX graph, candidate scales 6, 8 and 10, and 1,639 held-out wallets. Accuracy and ROC AUC use actual circuit witness outputs. Each of three selected wallets per configuration gets a fresh prover process, native verification, an Anvil verification transaction, and a changed-public-input check. Peak RSS is the Linux prover process high-water mark in decimal MB. Gas is reported separately for the estimate and the mined receipt.
 

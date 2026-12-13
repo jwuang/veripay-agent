@@ -1,10 +1,12 @@
 # VeriPay-Agent 公开链验真与 GPU 部署交接
 
-Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。累计 203 项检查通过，0 项跳过。下面两项可以独立进行，公开链验真可以直接使用现有 CPU 生成的证明。[Phase 6 验收记录](../PROGRESS.md#phase-6-验收)
+Phase 7 已使用 CPU 证明完成公开链验真。[验证器部署](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) · [证明验证](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) · [部署清单](../contracts/deployments/base-sepolia.json)。GPU 实测仍待许可，与这次验真无关。
+
+**只想检查已发布的结果？** 在安装 JS 依赖后运行 `pnpm run verify:sepolia`，无需私钥或领币。应看到 `block 71279248, agent 1, valid=true` 和 `636478 receipt, 480270 verifier`。下方第一节是重新部署流程，使用新钱包重新部署会产生新交易并替换本地清单。
 
 | 工作 | 你需要准备 | 完成时可以交给下一位读者的证据 |
 | --- | --- | --- |
-| Base Sepolia 公开链验证（Phase 6 可选项） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | README 中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
+| Base Sepolia 公开链验证（Phase 7） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | README 中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
 | GPU 部署与性能优化 | 可运行 NVIDIA CUDA 的 Linux 主机、安装和运行权限 | 用 GPU 服务完成一次真实购买，同机 CPU/GPU 配对数据、CUDA 执行记录及端到端耗时 |
 
 ## 一、领取测试 ETH，在 Base Sepolia 验证一次
@@ -16,17 +18,21 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
    pnpm run deploy:sepolia --rehearse
    ```
 
-2. **由钱包持有人领币。** 创建仅用于本项目的测试钱包，从 Base 官方水龙头列表选择 **Base Sepolia**，把测试 ETH 领到该钱包的公开地址。网络链 ID 为 `84532`，可在钱包或区块浏览器确认到账。本次部署合约、注册代理和调用验证合约只需测试 ETH 支付 Gas。若以后另做公开链 x402 支付演示，再给独立买方准备 Base Sepolia 测试 USDC。[官方领币入口](https://docs.base.org/get-started/get-funds#testnet-base-sepolia) · [网络参数](https://docs.base.org/get-started/connect-to-base)
-
-3. **在广播机器上配置签名者。** 先在仓库根目录运行下面三条命令，再用本地编辑器打开 `.env`。将 `BASE_SEPOLIA_RPC_URL` 设为 `https://sepolia.base.org` 或自己的 Base Sepolia HTTPS RPC，将 `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` 设为刚领币地址对应的带 `0x` 前缀的私钥。私钥只保存在本机受限文件中，水龙头只需公开地址。`.env.example` 标记为 `LOCAL_ANVIL_ONLY` 的账户只用于本地链。[环境变量示例](../.env.example)
+2. **在本机生成专用测试钱包。** 在仓库根目录运行以下命令，不用 sudo，也不用安装浏览器钱包。它会新建权限为 600 的 `.env`，写入官方 RPC 和新私钥，只显示公开地址，不会联网签名或转账。只用于测试，绝不要存入真实资产。文件是明文，请妥善保管，勿截图、粘贴到聊天或提交到 Git。
 
    ```sh
-   (umask 077 && touch .env)
-   chmod 600 .env
-   git check-ignore .env
+   pnpm run deploy:sepolia --init-wallet
    ```
 
-4. **广播并核对链上结果。** 确认钱包和网络后，在仓库根目录运行 `pnpm run deploy:sepolia`。脚本核对链 ID、创世区块，在官方 RPC 等待两次确认，再按回执区块读回注册表。它要求记录存在、`valid=true`、验证段 Gas 大于 100,000，且记录摘要等于本次 calldata 的 Keccak-256。成功后会生成 `contracts/deployments/base-sepolia.json`。[部署器](../packages/shared/deploy_sepolia.ts)
+   如果已有 `.env` 或已设置部署环境变量，命令会拒绝覆盖。可先执行下方的 `--check`。如需手动配置，用本机编辑器设置 `BASE_SEPOLIA_RPC_URL=https://sepolia.base.org` 与 `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY`（专用测试钱包私钥，带 0x 前缀），再执行 `chmod 600 .env` 和 `git check-ignore .env`。不要使用 Anvil 示例账户。
+
+3. **领取免费测试 ETH 并只读核对。** 从 [Base 官方水龙头列表](https://docs.base.org/get-started/get-funds#testnet-base-sepolia) 选择 **Base Sepolia**（84532），只填上一步的公开地址。不要选 Base 主网或 Ethereum Sepolia。本阶段只需要测试 ETH 支付 Gas，不需要测试 USDC。检查下方命令显示的地址与领币地址一致、余额大于零。非零余额不保证足够完成全部交易。
+
+   ```sh
+   pnpm run deploy:sepolia --check
+   ```
+
+4. **仅在决定公开部署后广播。** 运行不带参数的 `pnpm run deploy:sepolia`。脚本核对链 ID，并按官方 RPC 最新的 finalized 区块高度比对两端区块哈希，不依赖已裁剪的创世区块。它在官方 RPC 等待两次确认，再按回执区块读回注册表。记录必须存在、`valid=true`、验证段 Gas 大于 100,000，且摘要等于本次 calldata 的 Keccak-256。成功后才生成 `contracts/deployments/base-sepolia.json`。[部署器](../packages/shared/deploy_sepolia.ts)
 
    余额不足时给原部署地址补测试 ETH。若 RPC 超时，保留同一签名者、合约版本、原来的 `calldata.hex` 和本机 `contracts/broadcast/veripay-sepolia/`，重跑同一命令会先查已签交易的哈希。若回执为 `reverted`、nonce 已被其他交易使用或出现 `Existing deployment intent differs`，保留签名记录并排查对应交易，再决定如何恢复。
 
@@ -48,17 +54,17 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
 
 ## 二、在 GPU 主机部署证明服务，测量实际收益
 
-优先优化 `ezkl.prove`。已提交的 20 笔正常 VeriPay 请求在 CPU 上平均耗时 **2.483 秒**，其中生成证明平均 **1.929 秒**，约占 **77.7%**。这是两组均值的比值。GPU 的速度与显存等拿到设备后测量。[逐笔 CPU 数据](../benchmarks/results/security_bench.json) · [原定 GPU 实验设计](../PROGRESS.md#phase-5-定量实验)
+优先优化 `ezkl.prove`。本机 20 笔正常 VeriPay 请求在 CPU 上平均耗时 **1.579 秒**，其中生成证明平均 **1.173 秒**，约占 **74.3%**。这是两组均值的比值。GPU 的速度与显存等许可恢复后再测量。[逐笔 CPU 数据](../benchmarks/results/security_bench.json) · [原定 GPU 实验设计](../PROGRESS.md#phase-5-定量实验)
 
-### 在新主机复现现有 CPU 结果
+### 在本机独立复测 CPU 基准
 
-在 GPU 主机检出本仓库，按上节安装依赖并运行 `pnpm run demo:local`。记录 `git rev-parse HEAD`、CPU 型号、`nvidia-smi` 显示的 GPU、显存和驱动版本，以及实际 CUDA 工具链版本。若要先复现 Phase 5，可顺序运行以下命令，在独立目录保留 CSV、JSON 和三张图。现有扫描每个样本只证明一次，退出时会删除临时电路和 PK。正式计算加速比时，须按下文保存电路并重新采集两端数据。
+唯一正式基准为本机 AMD Ryzen 9 7945HX（WSL2）。按上节安装依赖并运行 `pnpm run demo:local`。顺序运行以下命令，在独立目录保留 CSV、JSON 和三张图。普通扫描每个样本只证明一次，退出时会删除临时电路和 PK。计算加速比时，须按下文保存电路并在同机重新采集两端数据。
 
 ```sh
 (
   set -eu
-  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
-  export RAYON_NUM_THREADS=4
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR BENCH_DEVICE BENCH_SECURITY_FILENAME
+  export VERIPAY_PROVER_DEVICE=cpu RAYON_NUM_THREADS=4
   mkdir -p .cache
   BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/handoff-cpu.XXXXXX")
   export BENCH_RESULTS_DIR
@@ -66,38 +72,39 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
   pnpm run bench:zkml
   pnpm run bench:security
   pnpm run bench:plots
-  uv run --project zkml-service --locked python benchmarks/check_results.py "$BENCH_RESULTS_DIR"
+  uv run --project zkml-service --locked python benchmarks/check_results.py --compare "$BENCH_RESULTS_DIR"
 )
 ```
 
 ### 启动 GPU 服务并跑通一笔购买
 
-1. 在 GPU 主机安装与 EZKL **v23.0.5** 锁定的 ICICLE runtime **3.7.0** 兼容的 CUDA 后端，将实际后端目录导出为 `ICICLE_BACKEND_INSTALL_DIR`。[EZKL 依赖锁](https://github.com/zkonduit/ezkl/blob/v23.0.5/Cargo.lock) · [ICICLE 后端安装指南](https://dev.ingonyama.com/3.7.0/icicle/install_gpu_backend)
+本机上次在 ICICLE 3.7.0 申请 CUDA 许可证时超时，**还没有 GPU 证明或加速比**。先看 [阻塞记录](../BLOCKER.md) 和 [构建清单](../benchmarks/results-gpu/hardware_and_build.json)。不要将许可证、私钥、编译缓存或原始主机日志提交到仓库。
 
-   准备兼容 Python 3.11 的 v23.0.5 GPU wheel。可按该 tag 的上游流程构建，Maturin 特性为 `python-bindings,gpu-accelerated`。记录源码 tag、wheel 的 SHA-256 和后端版本，将 wheel 的绝对路径导出为 `EZKL_GPU_WHEEL`。[上游 GPU wheel 构建流程](https://github.com/zkonduit/ezkl/blob/v23.0.5/.github/workflows/pypi-gpu.yml) · [上游设备选择](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/execute.rs#L83-L97)
-2. 下列命令供目标机使用。它创建独立的 Python 环境，用 GPU wheel 提供 `import ezkl`，复用 CPU 已生成的电路和密钥，并在回环地址启动 FastAPI。保留这个终端运行服务。
+1. 在 EZKL v23.0.5 源码（提交见清单）应用 [Python 设备初始化补丁](../benchmarks/results-gpu/ezkl_v23.0.5_python_gpu_init.patch)，用 Maturin 的 `python-bindings,gpu-accelerated` 构建 wheel。记录实际 SHA-256。准备匹配的 ICICLE 前端动态库、CUDA 后端和有效许可；设置 `ICICLE_FRONTEND_LIB_DIR`、`ICICLE_BACKEND_INSTALL_DIR` 与 `EZKL_GPU_WHEEL` 的绝对路径。[上游工作流](https://github.com/zkonduit/ezkl/blob/v23.0.5/.github/workflows/pypi-gpu.yml) · [ICICLE 后端](https://dev.ingonyama.com/3.7.0/icicle/install_gpu_backend)
+2. 在项目根目录配置独立环境。CUPTI 追踪器还需要 GCC、CUDA 12 开发头文件与驱动。不要用 GPU wheel 覆盖 CPU 环境。
 
    ```sh
    (
      set -eu
-     : "${EZKL_GPU_WHEEL:?请先设置 GPU wheel 的绝对路径}"
-     : "${ICICLE_BACKEND_INSTALL_DIR:?请先设置 ICICLE CUDA 后端目录}"
+     : "${EZKL_GPU_WHEEL:?需要 GPU wheel}"
+     : "${ICICLE_FRONTEND_LIB_DIR:?需要 ICICLE 前端库}"
+     : "${ICICLE_BACKEND_INSTALL_DIR:?需要 ICICLE CUDA 后端}"
      gpu_env="$PWD/.cache/ezkl-gpu-venv"
      UV_PROJECT_ENVIRONMENT="$gpu_env" uv sync --project zkml-service --locked --python 3.11 --no-install-package ezkl
-     uv pip install --python "$gpu_env/bin/python" --no-deps "$EZKL_GPU_WHEEL"
-     export ENABLE_ICICLE_GPU=true ICICLE_BACKEND_INSTALL_DIR
-     "$gpu_env/bin/python" -c 'import ezkl; print(ezkl.__version__, ezkl.__file__); assert ezkl.__version__ == "23.0.5"'
-     "$gpu_env/bin/python" -m uvicorn --app-dir zkml-service/src app:app --host 127.0.0.1 --port 8000
+     uv pip install --python "$gpu_env/bin/python" --no-deps "$EZKL_GPU_WHEEL" \
+       nvidia-cuda-runtime-cu12==12.9.79 nvidia-cuda-cupti-cu12==12.9.79
+     python3 scripts/demo_local.py --device gpu --zkml-python "$gpu_env/bin/python" \
+       --cuda-trace-dir "$PWD/benchmarks/results-gpu/profiler/purchase"
    )
    ```
 
-3. 在第二个终端用 README 的请求检查 `/health`、`/infer-and-prove` 和 `/verify`。正常证明应返回 `verified: true`，改动证明应返回 `verified: false`。用 CUDA profiler（如 Nsight Systems）跟踪服务进程，给实际 `ezkl.prove` 调用加计时标记，在该请求的证明区间确认 CUDA kernel 执行。上游 Python 绑定直接调用证明函数，CLI 的设备初始化走单独入口。若只有 HTTP 成功而未捕获 kernel，记录为「服务已通，GPU 待确认」，先检查后端加载和 Python 入口。必要时在服务中接入显式初始化 CUDA 的同版本证明入口，再用同一请求复核。[API 请求示例](../README.md#verify-phase-2) · [Python 绑定](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/bindings/python.rs#L1055-L1070) · [CLI 设备初始化](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/execute.rs#L118-L123)
-4. 保持这个服务运行。按 README Phase 3 启动持久 Anvil 并部署合约，再按 Phase 4 为买方铸造 MockUSDC、分终端启动 facilitator、gateway 和 client。网关与客户端使用 `NETWORK_MODE=local` 和 `ZKML_SERVICE_URL=http://127.0.0.1:8000`。自动演示入口会另起一个 prover，这里使用手动启动的 GPU 服务。在购买前后查询 MockUSDC 的 `balanceOf`，买方和收款方应分别变化 −10,000 / +10,000 个最小单位。客户端应记录 HTTP 402 → 200、付款与验证交易哈希，以及 `nativeValid` 和 `onchainValid` 均为真。[部署本地合约](../README.md#verify-phase-3) · [启动支付服务](../README.md#verify-phase-4)
+3. 启动器自动运行一次性 Anvil、证明服务和支付演示。也可用 `--zkml-url http://127.0.0.1:8000` 复用同机服务，此时追踪目录由该服务的 `VERIPAY_CUDA_TRACE_DIR` 决定。检查 `/prover-status`：配置为 GPU 不代表已经执行；成功证明后必须看到 CUDA 设备和新增的 kernel。不要把 CPU 回退算成 GPU 数据。
+4. 保留正常购买的原始 JSON（场景 `happy`），核对 HTTP 402 → 200、双方余额变化 −10,000 / +10,000、原生与链上验证，以及本次证明的 CUPTI 记录。将对应追踪文件相对于结果目录的路径记为 `profilerTrace`，连同原始字段保存为 `benchmarks/results-gpu/live_gpu_purchase.json`。演示会发起多笔交易，不要拿最后一笔的追踪文件代替第一笔。没有对应记录就不要发布。
 
-### 将 GPU 接入基准并决定如何部署
+### 配对测量与验收
 
-- **接手开发。** 现有 `bench:zkml` 和 `bench:security` 都只接受 CPU。为两个入口和启动器增加明确的后端及解释器选择，使客户端基准实际调用刚验证的 GPU 服务。校验器按设备检查原始数据和 kernel 证据，绘图按实际后端标注。请求 GPU 却回退 CPU 时该轮应失败。[证明计时](../zkml-service/src/ezkl_utils.py) · [启动器](../scripts/demo_local.py) · [zkML 基准](../benchmarks/run_zkml_bench.py) · [客户端基准](../benchmarks/run_security_bench.ts) · [校验器](../benchmarks/check_results.py)
-- **配对测量。** 先让扫描器持久化六组电路、PK 和留出样本，并让校验器按配置、样本和重复编号核对两端记录。用 ONNX、规范化 settings、VK、SRS 和 Solidity 摘要对齐原始 CSV。同一台机器、同一提交上依次测 CPU 和 GPU，复用同一 PK、同一留出集与样本 4537、3125、59。分别记录冷启动，再在各自已预热的 prover 进程内，为每个配置的每个样本独立证明至少五次。报告每组的 p50/p95、同机 CPU p50 ÷ GPU p50、进程峰值 RSS、GPU 峰值显存、证明字节数及实付 Gas。保留有效证明通过、单字节变更被拒的原生和 Anvil 结果。[CPU 参考 CSV](../benchmarks/results/zkml_bench.csv)
-- **发布结果。** 在两种后端各跑 80 对客户端案例，核对逐案判定与余额守恒，再比较 20 个正常请求的 VeriPay 端到端 p50/p95。按实测结果说明哪些模型受益、小模型是否有启动或传输开销。将逐次数据、运行命令、硬件版本和 profiler 证据索引放到独立的 GPU 结果目录，在 README、技术报告和 `PROGRESS.md` 回填结论。若速度相当或更慢，照实列出，部署时可为该配置选用 CPU。[技术报告](TECHNICAL_REPORT.md)
+- **仅验证流程。** 在 CPU 环境运行 `pnpm run bench:zkml --paired-dir .cache/cpu-smoke --bundle-dir .cache/cpu-bundles --devices cpu --repeats 1`。这只检查六组电路的冷、热启动和验真，不构成配对结果。模型预检 `pnpm run bench:zkml --check-models` 是独立模式，不能与 `--paired-dir` 混用。
+- **正式实验。** 成功完成 GPU 购买后，依次执行构建清单的 `commandsOnceUnblocked`。两端复用同机同一组模型、电路、PK 和留出样本，先测冷启动，再对样本 4537、3125、59 各重复至少五次。校验器要求同机两端的 ONNX、settings、VK、SRS、验证器摘要一致；settings 和 SRS 还须与本机 CPU 基线一致。
+- **发布条件。** 每台设备跑完 80 对客户端案例，核对逐案判定、余额、证明和追踪证据，运行 `uv run --project zkml-service --locked python benchmarks/check_results.py --paired-dir benchmarks/results-gpu`。验证通过后再报告同机 p50/p95、峰值内存和显存、Gas 与加速比。保留原始 CPU 基线。
 
-提交后续验收结果前，在新机器按 README 安装 Chromium headless shell，暂存本次公开证据。在 CPU 锁定环境运行 `env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR bash scripts/audit_honesty.sh`，另存 GPU 实验结果。同一故障经过五种针对性修复仍持续时，按约定写入 `BLOCKER.md`，保留脱敏的错误日志并暂停该项。[累计审计环境](../README.md#verification-and-base-sepolia) · [自纠与熔断规则](../AGENT_HARNESS.md)
+提交前另行运行 `env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR bash scripts/audit_honesty.sh`。如有差异，保留独立输出与错误报告，勿修改历史数据或放宽校验。

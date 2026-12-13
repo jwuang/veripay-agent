@@ -1,6 +1,6 @@
 # VeriPay-Agent 阶段记录
 
-## Phase 7 — Base Sepolia 公开链验真
+## Phase 7 — VERIFIED · Base Sepolia 公开链验真
 
 2026-12-13T18:07:04+08:00。本地演练与只读预检通过，尚未广播。官方 RPC 对区块 0 返回 `pruned history unavailable`，改为检查链 ID 84532，并按官方已最终确认的区块高度核对哈希。只读检查成功比对区块 71167021。共享包类型检查通过；临时仓库验证了测试钱包文件权限、拒绝覆盖、仅输出公开地址。Anvil 演练拒绝错误链，有效证明交易 636,478 Gas，验证段 480,270 Gas，重试新增 0 区块。这些数字不是公开链回执。
 
@@ -14,6 +14,17 @@
 证明交易区块时间 2026-12-13T16:01:58Z。独立核对 6 笔回执、代理 1 的注册人、验证器运行时字节码与本地编译结果。合约调用携带的 3,684 字节 calldata 与本机 CPU 产物一致，包含 3,072 字节证明。注册表的 `ValidationRecorded`、`ValidationEvidence` 和回执区块状态均确认 `valid=true`、验证段 480,270 Gas，验证人与交易发送者相同，摘要等于 calldata 的 Keccak-256。
 
 只读复核：`pnpm run verify:sepolia`。证据仅含[公开清单](contracts/deployments/base-sepolia.json)，不需要本地钱包和签名日志。[Phase 7 学习指南](learning/phase-7-guide.md)
+
+验收提交 `770e3351a547`。2026-12-14T00:03:49+08:00 至 00:13:58，`bash scripts/audit_honesty.sh` 通过：审计自测 15、Vitest 118、pytest 38、Forge 34、Anvil HTTP 8、Chromium 12，共 225 项、0 跳过。独立运行核对 18 笔证明、160 条客户端观测和 3 张图，固定字段与判定一致。仪表盘构建、部署演练与 7 个包类型检查通过。
+
+公开链复核独立于本地审计。在没有 `.env`、模型或合约编译产物的临时副本中也能读回有效判定；将副本中 `verifierGas` 加 1 后复核按预期失败。以上复核未再发送交易。
+
+```text
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+Base Sepolia 84532: block 71279248, agent 1, valid=true
+Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
+```
 
 ## 已完成阶段
 

@@ -6,6 +6,8 @@ VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockU
 
 [Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA proof generation is [blocked on license checkout](BLOCKER.md); no GPU speedup is claimed.
 
+**Try proof-conditioned settlement:** `pnpm run demo:escrow` runs [four local escrow scenarios](#proof-conditioned-escrow) on a disposable Anvil chain. The original x402 flow remains upfront.
+
 ## Run the payment inspector
 
 Start on Linux or WSL2 with Node, pnpm, Python 3.11 via uv, Foundry and native solc 0.8.28. In a fresh clone, install the pinned Solidity dependencies once. The launcher builds any missing model artifacts and runs the prover, Anvil, facilitator, gateway and inspector locally. The first setup needs internet access to download public ceremony parameters.
@@ -33,6 +35,23 @@ flowchart LR
     A -->|"discover and rate"| I["Identity and reputation registries"]
     I -->|"block-pinned reads"| UI
 ```
+
+## Proof-conditioned escrow
+
+After the same local setup, run `pnpm run demo:escrow`. This alternative uses direct ERC-20 approval and funding on chain 31337, not the x402 facilitator or a public deployment. The buyer checks the quote and registry, then locks 0.01 MockUSDC **before** inference. The escrow pins the registered provider, amount, deadline and a digest of the 12 quantized features. The verifier is fixed through the registry's hook.
+
+Only the pinned provider can submit before the deadline. The contract compares the inputs, verifies the Halo2 proof and emits the two proven output field elements on success. A mismatched input or rejected proof refunds the buyer. At or after the deadline, anyone can call `refundExpired`; only the buyer receives those tokens. A reverted transaction does not resolve an order.
+
+| Local scenario | Buyer / escrow / provider net change (micro-USDC) | Outcome |
+| --- | --- | --- |
+| Matching proof | −10,000 / 0 / +10,000 | Released |
+| One changed proof byte | 0 / 0 / 0 | Refunded |
+| Valid proof for different inputs | 0 / 0 / 0 | Refunded |
+| No submission by deadline | 0 / 0 / 0 | Refunded by transaction |
+
+[Measured Anvil receipts and deltas](benchmarks/results-escrow/anvil.jsonl) · [Contract](contracts/src/RiskEscrow.sol) · [中文实验指南](learning/phase-9-guide.md)
+
+These are token deltas, not Gas refunds. The local experiment uses a fixed circuit and exactly representable inputs. It does not enforce fresh computation for identical inputs, private delivery, off-chain text safety or model quality. The inspector, persistent payment ledger and original x402 benchmarks still describe the upfront path.
 
 ## Measured CPU results
 

@@ -8,6 +8,7 @@
   "scripts": {
     "typecheck": "pnpm -r --if-present run typecheck",
     "demo:local": "python3 scripts/demo_local.py",
+    "demo:escrow": "python3 scripts/demo_local.py --escrow",
     "dashboard:local": "pnpm --filter @veripay/dashboard build && python3 scripts/demo_local.py --dashboard",
     "dashboard:e2e": "python3 scripts/demo_local.py --dashboard-test",
     "deploy:sepolia": "python3 scripts/deploy_sepolia.py",

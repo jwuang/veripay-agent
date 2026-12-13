@@ -1,5 +1,26 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 9 — VERIFIED · 本地证明托管结算
+
+基线 `9087d2371e5f`，验收提交 `64e8230e92de`。运行 `pnpm run demo:escrow`，在一次性 Anvil 上先锁定 10,000 个最小单位，再向 CPU 证明服务发起推理。订单固定注册钱包、量化输入摘要、金额和截止时间。只有原服务商可以提交，成功时释放代币并公开两个输出；过期后需有人调用退款。仅在链 31337 使用 MockUSDC，不修改 x402 预付协议或公开部署。[逐笔记录](benchmarks/results-escrow/anvil.jsonl) · [学习指南](learning/phase-9-guide.md)
+
+| 场景 | 买方 / 托管 / 服务商净变化 | 结算或退款交易 Gas | 其中验证段 Gas |
+| --- | --- | ---: | ---: |
+| 有效证明 | −10,000 / 0 / +10,000 | 693,809 | 480,270 |
+| 证明改动一字节 | 0 / 0 / 0 | 216,550 | 20,110 |
+| 另一组输入的有效证明 | 0 / 0 / 0 | 150,270 | 未调用 |
+| 到期未提交 | 0 / 0 / 0 | 49,368 | 未调用 |
+
+同轮预付演示中的坏证明已扣款 10,000 个最小单位。托管退款仅退本金，不退 Gas。以上是单次观察，不是配对性能实验；相同输入的旧证明仍可能有效，不能推断计算新鲜度。
+
+2026-12-14T05:05:21+08:00 至 05:16:03，累计审计通过。审计自测 16、Vitest 127、pytest 38、Forge 44、原支付 HTTP 8、托管 4、Chromium 14，共 **251 项通过、0 跳过**。7 个工作区类型检查、仪表盘构建、部署演练、18 笔证明与 80 对支付案例的独立复验均通过。
+
+```text
+Escrow E2E: 1 release, 3 refunds, zero remaining escrow balance
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```
+
 ## Phase 8 — VERIFIED · SQLite 预算、幂等重试与付款对账
 
 验收提交 `eec3ff431677`，基线 `9a5ba9985be9`。客户端在签名前持久化预占、nonce 与起始区块。共用同一目录的进程按网络、资产、付款方共享限额，收款方变化不会重置预算。时间索引和十进制 BigInt 前缀和保留精确的小时及每日边界。[操作步骤](README.md#payment-recovery) · [中文学习指南](learning/phase-8-guide.md)
@@ -56,6 +77,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过）
 - [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
 - [x] Phase 8 — VERIFIED · 持久化预算、幂等重试与付款对账（2026-12-14T00:34:40+08:00）
+- [x] Phase 9 — VERIFIED · 本地证明托管结算（2026-12-14T05:16:03+08:00）
 
 ## 既有实现
 

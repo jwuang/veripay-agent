@@ -41,6 +41,19 @@ The client comparison started each pair from the same Anvil snapshot, alternated
 
 VeriPay prevented 30 signatures and rejected 30 paid responses. In seven integrity cases the EVM proof remained valid for a different claim. Request, model or prediction binding caught the mismatch. Across 20 benign pairs, guarded requests averaged 1,579 ms, including 1,173 ms for proving (74.3% of mean latency). Guarded minus baseline end-to-end time was +140.10 ms at p50 and +179.75 ms at p95. Each arm generated its own proof, so the paired difference includes prover variance. [Latency decomposition](../benchmarks/results/fig3_latency_breakdown.png)
 
+### Proof-conditioned escrow on Anvil
+
+The upfront client rejected a one-byte proof mutation **after** transferring 10,000 micro-USDC. In a separate local experiment, the buyer instead approved the exact price and funded an escrow before inference. The escrow checked 12 committed inputs, delegated verification to the pinned Halo2 hook and exposed only the proven output logits as the on-chain prediction. A valid proof paid the provider; a mutated proof, a proof for a different input and an expired order each returned the principal. After expiry a caller must trigger the refund.
+
+| Scenario | Approval Gas | Funding Gas | Resolution Gas | Provider gain (micro-USDC) |
+| --- | ---: | ---: | ---: | ---: |
+| Valid | 46,341 | 227,340 | 693,809 | 10,000 |
+| Mutated | 46,341 | 227,340 | 216,550 | 0 |
+| Other inputs | 46,341 | 227,340 | 150,270 | 0 |
+| Timeout | 46,341 | 227,328 | 49,368 | 0 |
+
+These are [single observations on disposable Anvil](../benchmarks/results-escrow/anvil.jsonl), not a matched performance study. A successful order consumed 967,490 Gas across three transactions, excluding deployment and minting. The 480,270 Gas spent inside the verifier is already included. This local ERC-20 experiment is not an x402 settlement extension. It does not prove fresh execution on repeated inputs or guarantee confidential delivery. Proofs cannot adjudicate an untrusted advisory note.
+
 ### Public testnet verification
 
 On Base Sepolia (chain 84532), the [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) consumed 2,959,031 Gas. A [separate proof transaction](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) at block 71,279,248 consumed 636,478 Gas, including 480,270 Gas inside the verification call. The registry recorded a valid proof for agent 1, the submitting validator and the Keccak-256 digest of the EZKL calldata. The deployed verifier runtime matched the local build. This test used one synthetic calibration sample. It demonstrates public verification, not a testnet USDC purchase or a measure of model accuracy. [Receipt manifest](../contracts/deployments/base-sepolia.json)

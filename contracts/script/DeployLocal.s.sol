@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Script} from "forge-std/Script.sol";
 import {Halo2Verifier} from "../src/Halo2Verifier.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {RiskEscrow} from "../src/RiskEscrow.sol";
 import {IdentityRegistry} from "../src/erc8004/IdentityRegistry.sol";
 import {ReputationRegistry} from "../src/erc8004/ReputationRegistry.sol";
 import {ValidationRegistry} from "../src/erc8004/ValidationRegistry.sol";
@@ -21,11 +22,14 @@ contract DeployLocal is Script {
         Halo2Verifier verifier = new Halo2Verifier();
         ValidationRegistry validation = new ValidationRegistry(identity, address(verifier));
         uint256 providerAgentId = identity.register("urn:veripay:local:risk-provider");
+        RiskEscrow escrow;
+        if (vm.envOr("VERIPAY_ESCROW", false)) escrow = new RiskEscrow(token, validation);
         vm.stopBroadcast();
 
         string memory obj = "local";
         vm.serializeUint(obj, "chainId", block.chainid);
         vm.serializeAddress(obj, "mockUSDC", address(token));
+        if (address(escrow) != address(0)) vm.serializeAddress(obj, "riskEscrow", address(escrow));
         vm.serializeAddress(obj, "identityRegistry", address(identity));
         vm.serializeAddress(obj, "reputationRegistry", address(reputation));
         vm.serializeAddress(obj, "halo2Verifier", address(verifier));

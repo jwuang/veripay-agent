@@ -13,6 +13,7 @@ const manifestSchema = z.object({
   chainId: z.number().int(), providerAgentId: z.number().int().positive(), providerWallet: AddressSchema,
   identityRegistry: AddressSchema, reputationRegistry: AddressSchema, validationRegistry: AddressSchema,
   zkValidationHook: AddressSchema, halo2Verifier: AddressSchema, mockUSDC: AddressSchema.optional(),
+  riskEscrow: AddressSchema.optional(),
 });
 
 export function readRuntime() {

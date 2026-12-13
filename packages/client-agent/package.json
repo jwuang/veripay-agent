@@ -13,7 +13,7 @@
     "@veripay/guardrail": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "20.19.43",
+    "@types/node": "22.19.11",
     "@veripay/server-gateway": "workspace:*",
     "@veripay/local-facilitator": "workspace:*"
   }

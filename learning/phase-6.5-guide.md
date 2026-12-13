@@ -4,7 +4,7 @@
 
 - **Settlement（结算）**像数据库的 COMMIT。HTTP 502 只能说明调用失败，不能推断前面的转账已回滚。先查链上回执再决定是否重试。
 - **Nonce（一次性授权标识）**像一张只可核销一次的票。金额相同并不足以证明这张票已被使用。新签名、新 nonce 仍可能产生第二笔扣款。
-- **Rolling window（滚动窗口）**像两个带前缀和的 FIFO 队列。小时和日窗口分别移除过期金额，单次操作均摊 O(1)。这不是跨进程的持久账本。
+- **Rolling window（滚动窗口）**像两个带前缀和的 FIFO 队列。小时和日窗口分别移除过期金额，单次操作均摊 O(1)。这是内存实现；[Phase 8](phase-8-guide.md) 另有跨进程 SQLite 账本。
 - **Paired benchmark（配对实验）**像对同一输入切换两种算法。必须复用电路、密钥和样本，用 CUPTI 记录证明区间的 CUDA kernel；只检测到显卡或 HTTP 200 都不够。
 
 ## 2. 关键代码精读地图
@@ -13,8 +13,8 @@
 
 1. [guardedFetch.ts 第 128–144 行](../packages/guardrail/src/guardedFetch.ts#L128)：提交授权并记录 HTTP 状态。非 200 时，若收到结算响应头，先核实付款再处理失败原因。正文里的哈希不是凭证。
 2. [同文件第 146–158 行](../packages/guardrail/src/guardedFetch.ts#L146)：解码并核对网络、付款方、金额和交易哈希格式。响应头是查链的线索，不是成功转账的证明。
-3. [agent.ts 第 82–94 行](../packages/client-agent/src/agent.ts#L82)：读取成功回执，只接受目标代币合约发出的匹配转账和授权事件。两者都唯一匹配才设置本次请求的 `charge`。
-4. [同文件第 132–162 行](../packages/client-agent/src/agent.ts#L132)：将核验回调交给支付流程。后续抛错时，有 `charge` 就携带金额和交易哈希抛出 `SettledRequestError`，否则不能宣称已扣款。此处没有退款操作。
+3. [agent.ts 第 68–83 行](../packages/client-agent/src/agent.ts#L68)：读取成功回执，只接受目标代币合约发出的匹配转账和授权事件。两者都唯一匹配才把结算写入账本。
+4. [同文件第 166–199 行](../packages/client-agent/src/agent.ts#L166)：将核验回调交给支付流程。后续抛错时，有 `charge` 就携带金额和交易哈希抛出 `SettledRequestError`，否则不能宣称已扣款。此处没有退款操作。
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 

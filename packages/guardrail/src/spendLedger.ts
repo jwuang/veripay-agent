@@ -3,8 +3,35 @@ import { SpendAttemptSchema, type SpendAttempt, type SpendRejection } from "./ty
 const HOUR_MS = 60 * 60 * 1_000;
 const DAY_MS = 24 * HOUR_MS;
 
+type Entry = { atMs: number; amount: bigint };
+
+// Reservations arrive in clock order. Each window removes an entry from its sum exactly once.
+class SpendWindow {
+  private entries: Entry[] = [];
+  private head = 0;
+  private total = 0n;
+
+  spentSince(cutoff: number): bigint {
+    while (this.head < this.entries.length && this.entries[this.head].atMs <= cutoff) {
+      this.total -= this.entries[this.head++].amount;
+    }
+    // Compact in batches to avoid shifting the remaining queue on each expiry.
+    if (this.head > 0 && this.head * 2 >= this.entries.length) {
+      this.entries = this.entries.slice(this.head);
+      this.head = 0;
+    }
+    return this.total;
+  }
+
+  add(entry: Entry): void {
+    this.entries.push(entry);
+    this.total += entry.amount;
+  }
+}
+
 export class SpendLedger {
-  private entries: { atMs: number; amount: bigint }[] = [];
+  private readonly hourly = new SpendWindow();
+  private readonly daily = new SpendWindow();
   private readonly requests = new Map<string, string | undefined>();
   private readonly nonces = new Set<string>();
   private lastAtMs = -1;
@@ -32,17 +59,14 @@ export class SpendLedger {
     if (!Number.isSafeInteger(now) || now < 0 || now < this.lastAtMs) return "CLOCK_UNAVAILABLE";
     this.lastAtMs = now;
 
-    this.entries = this.entries.filter(({ atMs }) => atMs > now - DAY_MS);
-    let hourly = amount;
-    let daily = amount;
-    for (const entry of this.entries) {
-      daily += entry.amount;
-      if (entry.atMs > now - HOUR_MS) hourly += entry.amount;
-    }
-    if (hourly > hourlyCap) return "HOURLY_BUDGET_EXCEEDED";
-    if (daily > dailyCap) return "DAILY_BUDGET_EXCEEDED";
+    const hourly = this.hourly.spentSince(now - HOUR_MS);
+    const daily = this.daily.spentSince(now - DAY_MS);
+    if (hourly + amount > hourlyCap) return "HOURLY_BUDGET_EXCEEDED";
+    if (daily + amount > dailyCap) return "DAILY_BUDGET_EXCEEDED";
 
-    this.entries.push({ atMs: now, amount });
+    const entry = { atMs: now, amount };
+    this.hourly.add(entry);
+    this.daily.add(entry);
     this.requests.set(attempt.requestId, attempt.nonce);
     if (attempt.nonce) this.nonces.add(attempt.nonce);
     return null;

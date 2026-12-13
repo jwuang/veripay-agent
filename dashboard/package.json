@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "start": "tsx server/main.ts"
+    "start": "node --import tsx server/main.ts"
   },
   "dependencies": {
     "@fontsource/barlow": "5.3.0",

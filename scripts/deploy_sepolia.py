@@ -15,7 +15,7 @@ def main():
     env = dict(os.environ, PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     if (ROOT / ".tools/solc/solc").is_file():
         env.setdefault("FOUNDRY_SOLC", str(ROOT / ".tools/solc/solc"))
-    command = ["pnpm", "--filter", "@veripay/shared", "exec", "tsx", "deploy_sepolia.ts"]
+    command = ["pnpm", "--filter", "@veripay/shared", "exec", "node", "--import", "tsx", "deploy_sepolia.ts"]
     if not args.rehearse:
         subprocess.run(command, cwd=ROOT, env=env, check=True)
         return

@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import express from "express";
 import { parseEventLogs, type Address } from "viem";
-import { createAgent, exampleFeatures } from "@veripay/client-agent";
+import { createAgent, exampleFeatures, SettledRequestError, type Evidence } from "@veripay/client-agent";
 import { createFacilitator } from "@veripay/local-facilitator";
 import { createGateway } from "@veripay/server-gateway";
 import { identityAbi, reputationAbi, tokenAbi } from "@veripay/shared/chain";
@@ -115,18 +115,29 @@ export async function startInspector(port: number) {
       const started = performance.now();
       const row: Decision = { id: requestId, scenario: running, agentId: id, time: new Date().toISOString(),
         elapsedMs: 0, status: "error", rule: "REQUEST_INCOMPLETE", http };
+      let evidence: Readonly<Evidence> | undefined;
       try {
-        const { result, evidence } = await agent.run({ walletAddress: agent.payer, features: exampleFeatures,
+        const outcome = await agent.run({ walletAddress: agent.payer, features: exampleFeatures,
           requireZkProof: true }, running === "normal" ? undefined : running, requestId);
-        Object.assign(row, { status: result.status, rule: result.status === "accepted" ? "VERIFIED" : result.reason,
-          signatures: evidence.signatures, settlementGas: evidence.settlementGas, validationTx: evidence.validationTx,
-          validationGas: evidence.validationGas, verifierGas: evidence.verifierGas, nativeValid: evidence.nativeValid,
-          onchainValid: evidence.onchainValid, feedbackTx: evidence.feedbackTx, firewallRules: evidence.firewallRules });
+        const { result } = outcome;
+        evidence = outcome.evidence;
+        row.status = result.status;
+        row.rule = result.status === "accepted" ? "VERIFIED" : result.reason;
         row.amount = result.status === "blocked" ? "0" : result.payment.quote.amount;
         if (result.status !== "blocked") row.settlementTx = result.payment.txHash;
       } catch (error) {
+        if (error instanceof SettledRequestError) {
+          evidence = error.evidence;
+          row.rule = error.code;
+          row.amount = error.charge.amount;
+          row.settlementTx = error.charge.settlementTx;
+        }
         console.error("Local request did not complete", requestId, error instanceof Error ? error.name : "Error");
       } finally {
+        if (evidence) Object.assign(row, {
+          signatures: evidence.signatures, settlementGas: evidence.settlementGas, validationTx: evidence.validationTx,
+          validationGas: evidence.validationGas, verifierGas: evidence.verifierGas, nativeValid: evidence.nativeValid,
+          onchainValid: evidence.onchainValid, feedbackTx: evidence.feedbackTx, firewallRules: evidence.firewallRules });
         row.elapsedMs = performance.now() - started;
         decisions.unshift(row);
         if (decisions.length > 100) decisions.pop();

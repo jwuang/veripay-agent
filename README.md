@@ -2,6 +2,8 @@
 
 VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockUSDC transfer on Anvil, and verifies the result with EZKL and an on-chain Halo2 verifier. The client checks the quote before signing and records a rating after checking the response.
 
+[中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
+
 ## Run the payment inspector
 
 Start on Linux or WSL2 with Node, pnpm, Python 3.11 via uv, Foundry and native solc 0.8.28. In a fresh clone, install the pinned Solidity dependencies once. The launcher builds any missing model artifacts and runs the prover, Anvil, facilitator, gateway and inspector locally. The first setup needs internet access to download public ceremony parameters.
@@ -100,11 +102,13 @@ These checks run without a `.env` file. The two example private keys in `.env.ex
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter @veripay/guardrail test
+pnpm run bench:ledger
 pnpm -r --if-present run typecheck
 ```
 
 - `@veripay/shared` validates risk requests and responses, policy configuration, and the fields of an x402 v2 quote needed by the payment policy. Shape validation does not verify a zk proof.
 - `PolicyEngine.evaluate(quote, { requestId, nonce })` takes a stable, client-generated UUID and an optional authorization nonce. Reuse the request ID on retries. The engine validates the quote and reserves allowed amounts in integer micro-USDC before returning approval. It only approves the returned quote, not unvalidated fields from the server. Required reputation checks use an injected registry lookup and deny on failure.
+- `pnpm run bench:ledger` measures only local budget reservations at 1,000, 5,000 and 10,000 requests. Each batch uses a fresh ledger. Both windows retain all entries, and the script reports five timings and their median. Each window keeps a running total and advances past expired entries, making reservation work amortized O(1).
 - Keep one `SpendLedger` per wallet in the process. An approval counts against the hourly and daily windows even if no payment settles. Replay IDs remain recorded for the lifetime of that ledger. This phase does not persist state across restarts or coordinate multiple processes.
 - `PromptFirewall.inspect(text)` checks one untrusted field at a time. Its text rules inspect one layer of contiguous Base64 candidates, including Unicode formatting characters in decoded UTF-8 text. A flagged field is replaced with an empty string. A field that passes is still untrusted data and cannot grant payment authority.
 
@@ -212,6 +216,15 @@ The demo starts a fresh loopback Anvil and FastAPI, deploys in a temporary direc
 
 The gateway uses the x402 v2 `upfront` flow. It verifies the authorization through the facilitator, settles it, and then requests inference. A paid response failure can therefore leave the transfer mined. A third wallet makes an independent verified purchase. The two negative cases each reopen their buyer and confirm that the denylist prevents a second signature. When the average falls to 50, the independent buyer is blocked by its 60-point reputation threshold. On a new local deployment, the client permits its explicitly configured registered recipient to receive its first review. The spending windows and request replay ledger are scoped to one agent instance. The local denylist survives restarts.
 
+If a request fails, check the inspector before paying again. In the upfront flow a gateway 502 can follow a successful transfer. The client checks the x402 receipt against the token's `Transfer` and `AuthorizationUsed` logs, including the signed nonce.
+
+| Inspector | What the client knows | Next step |
+| --- | --- | --- |
+| Paid · incomplete (`SETTLED_INCOMPLETE`) | A transfer is confirmed. Inference, verification or feedback did not finish. | Inspect the transaction hash, amount and Gas. A new purchase can charge again. |
+| Incomplete (`REQUEST_INCOMPLETE`) | The client could not confirm payment. A hash in the response body alone is insufficient. | Reconcile the wallet and token events before retrying. |
+
+The CLI writes confirmed, incomplete charges as JSON to stderr and exits 1. A service outage alone does not trigger negative feedback or a denylist entry. Run `pnpm run dashboard:e2e` after the dashboard build to exercise both outages and a missing receipt on Anvil.
+
 For a persistent local development chain, follow Phase 3 to deploy and start the Phase 2 FastAPI service. With Anvil defaults, account 0 owns the token, account 1 buys, and account 2 relays. From the repo root, mint 0.10 MockUSDC for the buyer on that local chain.
 
 ```sh
@@ -234,15 +247,26 @@ The CLI accepts an optional JSON risk request and an optional local `--scenario=
 
 ## Reproduce the Phase 5 CPU benchmarks
 
-Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. The first sweep downloads the public SRS for each newly selected circuit size. Run the two workloads sequentially for comparable latency measurements.
+Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. On a new CPU, run `pnpm run bench:zkml --check-models` first. It retrains all three networks in a temporary directory, checks each ONNX SHA-256 against the published CSV and exits nonzero on a difference. No proof, SRS download or chain is needed for this step. Pass a results directory after `--check-models` to check a separate reference.
+
+The first full sweep downloads the public SRS for each newly selected circuit size. Keep new runs separate from the published evidence. Run the two workloads sequentially for comparable latency measurements.
 
 ```sh
-unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
-pnpm run bench:zkml
-pnpm run bench:security
-pnpm run bench:plots
-uv run --project zkml-service --locked python benchmarks/check_results.py
+(
+  set -eu
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
+  mkdir -p .cache
+  BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/benchmark.XXXXXX")
+  export BENCH_RESULTS_DIR
+  echo "$BENCH_RESULTS_DIR"
+  pnpm run bench:zkml
+  pnpm run bench:security
+  pnpm run bench:plots
+  uv run --project zkml-service --locked python benchmarks/check_results.py --compare "$BENCH_RESULTS_DIR"
+)
 ```
+
+An exact comparison requires the model, circuit and verifier fingerprints to match even when accuracy and client verdicts agree. The published Intel run and a later AMD run differed on these fingerprints. To measure repeatability on one machine, compare two newly generated directories with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. Report that result separately from the comparison with the published run. [Reproduction notes](learning/phase-5-guide.md)
 
 The CSV contains one row per proof. Each row identifies the ONNX, calibrated settings, VK, SRS and generated Solidity by SHA-256. The settings digest omits the timestamp and sorts JSON object keys. Setup orders all calibrated range intervals before allocating tables. Each pair of calibration targets uses the same trained ONNX graph, candidate scales 6, 8 and 10, and 1,639 held-out wallets. Accuracy and ROC AUC use actual circuit witness outputs. Each of three selected wallets per configuration gets a fresh prover process, native verification, an Anvil verification transaction, and a changed-public-input check. Peak RSS is the Linux prover process high-water mark in decimal MB. Gas is reported separately for the estimate and the mined receipt.
 

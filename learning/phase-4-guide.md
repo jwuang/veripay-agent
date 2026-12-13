@@ -9,15 +9,17 @@
 
 ## 关键代码精读地图
 
-下面五段共 80 行。沿一次正常请求从报价读到链上记录，再看同一条路径在哪里拒绝坏数据。
+从报价读到链上记录。读到异常分支时，分别判断钱包是否已付款、服务是否已交付、结果能否使用。
 
 | 位置 | 数据流与设计原因 |
 | --- | --- |
-| [guardedFetch.ts 第 82–109 行](../packages/guardrail/src/guardedFetch.ts#L82-L109) | `evaluate` 用本机的 request ID 查重并预占整数预算。SDK 只收到通过检查的一个报价。它生成 nonce 后，签名回调再核对 EIP-712 域、双方地址、金额和有效期，把 nonce 绑到已有预占，随后才调用钱包。 |
-| [guardedFetch.ts 第 117–127 行](../packages/guardrail/src/guardedFetch.ts#L117-L127) | 签名随第二次 POST 发出。402→200 的两次请求用同一输入。异常 HTTP 响应会中止处理。客户端从 200 的结算头得到交易哈希，先查回执，再把正文交给防火墙和验真函数。 |
-| [agent.ts 第 64–73 行](../packages/client-agent/src/agent.ts#L64-L73) | `confirmSettlement` 只看指定代币合约发出的日志。它要求同一回执里恰有一条金额和双方匹配的 `Transfer`，以及一条付款者和 nonce 匹配的 `AuthorizationUsed`。旧交易的哈希无法替代这次授权。 |
-| [agent.ts 第 76–88 行](../packages/client-agent/src/agent.ts#L76-L88) | 客户端将**自己发出的 12 项特征**连同响应里的预测和证明，送到配置的可信 `/verify`。该服务复核验证密钥、公开实例、预测与 calldata。验证服务不可用时，客户端中止，不交付推理结果。 |
-| [agent.ts 第 90–107 行](../packages/client-agent/src/agent.ts#L90-L107) | 对付款、请求和 calldata 计算摘要，调用 `verifyAndRecord`，等待交易被挖出，再在该区块读取自己的不可变记录。Hook 的验证段 Gas 来自记录，整笔交易 Gas 来自回执。客户端同时要求原生与链上验证通过。 |
+| [guardedFetch.ts 第 91–115 行](../packages/guardrail/src/guardedFetch.ts#L91-L115) | `evaluate` 用本机的 request ID 查重并预占整数预算。SDK 生成 nonce 后，签名回调核对 EIP-712 域、双方地址、金额和有效期，把 nonce 绑到已有预占，再调用钱包。 |
+| [guardedFetch.ts 第 128–143 行](../packages/guardrail/src/guardedFetch.ts#L128-L143) | 第二次 POST 携带签名。网关若已收款，推理服务随后中断，HTTP 502 也可能带有结算头。客户端先核实付款，出错时停止交付。正文里的哈希不能单独证明付款。 |
+| [agent.ts 第 82–94 行](../packages/client-agent/src/agent.ts#L82-L94) | 客户端只看指定代币合约发出的事件。交易必须成功，且同一回执里恰有一条金额和双方匹配的 `Transfer`，以及一条付款者与本次 nonce 匹配的 `AuthorizationUsed`，才保存扣款凭据。 |
+| [agent.ts 第 96–109 行](../packages/client-agent/src/agent.ts#L96-L109) | HTTP 200 之后，客户端把本地请求的 12 项特征、响应的预测和证明交给可信的 `/verify`。服务中断时，已经确认的扣款依然有效，推理结果不会交付。 |
+| [agent.ts 第 117–129 行](../packages/client-agent/src/agent.ts#L117-L129) | 调用 `verifyAndRecord` 后，按回执区块读回验证记录。Hook 的验证段 Gas 来自记录，整笔交易 Gas 来自回执。原生与链上验证均通过才认可证明。 |
+
+付款确认后的异常由 [agent.ts 第 159–162 行](../packages/client-agent/src/agent.ts#L159-L162) 单独处理。看到 `SETTLED_INCOMPLETE` 先核对交易，不要直接重新下单。一次服务中断本身不会导致差评或拉黑。
 
 ## 10 分钟动手实验（Break-It Labs）
 

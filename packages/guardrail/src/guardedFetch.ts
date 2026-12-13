@@ -127,15 +127,20 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
   }
   const paid = await post({ "payment-signature": encodePaymentSignatureHeader(payload) });
   gates.onResponse?.(paid.status);
+  const confirm = async () => {
+    const txHash = settlementHash(paid, gates.network, gates.signer.address, decision.quote.amount);
+    const payment = { request, requestId, quote: decision.quote, nonce, txHash };
+    await gates.confirmSettlement(payment);
+    return payment;
+  };
   if (paid.status !== 200) {
+    // Upfront settlement can succeed before the inference handler fails. Never trust a hash in the body.
+    if (paid.headers.has("payment-response")) await confirm();
     const why = await readLimitedText(paid, 8192);
     const safe = !unsafeHeaders(paid, gates.onFirewallHit) && inspectText("paidError", why, gates.onFirewallHit).safe;
     throw new Error(safe ? "Paid HTTP request failed with " + paid.status : "Unsafe paid HTTP error quarantined");
   }
-  const txHash = settlementHash(paid, gates.network, gates.signer.address, decision.quote.amount);
-  const payment = { request, requestId, quote: decision.quote, nonce, txHash };
-  await gates.confirmSettlement(payment);
-  return inspectPaidResponse(paid, payment, gates);
+  return inspectPaidResponse(paid, await confirm(), gates);
 }
 
 export function settlementHash(paid: Response, network: Network, payer: Address, amount: string): Bytes32 {

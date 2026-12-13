@@ -16,6 +16,6 @@
     "dotenv": "18.0.10"
   },
   "devDependencies": {
-    "@types/node": "20.19.43"
+    "@types/node": "22.19.11"
   }
 }

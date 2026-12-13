@@ -15,11 +15,11 @@
 | --- | --- |
 | [guardedFetch.ts 第 91–115 行](../packages/guardrail/src/guardedFetch.ts#L91-L115) | `evaluate` 用本机的 request ID 查重并预占整数预算。SDK 生成 nonce 后，签名回调核对 EIP-712 域、双方地址、金额和有效期，把 nonce 绑到已有预占，再调用钱包。 |
 | [guardedFetch.ts 第 128–143 行](../packages/guardrail/src/guardedFetch.ts#L128-L143) | 第二次 POST 携带签名。网关若已收款，推理服务随后中断，HTTP 502 也可能带有结算头。客户端先核实付款，出错时停止交付。正文里的哈希不能单独证明付款。 |
-| [agent.ts 第 82–94 行](../packages/client-agent/src/agent.ts#L82-L94) | 客户端只看指定代币合约发出的事件。交易必须成功，且同一回执里恰有一条金额和双方匹配的 `Transfer`，以及一条付款者与本次 nonce 匹配的 `AuthorizationUsed`，才保存扣款凭据。 |
-| [agent.ts 第 96–109 行](../packages/client-agent/src/agent.ts#L96-L109) | HTTP 200 之后，客户端把本地请求的 12 项特征、响应的预测和证明交给可信的 `/verify`。服务中断时，已经确认的扣款依然有效，推理结果不会交付。 |
-| [agent.ts 第 117–129 行](../packages/client-agent/src/agent.ts#L117-L129) | 调用 `verifyAndRecord` 后，按回执区块读回验证记录。Hook 的验证段 Gas 来自记录，整笔交易 Gas 来自回执。原生与链上验证均通过才认可证明。 |
+| [agent.ts 第 68–83 行](../packages/client-agent/src/agent.ts#L68-L83) | 客户端只看指定代币合约发出的事件。交易必须成功，且同一回执里恰有一条金额和双方匹配的 `Transfer`，以及一条付款者与本次 nonce 匹配的 `AuthorizationUsed`，才保存扣款凭据。 |
+| [agent.ts 第 130–143 行](../packages/client-agent/src/agent.ts#L130-L143) | HTTP 200 之后，客户端把本地请求的 12 项特征、响应的预测和证明交给可信的 `/verify`。服务中断时，已经确认的扣款依然有效，推理结果不会交付。 |
+| [agent.ts 第 151–163 行](../packages/client-agent/src/agent.ts#L151-L163) | 调用 `verifyAndRecord` 后，按回执区块读回验证记录。Hook 的验证段 Gas 来自记录，整笔交易 Gas 来自回执。原生与链上验证均通过才认可证明。 |
 
-付款确认后的异常由 [agent.ts 第 159–162 行](../packages/client-agent/src/agent.ts#L159-L162) 单独处理。看到 `SETTLED_INCOMPLETE` 先核对交易，不要直接重新下单。一次服务中断本身不会导致差评或拉黑。
+付款确认后的异常由 [agent.ts 第 196–199 行](../packages/client-agent/src/agent.ts#L196-L199) 单独处理。看到 `SETTLED_INCOMPLETE` 先核对交易，不要直接重新下单。一次服务中断本身不会导致差评或拉黑。
 
 ## 10 分钟动手实验（Break-It Labs）
 
@@ -29,7 +29,7 @@
 
 ```sh
 lab_dir=$(mktemp -d)
-export DENYLIST_DIR="$lab_dir/denylist"
+export DENYLIST_DIR="$lab_dir/denylist" VERIPAY_LEDGER_DIR="$lab_dir/ledger"
 pay() {
   node --import tsx packages/client-agent/src/main.ts "$@"
 }
@@ -65,7 +65,7 @@ show_result "$lab_dir/reopened.json"
 
 ## 港大 AIDT 面试模拟 3 问 + 扩展资料
 
-1. **同一个付款者连续购买两份价格相同的推理，如何区分收据？** 本机 request ID 绑定请求，EIP-3009 nonce 绑定一次转账授权。客户端核对代币事件中的付款地址和该次 nonce，再核对收款地址及金额。链上记录还绑定付款哈希和 calldata 摘要。进程重启后，链上已用 nonce 仍有效，本机滚动预算与 request ID 查重状态的生命周期限于该代理实例。
+1. **同一个付款者连续购买两份价格相同的推理，如何区分收据？** 本机 request ID 绑定请求，EIP-3009 nonce 绑定一次转账授权。客户端核对代币事件中的付款地址和该次 nonce，再核对收款地址及金额。链上记录还绑定付款哈希和 calldata 摘要。进程重启后，链上已用 nonce 仍有效，使用同一 SQLite 目录的客户端也保留预算和 request ID 查重记录。
 2. **为什么提示注入场景可以同时出现链上验证成功和零分？** 电路约束的是公开输入与固定模型的输出。备注文本在电路之外。客户端分别检查证明和文本，再决定是否交付。演示将两个判定分别记录为 `onchainValid=true` 与 `PROMPT_INJECTION`。
 3. **零历史信誉的本地服务如何得到第一笔订单？恶意响应会损失多少？** 仅对部署清单明确允许、已注册、链上评价数与分数均为零的本地收款方开放冷启动。有评价后执行 60 分门槛。两次真实好评和两次零分产生 50 分平均值，未将收款方列入拒绝名单的第三个买方也在签名前停下。一次已通过预算的坏响应可花掉本次 0.01 MockUSDC，后续拒付能限制继续支出。
 

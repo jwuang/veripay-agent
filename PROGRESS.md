@@ -1,5 +1,22 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 8 — VERIFIED · SQLite 预算、幂等重试与付款对账
+
+验收提交 `eec3ff431677`，基线 `9a5ba9985be9`。客户端在签名前持久化预占、nonce 与起始区块。共用同一目录的进程按网络、资产、付款方共享限额，收款方变化不会重置预算。时间索引和十进制 BigInt 前缀和保留精确的小时及每日边界。[操作步骤](README.md#payment-recovery) · [中文学习指南](learning/phase-8-guide.md)
+
+- 两个独立 Node 进程同时申请最后一份预算，只有一个成功。320 步窗口对照覆盖同毫秒、拒绝、部分过期与跨日空闲。
+- 在一次性 Anvil 上重建客户端后，复用请求 ID 和超出剩余预算的请求均未签名。浏览器重复相同场景与 ID 返回原记录，换用不同场景返回 409。
+- 实际转账后中断推理并丢弃结算响应头。另一笔同额交易被拒绝，点击 Check payment 后按原 nonce 确认付款。新 CLI 进程重查、重复请求都不增加区块、不改变余额或评分。恢复的是付款凭证，不是推理结果或退款；新 ID 是新订单。
+
+2026-12-14T00:24:06+08:00 至 00:34:40，完整审计通过。首轮审计自测 15、Vitest 126、pytest 38、Forge 34、Anvil HTTP 8、Chromium 14，共 235 项，0 跳过。加入前缀和对照测试后，00:28:57 至 00:30:01 另行复跑 Vitest 127/127、Anvil HTTP 8/8、Chromium 14/14，累计 **236 个不同用例**。7 个包类型检查、Dashboard 构建及本地部署演练通过。暂存区导出副本离线冻结安装成功，SQLite 9/9 通过。
+
+独立运行的 18 笔证明、160 条客户端观测、3 张图与原基准严格核对通过，固定字段与逐案判定一致。未替换性能基准，未在公开网络签名或广播。
+
+```text
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```
+
 ## Phase 7 — VERIFIED · Base Sepolia 公开链验真
 
 2026-12-13T18:07:04+08:00。本地演练与只读预检通过，尚未广播。官方 RPC 对区块 0 返回 `pruned history unavailable`，改为检查链 ID 84532，并按官方已最终确认的区块高度核对哈希。只读检查成功比对区块 71167021。共享包类型检查通过；临时仓库验证了测试钱包文件权限、拒绝覆盖、仅输出公开地址。Anvil 演练拒绝错误链，有效证明交易 636,478 Gas，验证段 480,270 Gas，重试新增 0 区块。这些数字不是公开链回执。
@@ -38,6 +55,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 5 — VERIFIED · CPU 定量实验与独立复现（2026-12-04T10:52:01.508+08:00）
 - [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过）
 - [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
+- [x] Phase 8 — VERIFIED · 持久化预算、幂等重试与付款对账（2026-12-14T00:34:40+08:00）
 
 ## 既有实现
 

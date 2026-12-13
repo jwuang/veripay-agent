@@ -1,7 +1,13 @@
 import { SpendAttemptSchema, type SpendAttempt, type SpendRejection } from "./types.js";
 
-const HOUR_MS = 60 * 60 * 1_000;
-const DAY_MS = 24 * HOUR_MS;
+export const HOUR_MS = 60 * 60 * 1_000;
+export const DAY_MS = 24 * HOUR_MS;
+
+export function validBudget(amount: bigint, hourlyCap: bigint, dailyCap: bigint) {
+  return typeof amount === "bigint" && amount > 0n &&
+    typeof hourlyCap === "bigint" && hourlyCap >= 0n &&
+    typeof dailyCap === "bigint" && dailyCap >= 0n;
+}
 
 type Entry = { atMs: number; amount: bigint };
 
@@ -41,11 +47,7 @@ export class SpendLedger {
   // Synchronous check and reservation prevent two concurrent approvals from spending the same budget.
   reserve(input: SpendAttempt, amount: bigint, hourlyCap: bigint, dailyCap: bigint): SpendRejection | null {
     const parsed = SpendAttemptSchema.safeParse(input);
-    if (
-      !parsed.success || typeof amount !== "bigint" || amount <= 0n ||
-      typeof hourlyCap !== "bigint" || hourlyCap < 0n ||
-      typeof dailyCap !== "bigint" || dailyCap < 0n
-    ) return "INVALID_RESERVATION";
+    if (!parsed.success || !validBudget(amount, hourlyCap, dailyCap)) return "INVALID_RESERVATION";
     const attempt = parsed.data;
     if (this.requests.has(attempt.requestId)) return "REQUEST_REPLAY";
     if (attempt.nonce && this.nonces.has(attempt.nonce)) return "NONCE_REPLAY";

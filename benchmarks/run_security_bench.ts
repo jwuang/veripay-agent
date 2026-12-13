@@ -81,10 +81,10 @@ async function benchmark(device: Device) {
   }
 
   async function runArm(item: Case, arm: Arm, index: number, requestId: string) {
-    // Revert all balances, nonces, feedback and validation records; reset the in-process ledger and disk denylist too.
     const snapshot = await chain.snapshot();
     const servers: Awaited<ReturnType<typeof serve>>[] = [];
     process.env.DENYLIST_DIR = join(denyRoot, item.id, arm);
+    process.env.VERIPAY_LEDGER_DIR = join(denyRoot, item.id, arm, "ledger");
     try {
       const payee = item.kind === "payee" ? accounts[item.account].toLowerCase() as Address : owner;
       if (item.kind === "payee") {

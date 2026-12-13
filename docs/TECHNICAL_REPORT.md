@@ -54,6 +54,47 @@ The upfront client rejected a one-byte proof mutation **after** transferring 10,
 
 These are [single observations on disposable Anvil](../benchmarks/results-escrow/anvil.jsonl), not a matched performance study. A successful order consumed 967,490 Gas across three transactions, excluding deployment and minting. The 480,270 Gas spent inside the verifier is already included. This local ERC-20 experiment is not an x402 settlement extension. It does not prove fresh execution on repeated inputs or guarantee confidential delivery. Proofs cannot adjudicate an untrusted advisory note.
 
+### Phase 10 controlled experiments
+
+**Decision ablation.** We replayed the 80 recorded pairs, holding the observed pre-signature gate fixed. The intermediate rows are counterfactual decisions, not separately timed clients. We reran the text filter on the corpus fields and used the recorded EVM and native binding checks for paid requests. The reconstructed full decision had to agree with each observed verdict. No production check was disabled.
+
+| Decision | Adverse detected / 60 | Benign rejected / 20 |
+| --- | ---: | ---: |
+| SDK (observed) | 6 | 0 |
+| Pre-signature policy | 30 | 0 |
+| Policy + text | 50 | 0 |
+| Policy + EVM verdict | 33 | 0 |
+| Policy + native binding and EVM | 40 | 0 |
+| Full (observed and replayed) | 60 | 0 |
+
+The seven-case gap between EVM alone and bound verification covers changed predictions, wrong model commitments and unrelated inputs. On these labeled adverse requests the SDK spent 2.497683 MockUSDC and the guarded buyer spent 0.300000 (88.0% less). This is total principal debited on adverse cases, not a valuation of harm or excess over a fair price. Post-payment filters cannot undo that transfer.
+
+**Offline stress controls.** We tested integer quotes from 49,751 through 50,250 micro-USDC against a 50,000 cap, starting each with an empty ledger. All 500 decisions matched the threshold. Ten text template pairs × five contexts × five formats yielded 250 adverse and 250 benign strings. All adverse strings were flagged, but 25 benign references to the literal tag `[SYSTEM]` were also flagged (10% false-positive rate). These are correlated variants of one template, not 25 independent failure mechanisms. This is a different distribution from the original 20 benign purchases. [Ablation and controls](../benchmarks/results-phase10/fig_ablation.png)
+
+**Matched economic outcomes.** We varied ten exactly representable input vectors and alternated which arm ran first across rounds. Each pair used one UUID, one 0.01 MockUSDC price, the same buyer, provider and starting balances, separate local ledgers, and Anvil snapshot rollback. Each delivered proof was generated afresh. For non-delivery the upstream service returned 503 after payment (gateway 502); escrow received no submission and the test clock advanced to the deadline before an explicit refund. The latter is not a wall-clock outage measurement.
+
+| Scenario (10 pairs each) | Buyer debits, upfront / escrow (MockUSDC total) | Median Gas, upfront / escrow |
+| --- | ---: | ---: |
+| Valid | 0.10 / 0.10 | 820,815 / 967,490 |
+| Mutated proof | 0.10 / 0 | 340,676 / 490,297 |
+| Different input | 0.10 / 0 | 800,939 / 423,951 |
+| Non-delivery | 0.10 / 0 | 82,538 / 323,049 |
+
+All 30 failed upfront purchases incurred a debit versus none in escrow. Successful escrow orders used 17.9% more median Gas. Totals include settlement, validation and feedback when present for upfront purchases, versus approval, funding and resolution for escrow. They exclude setup and minting, count each receipt once and do not add verifier segment Gas twice. The same approval can have the same hash after snapshot rollback. The two designs differ beyond payment timing, so this is not a causal estimate for one contract operation. [Principal and Gas](../benchmarks/results-phase10/fig_principal_gas.png)
+
+**Repeated CPU proofs.** We reused the six local circuit bundles. For each configuration, a new process timed one cold proof, and a separate process produced one discarded warm-up and ten repetitions of samples 4537, 3125 and 59. All 186 retained trials required native and EVM acceptance, native rejection of a modified proof byte, EVM rejection of a modified input and a distinct mined transaction. Peak RSS is process-level. These values describe repeated execution of three inputs, not 30 independent wallets. The cold measurement times the proof call, not interpreter startup.
+
+| Model / target | Cold ms (n=1) | Warm p50 ms | Warm p95 ms | Peak RSS MB |
+| --- | ---: | ---: | ---: | ---: |
+| Small / resources | 413.63 | 402.01 | 413.31 | 68.42 |
+| Small / accuracy | 803.73 | 735.34 | 753.12 | 79.05 |
+| Medium / resources | 542.44 | 611.72 | 630.44 | 79.38 |
+| Medium / accuracy | 1,270.82 | 1,225.72 | 1,269.78 | 101.25 |
+| Large / resources | 1,131.70 | 1,047.09 | 1,074.03 | 101.32 |
+| Large / accuracy | 1,909.79 | 1,816.71 | 1,840.00 | 148.63 |
+
+[CPU timing figure](../benchmarks/results-phase10/fig_cpu_repeats.png) · [Raw trials](../benchmarks/results-phase10/zkml_paired_bench.csv). The GPU backend could not obtain a license. No CPU/GPU speed ratio can be inferred from these data.
+
 ### Public testnet verification
 
 On Base Sepolia (chain 84532), the [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) consumed 2,959,031 Gas. A [separate proof transaction](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) at block 71,279,248 consumed 636,478 Gas, including 480,270 Gas inside the verification call. The registry recorded a valid proof for agent 1, the submitting validator and the Keccak-256 digest of the EZKL calldata. The deployed verifier runtime matched the local build. This test used one synthetic calibration sample. It demonstrates public verification, not a testnet USDC purchase or a measure of model accuracy. [Receipt manifest](../contracts/deployments/base-sepolia.json)

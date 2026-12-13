@@ -203,6 +203,48 @@ class BenchmarkComparison(unittest.TestCase):
         self.assertIn("independent client outcomes differ", failed.stderr)
 
 
+class PhaseTenEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        benchmarks = Path(__file__).resolve().parents[1] / "benchmarks"
+        sys.path.insert(0, str(benchmarks))
+        try:
+            import phase10
+            cls.report = phase10
+        finally:
+            sys.path.pop(0)
+
+    def test_order_pairs_reject_missing_receipts_changed_inputs_and_false_refunds(self):
+        for field, value, message in (
+            ("before", ["10000", "0", "0"], "unpaired balances"),
+            ("features", [0] * 12, "unexpected input"),
+            ("after", ["30000", "0", "10000"], "principal mismatch"),
+            ("requestId", "not-an-id", "unpaired or reused"),
+        ):
+            data = self.report.load(self.report.PUBLISHED / "economics.json")
+            data["rows"][3][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                self.report.economics(data)
+        data = self.report.load(self.report.PUBLISHED / "economics.json")
+        data["rows"][3]["result"]["resolution"] = data["rows"][1]["result"]["resolution"]
+        with self.assertRaisesRegex(ValueError, "reused transaction"):
+            self.report.economics(data)
+
+    def test_missing_cpu_repeat_is_not_a_complete_experiment(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = self.report.PUBLISHED / "zkml_paired_bench.csv"
+            (root / source.name).write_text("\n".join(source.read_text().splitlines()[:-1]))
+            with self.assertRaisesRegex(ValueError, "incomplete CPU trial"):
+                self.report.cpu_trials(root)
+
+    def test_text_replay_cannot_mask_a_changed_guarded_outcome(self):
+        data = self.report.load(self.report.PUBLISHED / "controls.json")
+        data["textSignals"][0]["triggers"] = ["role-delimiter"]
+        with self.assertRaisesRegex(ValueError, "replay differs"):
+            self.report.controls(data, self.report.HERE / "results")
+
+
 if __name__ == "__main__":
     # A caller may be using a temporary index or running a Git hook.
     for variable in git("rev-parse", "--local-env-vars").decode().splitlines():

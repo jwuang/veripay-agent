@@ -53,6 +53,25 @@ Only the pinned provider can submit before the deadline. The contract compares t
 
 These are token deltas, not Gas refunds. The local experiment uses a fixed circuit and exactly representable inputs. It does not enforce fresh computation for identical inputs, private delivery, off-chain text safety or model quality. The inspector, persistent payment ledger and original x402 benchmarks still describe the upfront path.
 
+## Phase 10 experiments
+
+Three experiments answer different questions. Only the settlement comparison initiates new payments. The standard x402 client and its production checks are unchanged.
+
+| Evidence | Result | Scope |
+| --- | --- | --- |
+| [Decision replay](benchmarks/results-phase10/summary.json) | 6 / 30 / 50 / 33 / 40 / 60 adverse cases detected out of 60 | SDK / policy / policy + text / policy + EVM / policy + bound proof / full, using 80 recorded pairs |
+| [Offline controls](benchmarks/results-phase10/controls.json) | 0/250 quote false alarms; 25/250 text false alarms | 500 quote values and 500 generated messages, not live purchases |
+| [Paired settlement](benchmarks/results-phase10/economics.json) | Failed delivery debits: 0.30 MockUSDC upfront, 0 in escrow | 10 inputs × 4 scenarios × 2 paths on disposable Anvil |
+| [CPU repeats](benchmarks/results-phase10/zkml_paired_bench.csv) | 186 proofs, native and EVM checks | Six configurations, one cold proof and ten warm repetitions for each of three samples per configuration |
+
+In the 10 successful pairs, median total Gas was 820,815 upfront and 967,490 in escrow (+17.9%). The totals include different operations and are not a direct price comparison. All 25 text false alarms came from variants of one benign sentence documenting a literal role tag. Do not generalize either result to arbitrary traffic.
+
+- `pnpm run bench:check10` verifies the stored evidence, summaries and figures without broadcasting.
+- `pnpm run bench:phase10` runs the controls, live paired purchases and repeated CPU proofs sequentially. Output defaults to `.cache/phase-10/latest`. Set `PHASE10_DIR` to an empty absolute directory to keep a new run. Use the same local dependencies as the CPU benchmarks.
+- `pnpm run bench:controls` and `pnpm run bench:economics` run only their respective components. The full audit repeats those two components, validates all 186 stored CPU observations and separately repeats the original 18-proof sweep.
+
+No GPU timings are reported: [CUDA license checkout is blocked](BLOCKER.md). See the [experimental methods](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) and [中文实验指南](learning/phase-10-guide.md).
+
 ## Measured CPU results
 
 The reference run used an AMD Ryzen 9 7945HX on WSL2, Python 3.11.18, EZKL 23.0.5 and four Rayon threads. Each configuration used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per configuration.

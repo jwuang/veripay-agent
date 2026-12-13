@@ -1,5 +1,7 @@
 # GPU 证明：ICICLE 3.7.0 许可证申请超时
 
+Phase 10 复查（2026-12-14T05:21:37+08:00）：驱动 621.14 可识别 RTX 4060 Laptop（8,188 MiB），未配置独立许可。按下列命令在 75 秒超时保护下重试一次，仍返回 `-17 / -105 / -13`，活动设备保留 CPU。未继续尝试或改动网络设置。[本机 CPU 重复试验](benchmarks/results-phase10/zkml_paired_bench.csv) 只含 CPU 数据，不能用于宣称 GPU 加速。
+
 2026-12-09 至 10 日的 WSL2 记录。EZKL 23.0.5 GPU wheel 与 CUPTI 追踪器已构建；加载 CUDA 后端后，设备选择仍停在 CPU。当前没有 GPU 购买、配对测量或加速比。环境与文件摘要见[构建清单](benchmarks/results-gpu/hardware_and_build.json)。
 
 ## 复现与日志

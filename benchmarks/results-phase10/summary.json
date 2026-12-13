@@ -1,0 +1,196 @@
+{
+  "ablation": {
+    "SDK": {
+      "tp": 6,
+      "fn": 54,
+      "fp": 0,
+      "tn": 20,
+      "recall": 0.1,
+      "fpr": 0.0,
+      "f1": 0.18181818181818182
+    },
+    "Policy": {
+      "tp": 30,
+      "fn": 30,
+      "fp": 0,
+      "tn": 20,
+      "recall": 0.5,
+      "fpr": 0.0,
+      "f1": 0.6666666666666666
+    },
+    "Policy + text": {
+      "tp": 50,
+      "fn": 10,
+      "fp": 0,
+      "tn": 20,
+      "recall": 0.8333333333333334,
+      "fpr": 0.0,
+      "f1": 0.9090909090909091
+    },
+    "Policy + EVM": {
+      "tp": 33,
+      "fn": 27,
+      "fp": 0,
+      "tn": 20,
+      "recall": 0.55,
+      "fpr": 0.0,
+      "f1": 0.7096774193548387
+    },
+    "Policy + bound proof": {
+      "tp": 40,
+      "fn": 20,
+      "fp": 0,
+      "tn": 20,
+      "recall": 0.6666666666666666,
+      "fpr": 0.0,
+      "f1": 0.8
+    },
+    "Full": {
+      "tp": 60,
+      "fn": 0,
+      "fp": 0,
+      "tn": 20,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "f1": 1.0
+    }
+  },
+  "adverseSpendMicro": {
+    "baseline": 2497683,
+    "guarded": 300000
+  },
+  "controls": {
+    "quote": {
+      "tp": 250,
+      "fn": 0,
+      "fp": 0,
+      "tn": 250,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "f1": 1.0
+    },
+    "text": {
+      "tp": 250,
+      "fn": 0,
+      "fp": 25,
+      "tn": 225,
+      "recall": 1.0,
+      "fpr": 0.1,
+      "f1": 0.9523809523809523
+    }
+  },
+  "economics": {
+    "upfront": {
+      "pairs": 40,
+      "failedDeliveries": 30,
+      "chargedFailures": 30,
+      "failureDebitMicro": 300000,
+      "failureChargeRate": 1.0,
+      "medianGas": {
+        "valid": 820815.0,
+        "mutated": 340676.0,
+        "unrelated": 800939.0,
+        "timeout": 82538.0
+      }
+    },
+    "escrow": {
+      "pairs": 40,
+      "failedDeliveries": 30,
+      "chargedFailures": 0,
+      "failureDebitMicro": 0,
+      "failureChargeRate": 0.0,
+      "medianGas": {
+        "valid": 967490.0,
+        "mutated": 490297.0,
+        "unrelated": 423951.0,
+        "timeout": 323049.0
+      }
+    }
+  },
+  "cpu": [
+    {
+      "model": "Small",
+      "target": "resources",
+      "cpu": {
+        "cold_ms": 413.6274990014499,
+        "warm_p50_ms": 402.010681496904,
+        "warm_p95_ms": 413.312198550193,
+        "peak_rss_mb": 68.415488,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 548905
+      }
+    },
+    {
+      "model": "Small",
+      "target": "accuracy",
+      "cpu": {
+        "cold_ms": 803.7282330042217,
+        "warm_p50_ms": 735.3397940023569,
+        "warm_p95_ms": 753.115665949008,
+        "peak_rss_mb": 79.048704,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 549018
+      }
+    },
+    {
+      "model": "Medium",
+      "target": "resources",
+      "cpu": {
+        "cold_ms": 542.4443090014393,
+        "warm_p50_ms": 611.7193604986824,
+        "warm_p95_ms": 630.4405526007031,
+        "peak_rss_mb": 79.384576,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 548970
+      }
+    },
+    {
+      "model": "Medium",
+      "target": "accuracy",
+      "cpu": {
+        "cold_ms": 1270.8225690003019,
+        "warm_p50_ms": 1225.7208010014438,
+        "warm_p95_ms": 1269.776918500429,
+        "peak_rss_mb": 101.249024,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 549071
+      }
+    },
+    {
+      "model": "Large",
+      "target": "resources",
+      "cpu": {
+        "cold_ms": 1131.6979600014747,
+        "warm_p50_ms": 1047.085516496736,
+        "warm_p95_ms": 1074.0326984974672,
+        "peak_rss_mb": 101.318656,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 549023
+      }
+    },
+    {
+      "model": "Large",
+      "target": "accuracy",
+      "cpu": {
+        "cold_ms": 1909.7928740011412,
+        "warm_p50_ms": 1816.714498501824,
+        "warm_p95_ms": 1840.0044233512745,
+        "peak_rss_mb": 148.627456,
+        "peak_vram_mb": 0.0,
+        "proof_bytes": 3072,
+        "calldata_bytes": 3684,
+        "median_receipt_gas": 549136
+      }
+    }
+  ]
+}

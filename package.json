@@ -16,6 +16,10 @@
     "bench:zkml": "uv run --project zkml-service --locked python benchmarks/run_zkml_bench.py",
     "bench:security": "node --import tsx benchmarks/run_security_bench.ts",
     "bench:ledger": "node --import tsx benchmarks/run_ledger_bench.ts",
+    "bench:economics": "python3 scripts/demo_local.py --economics",
+    "bench:controls": "node --import tsx benchmarks/run_controls.ts",
+    "bench:phase10": "uv run --project zkml-service --locked python benchmarks/phase10.py --run",
+    "bench:check10": "uv run --project zkml-service --locked python benchmarks/phase10.py",
     "bench:plots": "uv run --project zkml-service --locked python benchmarks/plot_results.py"
   },
   "devDependencies": {

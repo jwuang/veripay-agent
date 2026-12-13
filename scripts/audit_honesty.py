@@ -291,6 +291,12 @@ def check_suites(phase, temp):
             subprocess.run(["pnpm", "run", name], env=env, check=True)
             print(f"{name}: reproduced ({monotonic() - start:.3f}s wall)", flush=True)
         subprocess.run([sys.executable, "benchmarks/check_results.py", "--compare", str(destination)], check=True)
+        research = temp / "phase10-reproduction"
+        env = dict(os.environ, PHASE10_DIR=str(research), ECONOMICS_REPEATS="10")
+        for task in ("bench:controls", "bench:economics"):
+            print(f"$ pnpm run {task}", flush=True)
+            subprocess.run(["pnpm", "run", task], env=env, check=True)
+        subprocess.run([sys.executable, "benchmarks/phase10.py", "--compare", str(research)], check=True)
 
 
 def main():

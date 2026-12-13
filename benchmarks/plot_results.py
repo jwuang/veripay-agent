@@ -1,4 +1,5 @@
-"""Publication figures from individual CPU trials and paired client observations."""
+"""Publication figures from proof trials and paired client observations."""
+import argparse
 from collections import defaultdict
 import csv
 import json
@@ -13,6 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
+from check_results import PAIRED_FIGURES, REFERENCE_CSV, benign_latency, paired_summary, read_csv, reconcile
 
 RESULTS = Path(os.environ.get("BENCH_RESULTS_DIR", Path(__file__).resolve().parent / "results"))
 INK, MUTED, TEAL, BLUE = "#162B38", "#485C69", "#106E60", "#3E619F"
@@ -28,6 +30,7 @@ def heading(fig, title, subtitle):
 
 
 def tradeoff(trials):
+    device = trials[0]["device"]
     cells = defaultdict(list)
     for row in trials:
         cells[row["model"], row["target"]].append(row)
@@ -36,7 +39,8 @@ def tradeoff(trials):
     heading(fig, "Proving time and EVM verification cost",
             "Three held-out wallets per cell. Markers show medians. Vertical lines span the observed range.")
     models = ["Small", "Medium", "Large"]
-    for ax, field, unit in zip(axes, ["prove_ms", "receipt_gas"], ["CPU proving time (s)", "Verifier transaction (thousand gas)"]):
+    for ax, field, unit in zip(axes, ["prove_ms", "receipt_gas"],
+                               [f"{device.upper()} proving time (s)", "Verifier transaction (thousand gas)"]):
         for pos, name in enumerate(models):
             for offset, target, color in [(-0.12, "resources", TEAL), (0.12, "accuracy", BLUE)]:
                 values = [float(r[field]) / 1000 for r in cells[name, target]]
@@ -103,20 +107,86 @@ def breakdown(rows):
     return fig
 
 
-def main():
-    with (RESULTS / "zkml_bench.csv").open() as f:
-        trials = list(csv.DictReader(f))
-    rows = json.loads((RESULTS / "security_bench.json").read_text())["rows"]
-    with TemporaryDirectory(dir=RESULTS) as tmp:
-        for name, build, data in [("fig1_zkml_tradeoff", tradeoff, trials), ("fig2_security_comparison", comparison, rows),
-                                  ("fig3_latency_breakdown", breakdown, rows)]:
+def gpu_zkml_comparison(summary):
+    configs = summary["configs"]
+    labels = [f"{cell['model']}\n{cell['target']}" for cell in configs]
+    fig, (cold, warm) = plt.subplots(1, 2, figsize=(11.4, 4.7))
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.74, bottom=0.22, wspace=0.29)
+    heading(fig, "CPU and CUDA proof latency", "Six matched circuits. Warm bars show p50, with markers at p95.")
+    for offset, device, color in [(-0.18, "cpu", BLUE), (0.18, "gpu", TEAL)]:
+        x = [index + offset for index in range(len(labels))]
+        cold.bar(x, [cell[device]["cold_ms"] / 1000 for cell in configs], width=0.34, color=color)
+        warm.bar(x, [cell[device]["warm_p50_ms"] / 1000 for cell in configs], width=0.34, color=color)
+        warm.scatter(x, [cell[device]["warm_p95_ms"] / 1000 for cell in configs], marker="_", s=55, color=INK, zorder=3)
+    for ax, label in ((cold, "Cold proof (s)"), (warm, "Warm proof (s)")):
+        ax.set(xticks=range(len(labels)), xticklabels=labels, ylabel=label)
+        ax.grid(axis="y", color="#DFE7E9")
+    fig.legend(handles=[Patch(color=BLUE, label="CPU"), Patch(color=TEAL, label="CUDA")],
+               loc="lower center", ncol=2)
+    return fig
+
+
+def gpu_e2e_comparison(latency):
+    fig, ax = plt.subplots(figsize=(8.4, 4.6))
+    fig.subplots_adjust(left=0.10, right=0.96, top=0.72, bottom=0.24)
+    heading(fig, "VeriPay latency for benign paid requests",
+            f"{latency['cpu']['n']} matched cases per device. Bars show p50, with markers at p95.")
+    for offset, device, color in [(-0.19, "cpu", BLUE), (0.19, "gpu", TEAL)]:
+        data = latency[device]
+        x = [offset, 1 + offset]
+        ax.bar(x, [data["p50Ms"] / 1000, data["proveP50Ms"] / 1000], width=0.34, color=color)
+        ax.scatter(x, [data["p95Ms"] / 1000, data["proveP95Ms"] / 1000], marker="_", s=75, color=INK, zorder=3)
+    ax.set(xticks=[0, 1], xticklabels=["End-to-end purchase", "zkML proof"], ylabel="Latency (s)")
+    ax.grid(axis="y", color="#DFE7E9")
+    fig.legend(handles=[Patch(color=BLUE, label="CPU"), Patch(color=TEAL, label="CUDA")],
+               loc="lower center", ncol=2)
+    return fig
+
+
+def render(directory, figures):
+    with TemporaryDirectory(dir=directory) as tmp:
+        for name, build, data in figures:
             fig = build(data)
             fig.savefig(Path(tmp) / f"{name}.png", dpi=300)
             plt.close(fig)
         for path in sorted(Path(tmp).glob("*.png")):
-            path.replace(RESULTS / path.name)
+            path.replace(directory / path.name)
             print(f"Rendered {path.name} at 300 dpi")
 
 
+def plot_paired(directory):
+    if directory.resolve().is_relative_to(REFERENCE_CSV.parent.resolve()):
+        raise ValueError("Paired figures must be written outside the CPU reference directory")
+    trials = read_csv(directory / "zkml_paired_bench.csv")
+    summary = json.loads((directory / "zkml_paired_summary.json").read_text())
+    reconcile(summary, paired_summary(trials), "paired summary")
+    if not summary["configs"] or any("cpu" not in cell or "gpu" not in cell for cell in summary["configs"]):
+        raise ValueError("GPU comparison figures require both devices in each circuit configuration")
+    latency = {}
+    for device in ("cpu", "gpu"):
+        data = json.loads((directory / f"security_bench_{device}.json").read_text())
+        if data["device"] != device:
+            raise ValueError(f"Security observations do not report {device} mode")
+        latency[device] = benign_latency(data["rows"])
+        if "benignVeriPayLatency" in data:
+            reconcile(data["benignVeriPayLatency"], latency[device], f"{device} benign latency")
+    render(directory, [(PAIRED_FIGURES[0], gpu_zkml_comparison, summary),
+                       (PAIRED_FIGURES[1], gpu_e2e_comparison, latency)])
+
+
+def main():
+    with (RESULTS / "zkml_bench.csv").open() as f:
+        trials = list(csv.DictReader(f))
+    rows = json.loads((RESULTS / "security_bench.json").read_text())["rows"]
+    render(RESULTS, [("fig1_zkml_tradeoff", tradeoff, trials), ("fig2_security_comparison", comparison, rows),
+                     ("fig3_latency_breakdown", breakdown, rows)])
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--paired-dir", type=Path)
+    options = parser.parse_args()
+    if options.paired_dir:
+        plot_paired(options.paired_dir)
+    else:
+        main()

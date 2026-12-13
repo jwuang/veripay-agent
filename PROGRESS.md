@@ -1,5 +1,23 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 10 — CPU、消融与经济实验已验收；GPU 受阻
+
+基线 `a1c0a3c07f54`，验收提交 `76ae02ad29af`。[原始数据与图表](benchmarks/results-phase10) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [学习指南](learning/phase-10-guide.md)
+
+- 2026-12-14T05:21:37+08:00 按要求复查 GPU 一次。可识别 RTX 4060 Laptop；ICICLE 许可申请仍超时，未运行 GPU 证明或计算加速比。[阻塞记录](BLOCKER.md)
+- 05:22:20 至 05:24:08，10 组不同输入 × 4 个场景，每组回滚到相同 Anvil 状态后比较两条结算路径。30 对未交付或错误交付订单，预付净支出 300,000 最小单位，托管全部退回本金。10 对有效订单总 Gas 中位数分别为 820,815 和 967,490。统计涵盖不同操作，不能把 17.9% 差异解释为单一操作的开销。未使用公开测试钱包。
+- 80 对既有案例上的判定重放：策略与 EVM 判断命中 33/60，加入请求和原生验证绑定后命中 40/60；另加文本检查后命中 60/60。各中间组合不是单独发起的实付交易。
+- 1,000 个离线边界样本：500 个价格均符合阈值预期；250 条异常文本全部被标记，250 条正常文本误报 25 条，均为同一条文档引述模板的变体。不据此估计实际用户分布。
+- 05:24:18 至 05:28:57，复用同机 6 组电路，每组 1 次冷测和 3 个样本各 10 次热测。186 笔不同的验证回执与原生、链上正反例均通过。热测 p50 为 402.01–1,816.71 ms。未修改原始 CPU 基准。
+
+2026-12-14T05:29:23+08:00 至 05:41:41，完整审计通过。审计自测 19、Vitest 127、pytest 38、Forge 44、HTTP 8、托管 4、Chromium 14，共 **254 项、0 跳过**。7 包类型检查、仪表盘构建及 Anvil 部署演练通过。审计独立重跑常规 18 笔证明、80 对客户端案例、1,000 个离线样本和 40 对结算，另校验已保存的 186 条 CPU 记录，不重复计作新测量。
+
+```text
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Phase 10: 80 recorded pairs, 1000 controls, 40 live settlement pairs, 186 CPU proofs, 3 figures reconciled
+Honesty audit: PASS
+```
+
 ## Phase 9 — VERIFIED · 本地证明托管结算
 
 基线 `9087d2371e5f`，验收提交 `64e8230e92de`。运行 `pnpm run demo:escrow`，在一次性 Anvil 上先锁定 10,000 个最小单位，再向 CPU 证明服务发起推理。订单固定注册钱包、量化输入摘要、金额和截止时间。只有原服务商可以提交，成功时释放代币并公开两个输出；过期后需有人调用退款。仅在链 31337 使用 MockUSDC，不修改 x402 预付协议或公开部署。[逐笔记录](benchmarks/results-escrow/anvil.jsonl) · [学习指南](learning/phase-9-guide.md)
@@ -78,6 +96,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
 - [x] Phase 8 — VERIFIED · 持久化预算、幂等重试与付款对账（2026-12-14T00:34:40+08:00）
 - [x] Phase 9 — VERIFIED · 本地证明托管结算（2026-12-14T05:16:03+08:00）
+- [~] Phase 10 — CPU 重复测量、决策消融和成对经济实验通过；GPU 仍待有效许可
 
 ## 既有实现
 

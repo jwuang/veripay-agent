@@ -77,6 +77,8 @@ h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.0
 .receipt.blocked .outcome { color: #78470a }
 .receipt.rejected .outcome, .receipt.error .outcome { color: #89334e }
 .receipt-body { padding: 4px 18px 13px }
+.recovery { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--quiet); font-size: 14px }
+.recovery button { background: var(--teal); color: white; border: 0; border-radius: 4px; padding: 7px 12px; cursor: pointer }
 .fields { display: flex; flex-wrap: wrap; gap: 12px 26px }
 .fields dt, .hashes dt { color: var(--quiet); font-size: 14px }
 .fields dd, .hashes dd { margin: 2px 0 }

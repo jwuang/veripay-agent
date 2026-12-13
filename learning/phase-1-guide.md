@@ -64,5 +64,5 @@ pnpm --filter @veripay/guardrail exec vitest run test/promptFirewall.test.ts
 ## 港大 AIDT 面试模拟 3 问 + 扩展资料
 
 1. **JavaScript 在一个线程上运行，为什么还要测试并发花钱？** 两次调用都可能在信誉查询的 `await` 处让出执行权。把预算检查和写记录放进共享账本的一次同步调用，第二次预占才能观察到第一次产生的支出或重放记录。每个钱包在同一进程内应共用一个账本。
-2. **一笔支出超过二十四小时后，重试一定能放行吗？** 过期释放的是滚动预算。成功预占过的请求 ID 和 nonce 会保留到该账本生命周期结束。时钟抛错时尚未预占，恢复后同一请求可以重试。进程重启会清空本地账本，链上授权有独立的 nonce 状态。[ERC-3009 授权与 nonce](https://eips.ethereum.org/EIPS/eip-3009#specification)
+2. **一笔支出超过二十四小时后，重试一定能放行吗？** 过期释放的是滚动预算。成功预占过的请求 ID 和 nonce 会保留到该账本生命周期结束。时钟抛错时尚未预占，恢复后同一请求可以重试。进程重启会清空 Phase 1 的内存账本；Phase 8 客户端改用持久化 SQLite 账本，链上授权有独立的 nonce 状态。[ERC-3009 授权与 nonce](https://eips.ethereum.org/EIPS/eip-3009#specification)
 3. **为什么保留 UTF-8 BOM？通过防火墙的文字能授权转账吗？** 明文扫描会看到这个不可见字符。解码 Base64 时设置 `ignoreBOM: true` 会在输出中保留 BOM，使同一条 Unicode 规则能够检查它。文本分类决定可以转交哪些内容。独立的本地策略判定网络、收款人、额度和重放状态是否满足支付条件。[Node.js TextDecoder 的 BOM 语义](https://nodejs.org/api/util.html#textdecoderignorebom)

@@ -15,7 +15,7 @@
     "@x402/fetch": "2.33.0"
   },
   "devDependencies": {
-    "@types/node": "20.19.43",
+    "@types/node": "22.19.11",
     "vite": "6.4.6",
     "vitest": "4.1.12"
   }

@@ -227,6 +227,8 @@ def check_suites(phase, temp):
             "a local inference outage retains the confirmed payment",
             "a local verification outage retains the confirmed payment",
             "a body hash alone leaves settlement unconfirmed",
+            "repeated request IDs return the existing decision without a second charge",
+            "lost receipts reconcile by nonce without a second payment or review",
             "published charts and downloads match the evidence on desktop and mobile",
             "a disconnected browser disables payment and recovers",
         )

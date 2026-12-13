@@ -7,6 +7,9 @@
 
 # Tooling caches and installed binaries
 /.cache/
+/.veripay/
+*.sqlite
+*.sqlite-*
 /.tools/
 
 # TypeScript

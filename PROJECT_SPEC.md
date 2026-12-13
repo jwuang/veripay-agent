@@ -137,7 +137,7 @@ veripay-agent/
 ```
 
 ### 2.2 Required Packages & Tooling
-- **Runtime**: Node.js >= 20, `pnpm` >= 9, Python 3.11 + `uv`, Foundry (`forge`, `anvil`, `cast`).
+- **Runtime**: Node.js >= 22.13 (built-in SQLite for Phase 8), `pnpm` >= 9, Python 3.11 + `uv`, Foundry (`forge`, `anvil`, `cast`).
 - **TypeScript Dependencies**:
   - Protocol & Web3: `@x402/core`, `@x402/evm`, `@x402/express`, `@x402/fetch`, `viem`
   - Server & Validation: `express`, `cors`, `zod`, `dotenv`

@@ -156,7 +156,8 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, device="cpu", zk
         if (device == "gpu" or zkml_url) and zkml_json(zk_url, "/prover-status").get("device") != device:
             raise RuntimeError(f"The configured prover did not report {device} mode")
         env.update(LOCAL_RPC_URL=url, ZKML_SERVICE_URL=zk_url, DEPLOYMENTS_FILE=str(contracts / "deployments/local.json"),
-                   DENYLIST_DIR=str(work / "denied"), MIN_REPUTATION_SCORE="60", LOCAL_CLIENT_ADDRESS="", LOCAL_RELAYER_ADDRESS="")
+                   DENYLIST_DIR=str(work / "denied"), VERIPAY_LEDGER_DIR=str(work / "ledger"),
+                   MIN_REPUTATION_SCORE="60", LOCAL_CLIENT_ADDRESS="", LOCAL_RELAYER_ADDRESS="")
         if dashboard_test:
             client = ["@veripay/dashboard", "exec", "node", "--import", "tsx", "--test",
                       "--test-reporter=spec", "--test-reporter-destination=stdout"]

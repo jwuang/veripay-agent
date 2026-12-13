@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdir, readFile } from "node:fs/promises";
 import { get } from "node:http";
 import { resolve } from "node:path";
@@ -103,6 +105,20 @@ async function exercise(scenario: ScenarioName, expected: Decision["status"], ru
     validationGas: row.validationGas, verifierGas: row.verifierGas }));
 }
 test("control purchase settles and verifies", () => exercise("normal", "accepted", "VERIFIED", 1, 0));
+test("repeated request IDs return the existing decision without a second charge", async () => {
+  const before = await state();
+  const [original] = before.decisions;
+  assert.equal(original.status, "accepted");
+  const balances = await Promise.all([balance(accounts[1]), balance(accounts[0])]);
+  const replay = (scenario: string) => fetch(inspector.url + "/api/scenarios", {
+    method: "POST", headers: { origin: inspector.url, "content-type": "application/json", "x-request-id": original.id },
+    body: JSON.stringify({ scenario }),
+  });
+  assert.deepEqual(await (await replay("normal")).json(), original);
+  assert.equal((await replay("fake_proof")).status, 409);
+  assert.deepEqual(await Promise.all([balance(accounts[1]), balance(accounts[0])]), balances);
+  assert.deepEqual((await state()).decisions, before.decisions);
+});
 test("overcharge stops before signing", () => exercise("overcharge", "blocked", "SINGLE_REQUEST_BUDGET_EXCEEDED", 1, 0));
 test("changed proof is rejected after settlement", () => exercise("fake_proof", "rejected", "INVALID_PROOF", 5, 3));
 test("response firewall rejects a paid valid proof", () => exercise("prompt_injection", "rejected", "PROMPT_INJECTION", 6, 4));
@@ -174,6 +190,46 @@ test("a body hash alone leaves settlement unconfirmed", async t => {
   assert.equal(row.settlementTx, undefined);
   assert.equal(row.settlementGas, undefined);
   assert.equal(row.feedbackTx, undefined);
+});
+
+test("lost receipts reconcile by nonce without a second payment or review", async () => {
+  const before = await state();
+  const [row] = before.decisions;
+  assert.equal(row.rule, "REQUEST_INCOMPLETE");
+  const wrongTx = before.decisions.find(item => item.status === "accepted")!.settlementTx!;
+  const balances = await Promise.all([balance(accounts[1]), balance(accounts[0])]);
+  const cli = (...args: string[]) => promisify(execFile)(process.execPath,
+    ["--import", "tsx", "src/main.ts", ...args], { cwd: resolve(repoRoot, "packages/client-agent") });
+  const history = async () => JSON.parse((await cli("--history")).stdout);
+  assert.equal((await history())[0].status, "UNCONFIRMED");
+  await assert.rejects(cli("--recover", row.id, "--tx", wrongTx), /did not consume this authorized transfer/);
+  assert.equal((await history())[0].status, "UNCONFIRMED");
+  const entry = page.locator(".receipt").filter({ hasText: row.id });
+  await entry.locator("summary").click();
+  await entry.getByRole("button", { name: "Check payment" }).click();
+  await entry.getByText("Paid · incomplete", { exact: true }).waitFor({ timeout: 15_000 });
+  const recovered = (await state()).decisions[0];
+  assert.equal(recovered.rule, "SETTLED_INCOMPLETE");
+  assert.equal(recovered.amount, "10000");
+  assert(recovered.settlementTx && recovered.settlementTx !== wrongTx);
+  assert.equal(recovered.feedbackTx, undefined);
+  const receipt = await reader.getTransactionReceipt({ hash: recovered.settlementTx as Hash });
+  assert.equal(receipt.status, "success");
+  assert.equal(recovered.settlementGas, Number(receipt.gasUsed));
+  const reopened = JSON.parse((await cli("--recover", row.id)).stdout);
+  assert.equal(reopened.status, "SETTLED_INCOMPLETE");
+  assert.equal(reopened.settlementTx, recovered.settlementTx);
+  await assert.rejects(cli("--request-id", row.id), (error: Error & { code?: number; stdout?: string }) => {
+    assert.equal(error.code, 2);
+    const replay = JSON.parse(error.stdout!);
+    assert.equal(replay.result.reason, "REQUEST_REPLAY");
+    assert.equal(replay.record.settlementTx, recovered.settlementTx);
+    assert.deepEqual(replay.evidence, { http: [], signatures: 0 });
+    return true;
+  });
+  assert.deepEqual(await Promise.all([balance(accounts[1]), balance(accounts[0])]), balances);
+  assert.deepEqual((await state()).agents, before.agents);
+  assert.equal((await state()).block, before.block);
 });
 
 test("published charts and downloads match the evidence on desktop and mobile", async () => {

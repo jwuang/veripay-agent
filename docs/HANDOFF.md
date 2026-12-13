@@ -72,32 +72,33 @@ Phase 6 本地验收提交为 `850314b560e2`，验收记录为 `370208fbb545`。
 
 ### 启动 GPU 服务并跑通一笔购买
 
-1. 在 GPU 主机安装与 EZKL **v23.0.5** 锁定的 ICICLE runtime **3.7.0** 兼容的 CUDA 后端，将实际后端目录导出为 `ICICLE_BACKEND_INSTALL_DIR`。[EZKL 依赖锁](https://github.com/zkonduit/ezkl/blob/v23.0.5/Cargo.lock) · [ICICLE 后端安装指南](https://dev.ingonyama.com/3.7.0/icicle/install_gpu_backend)
+本机上次在 ICICLE 3.7.0 申请 CUDA 许可证时超时，**还没有 GPU 证明或加速比**。先看 [阻塞记录](../BLOCKER.md) 和 [构建清单](../benchmarks/results-gpu/hardware_and_build.json)。不要将许可证、私钥、编译缓存或原始主机日志提交到仓库。
 
-   准备兼容 Python 3.11 的 v23.0.5 GPU wheel。可按该 tag 的上游流程构建，Maturin 特性为 `python-bindings,gpu-accelerated`。记录源码 tag、wheel 的 SHA-256 和后端版本，将 wheel 的绝对路径导出为 `EZKL_GPU_WHEEL`。[上游 GPU wheel 构建流程](https://github.com/zkonduit/ezkl/blob/v23.0.5/.github/workflows/pypi-gpu.yml) · [上游设备选择](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/execute.rs#L83-L97)
-2. 下列命令供目标机使用。它创建独立的 Python 环境，用 GPU wheel 提供 `import ezkl`，复用 CPU 已生成的电路和密钥，并在回环地址启动 FastAPI。保留这个终端运行服务。
+1. 在 EZKL v23.0.5 源码（提交见清单）应用 [Python 设备初始化补丁](../benchmarks/results-gpu/ezkl_v23.0.5_python_gpu_init.patch)，用 Maturin 的 `python-bindings,gpu-accelerated` 构建 wheel。记录实际 SHA-256。准备匹配的 ICICLE 前端动态库、CUDA 后端和有效许可；设置 `ICICLE_FRONTEND_LIB_DIR`、`ICICLE_BACKEND_INSTALL_DIR` 与 `EZKL_GPU_WHEEL` 的绝对路径。[上游工作流](https://github.com/zkonduit/ezkl/blob/v23.0.5/.github/workflows/pypi-gpu.yml) · [ICICLE 后端](https://dev.ingonyama.com/3.7.0/icicle/install_gpu_backend)
+2. 在项目根目录配置独立环境。CUPTI 追踪器还需要 GCC、CUDA 12 开发头文件与驱动。不要用 GPU wheel 覆盖 CPU 环境。
 
    ```sh
    (
      set -eu
-     : "${EZKL_GPU_WHEEL:?请先设置 GPU wheel 的绝对路径}"
-     : "${ICICLE_BACKEND_INSTALL_DIR:?请先设置 ICICLE CUDA 后端目录}"
+     : "${EZKL_GPU_WHEEL:?需要 GPU wheel}"
+     : "${ICICLE_FRONTEND_LIB_DIR:?需要 ICICLE 前端库}"
+     : "${ICICLE_BACKEND_INSTALL_DIR:?需要 ICICLE CUDA 后端}"
      gpu_env="$PWD/.cache/ezkl-gpu-venv"
      UV_PROJECT_ENVIRONMENT="$gpu_env" uv sync --project zkml-service --locked --python 3.11 --no-install-package ezkl
-     uv pip install --python "$gpu_env/bin/python" --no-deps "$EZKL_GPU_WHEEL"
-     export ENABLE_ICICLE_GPU=true ICICLE_BACKEND_INSTALL_DIR
-     "$gpu_env/bin/python" -c 'import ezkl; print(ezkl.__version__, ezkl.__file__); assert ezkl.__version__ == "23.0.5"'
-     "$gpu_env/bin/python" -m uvicorn --app-dir zkml-service/src app:app --host 127.0.0.1 --port 8000
+     uv pip install --python "$gpu_env/bin/python" --no-deps "$EZKL_GPU_WHEEL" \
+       nvidia-cuda-runtime-cu12==12.9.79 nvidia-cuda-cupti-cu12==12.9.79
+     python3 scripts/demo_local.py --device gpu --zkml-python "$gpu_env/bin/python" \
+       --cuda-trace-dir "$PWD/benchmarks/results-gpu/profiler/purchase"
    )
    ```
 
-3. 在第二个终端用 README 的请求检查 `/health`、`/infer-and-prove` 和 `/verify`。正常证明应返回 `verified: true`，改动证明应返回 `verified: false`。用 CUDA profiler（如 Nsight Systems）跟踪服务进程，给实际 `ezkl.prove` 调用加计时标记，在该请求的证明区间确认 CUDA kernel 执行。上游 Python 绑定直接调用证明函数，CLI 的设备初始化走单独入口。若只有 HTTP 成功而未捕获 kernel，记录为「服务已通，GPU 待确认」，先检查后端加载和 Python 入口。必要时在服务中接入显式初始化 CUDA 的同版本证明入口，再用同一请求复核。[API 请求示例](../README.md#verify-phase-2) · [Python 绑定](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/bindings/python.rs#L1055-L1070) · [CLI 设备初始化](https://github.com/zkonduit/ezkl/blob/v23.0.5/src/execute.rs#L118-L123)
-4. 保持这个服务运行。按 README Phase 3 启动持久 Anvil 并部署合约，再按 Phase 4 为买方铸造 MockUSDC、分终端启动 facilitator、gateway 和 client。网关与客户端使用 `NETWORK_MODE=local` 和 `ZKML_SERVICE_URL=http://127.0.0.1:8000`。自动演示入口会另起一个 prover，这里使用手动启动的 GPU 服务。在购买前后查询 MockUSDC 的 `balanceOf`，买方和收款方应分别变化 −10,000 / +10,000 个最小单位。客户端应记录 HTTP 402 → 200、付款与验证交易哈希，以及 `nativeValid` 和 `onchainValid` 均为真。[部署本地合约](../README.md#verify-phase-3) · [启动支付服务](../README.md#verify-phase-4)
+3. 启动器自动运行一次性 Anvil、证明服务和支付演示。也可用 `--zkml-url http://127.0.0.1:8000` 复用同机服务，此时追踪目录由该服务的 `VERIPAY_CUDA_TRACE_DIR` 决定。检查 `/prover-status`：配置为 GPU 不代表已经执行；成功证明后必须看到 CUDA 设备和新增的 kernel。不要把 CPU 回退算成 GPU 数据。
+4. 保留正常购买的原始 JSON（场景 `happy`），核对 HTTP 402 → 200、双方余额变化 −10,000 / +10,000、原生与链上验证，以及本次证明的 CUPTI 记录。将对应追踪文件相对于结果目录的路径记为 `profilerTrace`，连同原始字段保存为 `benchmarks/results-gpu/live_gpu_purchase.json`。演示会发起多笔交易，不要拿最后一笔的追踪文件代替第一笔。没有对应记录就不要发布。
 
-### 将 GPU 接入基准并决定如何部署
+### 配对测量与验收
 
-- **接手开发。** 现有 `bench:zkml` 和 `bench:security` 都只接受 CPU。为两个入口和启动器增加明确的后端及解释器选择，使客户端基准实际调用刚验证的 GPU 服务。校验器按设备检查原始数据和 kernel 证据，绘图按实际后端标注。请求 GPU 却回退 CPU 时该轮应失败。[证明计时](../zkml-service/src/ezkl_utils.py) · [启动器](../scripts/demo_local.py) · [zkML 基准](../benchmarks/run_zkml_bench.py) · [客户端基准](../benchmarks/run_security_bench.ts) · [校验器](../benchmarks/check_results.py)
-- **配对测量。** 先让扫描器持久化六组电路、PK 和留出样本，并让校验器按配置、样本和重复编号核对两端记录。用 ONNX、规范化 settings、VK、SRS 和 Solidity 摘要对齐原始 CSV。同一台机器、同一提交上依次测 CPU 和 GPU，复用同一 PK、同一留出集与样本 4537、3125、59。分别记录冷启动，再在各自已预热的 prover 进程内，为每个配置的每个样本独立证明至少五次。报告每组的 p50/p95、同机 CPU p50 ÷ GPU p50、进程峰值 RSS、GPU 峰值显存、证明字节数及实付 Gas。保留有效证明通过、单字节变更被拒的原生和 Anvil 结果。[CPU 参考 CSV](../benchmarks/results/zkml_bench.csv)
-- **发布结果。** 在两种后端各跑 80 对客户端案例，核对逐案判定与余额守恒，再比较 20 个正常请求的 VeriPay 端到端 p50/p95。按实测结果说明哪些模型受益、小模型是否有启动或传输开销。将逐次数据、运行命令、硬件版本和 profiler 证据索引放到独立的 GPU 结果目录，在 README、技术报告和 `PROGRESS.md` 回填结论。若速度相当或更慢，照实列出，部署时可为该配置选用 CPU。[技术报告](TECHNICAL_REPORT.md)
+- **仅验证流程。** 在 CPU 环境运行 `pnpm run bench:zkml --paired-dir .cache/cpu-smoke --bundle-dir .cache/cpu-bundles --devices cpu --repeats 1`。这只检查六组电路的冷、热启动和验真，不构成配对结果。模型预检 `pnpm run bench:zkml --check-models` 是独立模式，不能与 `--paired-dir` 混用。
+- **正式实验。** 成功完成 GPU 购买后，依次执行构建清单的 `commandsOnceUnblocked`。两端复用同机同一组模型、电路、PK 和留出样本，先测冷启动，再对样本 4537、3125、59 各重复至少五次。校验器要求同机两端的 ONNX、settings、VK、SRS、验证器摘要一致；settings 和 SRS 还须与历史 CPU 基线一致。跨主机严格复现由 `check_results.py --compare` 另行检查，不能相互替代。
+- **发布条件。** 每台设备跑完 80 对客户端案例，核对逐案判定、余额、证明和追踪证据，运行 `uv run --project zkml-service --locked python benchmarks/check_results.py --paired-dir benchmarks/results-gpu`。验证通过后再报告同机 p50/p95、峰值内存和显存、Gas 与加速比。保留原始 CPU 基线。
 
-提交后续验收结果前，在新机器按 README 安装 Chromium headless shell，暂存本次公开证据。在 CPU 锁定环境运行 `env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR bash scripts/audit_honesty.sh`，另存 GPU 实验结果。同一故障经过五种针对性修复仍持续时，按约定写入 `BLOCKER.md`，保留脱敏的错误日志并暂停该项。[累计审计环境](../README.md#verification-and-base-sepolia) · [自纠与熔断规则](../AGENT_HARNESS.md)
+提交前另行运行 `env -u ENABLE_ICICLE_GPU -u ICICLE_BACKEND_INSTALL_DIR bash scripts/audit_honesty.sh`。如有差异，保留独立输出与错误报告，勿修改历史数据或放宽校验。

@@ -36,20 +36,20 @@ flowchart LR
 
 ## Measured CPU results
 
-Each cell used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per cell on an Intel Core i5-1340P.
+The reference run used an AMD Ryzen 9 7945HX on WSL2, Python 3.11.18, EZKL 23.0.5 and four Rayon threads. Each configuration used the same 1,639 synthetic held-out wallets. Proving time and full Anvil receipt Gas are medians over three selected wallets per configuration.
 
 | Model | Resources · prove (ms) | Accuracy · prove (ms) | Resources · receipt Gas | Accuracy · receipt Gas |
 | --- | ---: | ---: | ---: | ---: |
-| Small | 395.72 | 708.51 | 548,929 | 549,018 |
-| Medium | 673.76 | 1,302.60 | 548,982 | 549,047 |
-| Large | 1,687.17 | 2,866.38 | 549,083 | 549,148 |
+| Small | 411.43 | 741.09 | 548,953 | 549,054 |
+| Medium | 626.45 | 1,245.17 | 548,994 | 549,083 |
+| Large | 1,052.25 | 1,864.37 | 549,011 | 549,160 |
 
 | Client | Rejected malicious / 60 | Rejected benign / 20 | F1 |
 | --- | ---: | ---: | ---: |
 | x402 SDK baseline | 6 | 0 | 0.1818 |
 | VeriPay | 60 | 0 | 1.0000 |
 
-VeriPay stopped 30 cases before signing and rejected 30 responses after settlement. The paired end-to-end overhead on the 20 benign purchases was +66.46 ms at p50 and +503.14 ms at p95. GPU timings are pending a same-machine CPU/GPU comparison. [Raw zkML trials](benchmarks/results/zkml_bench.csv) · [Paired client observations](benchmarks/results/security_bench.json) · [GPU protocol](PROGRESS.md#phase-5-定量实验)
+VeriPay stopped 30 cases before signing and rejected 30 responses after settlement. For 20 benign purchases, guarded end-to-end latency was 1,578.81 ms at p50 and 1,601.27 ms at p95. The paired overhead relative to the SDK was +140.10 ms at p50 and +179.75 ms at p95. [Raw zkML trials](benchmarks/results/zkml_bench.csv) · [Paired client observations](benchmarks/results/security_bench.json) · [Local baseline](PROGRESS.md#本机基准验收)
 
 ## Verification and Base Sepolia
 
@@ -249,14 +249,15 @@ The CLI accepts an optional JSON risk request and an optional local `--scenario=
 
 ## Reproduce the Phase 5 CPU benchmarks
 
-Run on Linux or WSL2 with the locked Python environment, native solc and the local Phase 4 dependencies. On a new CPU, run `pnpm run bench:zkml --check-models` first. It retrains all three networks in a temporary directory, checks each ONNX SHA-256 against the published CSV and exits nonzero on a difference. No proof, SRS download or chain is needed for this step. Pass a results directory after `--check-models` to check a separate reference.
+The published baseline is the local Ryzen 9 7945HX run. Acceptance checks repeatability on that machine, not byte-for-byte agreement across CPU architectures. Use the locked Python environment, native solc and the local Phase 4 dependencies. The optional `pnpm run bench:zkml --check-models` preflight retrains all three networks in a temporary directory and checks each ONNX SHA-256 against the published CSV without proving or starting a chain.
 
 The first full sweep downloads the public SRS for each newly selected circuit size. Keep new runs separate from the published evidence. Run the two workloads sequentially for comparable latency measurements.
 
 ```sh
 (
   set -eu
-  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR
+  unset ENABLE_ICICLE_GPU ICICLE_BACKEND_INSTALL_DIR BENCH_DEVICE BENCH_SECURITY_FILENAME
+  export VERIPAY_PROVER_DEVICE=cpu RAYON_NUM_THREADS=4
   mkdir -p .cache
   BENCH_RESULTS_DIR=$(mktemp -d "$PWD/.cache/benchmark.XXXXXX")
   export BENCH_RESULTS_DIR
@@ -268,7 +269,7 @@ The first full sweep downloads the public SRS for each newly selected circuit si
 )
 ```
 
-An exact comparison requires the model, circuit and verifier fingerprints to match even when accuracy and client verdicts agree. The published Intel run and a later AMD run differed on these fingerprints. To measure repeatability on one machine, compare two newly generated directories with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. Report that result separately from the comparison with the published run. [Reproduction notes](learning/phase-5-guide.md)
+The final command checks the independent run against the checked-in baseline. It requires matching model, circuit and verifier fingerprints even when accuracy and client verdicts agree. On other hardware, keep separate outputs and compare two runs on that host with `uv run --project zkml-service --locked python benchmarks/check_results.py DIR_A --compare DIR_B`. [Reproduction notes](learning/phase-5-guide.md)
 
 The CSV contains one row per proof. Each row identifies the ONNX, calibrated settings, VK, SRS and generated Solidity by SHA-256. The settings digest omits the timestamp and sorts JSON object keys. Setup orders all calibrated range intervals before allocating tables. Each pair of calibration targets uses the same trained ONNX graph, candidate scales 6, 8 and 10, and 1,639 held-out wallets. Accuracy and ROC AUC use actual circuit witness outputs. Each of three selected wallets per configuration gets a fresh prover process, native verification, an Anvil verification transaction, and a changed-public-input check. Peak RSS is the Linux prover process high-water mark in decimal MB. Gas is reported separately for the estimate and the mined receipt.
 

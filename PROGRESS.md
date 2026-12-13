@@ -1,5 +1,7 @@
 # VeriPay-Agent 阶段记录
 
+当前验收使用 [AMD Ryzen 9 7945HX 本机基准](#本机基准验收)。以下历史记录保留当时的测量和失败原因，不再用其他机器的摘要判定本机是否通过。
+
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
@@ -461,3 +463,12 @@ Independent reproduction: matching configurations, held-out metrics and paired v
 与仓库中原始 Intel 记录相比，`bash scripts/audit_honesty.sh` 在最终比对退出 1，不能记为完整审计通过。差异只涉及 ONNX（18/18）、VK 和验证器源码（均为 resources 的 9/18）；settings、SRS、留出集指标和全部客户端判定一致。该差异在 PR 原版也存在，不是本次整合引入。未改动历史 CPU 基准和合约，未降低断言要求。
 
 SHA-256 是文件字节的指纹，不是模型质量分数。不同指纹不能单独说明预测错误，但不能把不同批次的模型、电路、密钥和验证器当作同一套制品。部署时按同一构建的清单取用并重新验证。跨主机差异根因另行排查。
+
+### 本机基准验收
+
+2026-12-13T17:40:00+08:00 至 17:48:31，使用 `390e10b` 的测量程序，依次执行 `bench:zkml`、`bench:security` 和 `bench:plots`。实测输出先写到独立目录，核对 18 笔证明、160 次客户端观测及 3 张图后，更新 [正式基准](benchmarks/results)。后续仅以本机重复运行作为验收标准，不追求不同硬件的逐字节一致性。
+
+- 环境：AMD Ryzen 9 7945HX，WSL2，Python 3.11.18，EZKL 23.0.5，Rayon 4 线程，Node.js 26.13.0，Foundry 1.10.1，solc 0.8.28。
+- 六组配置的证明中位耗时为 411.43–1,864.37 ms，18 笔验证交易为 548,893–549,196 Gas。每组留出集 1,639 个钱包。
+- 60 个恶意案例中，签名前阻止 30 个，结算后拒绝 30 个。20 个正常案例全部接受，VeriPay 端到端 p50/p95 为 1,578.81/1,601.27 ms，逐对减去 SDK 后为 +140.10/+179.75 ms。
+- 审计仍严格比较 ONNX、settings、VK、SRS、验证器、质量指标和逐案判定。新增校验会从每轮的 20 条正常购买记录重算该轮延迟汇总，不要求两轮耗时相同。

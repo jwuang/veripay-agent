@@ -105,6 +105,7 @@ def security_trials(directory, expected_device="cpu", filename="security_bench.j
         summary = result["pairedOverhead"][name]
         require(summary["n"] == len(group) and np.allclose([summary["p50Ms"], summary["p95Ms"]],
                 np.quantile(deltas, [.50, .95]), atol=1e-8, rtol=0), f"{name}: paired overhead differs")
+    reconcile(result.get("benignVeriPayLatency"), benign_latency(rows), f"{expected_device} benign latency")
     return stable
 
 
@@ -286,10 +287,8 @@ def check_paired(directory):
     for device in PAIRED_DEVICES:
         name = f"security_bench_{device}.json"
         stable[device] = security_trials(directory, device, name)
-        result = json.loads((directory / name).read_text())
-        if device == "gpu" or "benignVeriPayLatency" in result:
-            reconcile(result["benignVeriPayLatency"], benign_latency(result["rows"]), f"{device} benign latency")
         if device == "gpu":
+            result = json.loads((directory / name).read_text())
             before, after = result["proverStatusBefore"], result["proverStatusAfter"]
             require(before["device"] == after["device"] == "gpu" and after["activeDevice"] == "CUDA",
                     "security benchmark did not report CUDA")

@@ -103,8 +103,10 @@ def zkml_json(url, route):
 
 
 def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, device="cpu", zkml_python=None,
-        zkml_url=None, cuda_trace_dir=None, security_out=None):
-    env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if escrow else "false",
+        zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False):
+    if economics and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
+        raise ValueError("The economics experiment requires the bundled local CPU prover")
+    env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if escrow or economics else "false",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     env.setdefault("UV_CACHE_DIR", str(ROOT / ".cache/uv"))
     compiler = ROOT / ".tools/solc/solc"
@@ -136,7 +138,7 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
                         "--sender", deployer, "--unlocked", "--broadcast"], cwd=contracts, env=env, check=True)
         broadcast = json.loads((contracts / "broadcast/DeployLocal.s.sol/31337/run-latest.json").read_text())
         receipts = [rpc(url, "eth_getTransactionReceipt", [r["transactionHash"]]) for r in broadcast["receipts"]]
-        if len(receipts) != (7 if escrow else 6) or any(not r or r["status"] != "0x1" for r in receipts):
+        if len(receipts) != (7 if escrow or economics else 6) or any(not r or r["status"] != "0x1" for r in receipts):
             raise RuntimeError("Local deployment did not mine all expected transactions")
         print(f"Anvil deployment: {len(receipts)} successful receipts, {sum(int(r['gasUsed'], 16) for r in receipts)} gas", flush=True)
         if zkml_url:
@@ -164,6 +166,8 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
             if report := env.get("DASHBOARD_JUNIT"):
                 client.extend(["--test-reporter=junit", "--test-reporter-destination=" + str(Path(report).resolve())])
             client.append("e2e/run.ts")
+        elif economics:
+            client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "run_economics.ts"]
         elif escrow:
             client = ["@veripay/client-agent", "exec", "node", "--import", "tsx", "src/escrowDemo.ts"]
         elif dashboard:
@@ -184,7 +188,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(143))
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
-    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow"):
+    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow", "--economics"):
         mode.add_argument(option, action="store_true")
     parser.add_argument("--device", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--zkml-python", type=Path)

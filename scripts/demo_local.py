@@ -127,11 +127,11 @@ def run(benchmark=False, dashboard=False, dashboard_test=False):
                 client.extend(["--test-reporter=junit", "--test-reporter-destination=" + str(Path(report).resolve())])
             client.append("e2e/run.ts")
         elif dashboard:
-            client = ["@veripay/dashboard", "exec", "tsx", "server/main.ts"]
+            client = ["@veripay/dashboard", "exec", "node", "--import", "tsx", "server/main.ts"]
         elif benchmark:
-            client = ["@veripay/benchmarks", "exec", "tsx", "run_security_bench.ts", "--local-stack"]
+            client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "run_security_bench.ts", "--local-stack"]
         else:
-            client = ["@veripay/client-agent", "exec", "tsx", "demo.ts"]
+            client = ["@veripay/client-agent", "exec", "node", "--import", "tsx", "demo.ts"]
         subprocess.run(["pnpm", "--filter", *client], cwd=ROOT, env=env, check=True)
 
 

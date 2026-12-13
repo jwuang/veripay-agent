@@ -12,7 +12,8 @@
     "dashboard:e2e": "python3 scripts/demo_local.py --dashboard-test",
     "deploy:sepolia": "python3 scripts/deploy_sepolia.py",
     "bench:zkml": "uv run --project zkml-service --locked python benchmarks/run_zkml_bench.py",
-    "bench:security": "tsx benchmarks/run_security_bench.ts",
+    "bench:security": "node --import tsx benchmarks/run_security_bench.ts",
+    "bench:ledger": "node --import tsx benchmarks/run_ledger_bench.ts",
     "bench:plots": "uv run --project zkml-service --locked python benchmarks/plot_results.py"
   },
   "devDependencies": {

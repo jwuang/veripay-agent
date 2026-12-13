@@ -155,6 +155,27 @@ describe("ERC-8004 lookup policy", () => {
 });
 
 describe("rolling authorization and replay state", () => {
+  it("matches a full rescan through partial expiry, repeated timestamps, denials and long idle gaps", () => {
+    let now = START;
+    const ledger = new SpendLedger(() => now);
+    const accepted: { at: number; amount: bigint }[] = [];
+    const spent = (window: number) => accepted.reduce(
+      (sum, entry) => entry.at > now - window ? sum + entry.amount : sum, 0n);
+    const outcomes = new Set<string | null>();
+    for (let i = 0; i < 1500; i++) {
+      if (i % 500 === 499) now += DAY;
+      else if (i % 3 !== 0) now += HOUR / 4;
+      const amount = BigInt(1 + (i * 7) % 13);
+      const expected = spent(HOUR) + amount > 32n ? "HOURLY_BUDGET_EXCEEDED"
+        : spent(DAY) + amount > 500n ? "DAILY_BUDGET_EXCEEDED" : null;
+      const actual = ledger.reserve(attempt(i), amount, 32n, 500n);
+      expect(actual, `reservation ${i}`).toBe(expected);
+      outcomes.add(actual);
+      if (actual === null) accepted.push({ at: now, amount });
+    }
+    expect(outcomes).toEqual(new Set([null, "HOURLY_BUDGET_EXCEEDED", "DAILY_BUDGET_EXCEEDED"]));
+  });
+
   it("sums integer atomic units without floating point loss", async () => {
     const { engine } = timed({ maxSingleRequestUsd: 0.000003, maxHourlySpendUsd: 0.000003 });
     expect(await engine.evaluate({ ...quote, amount: "1" }, attempt(1))).toMatchObject({ allowed: true });

@@ -13,7 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from audit_honesty import AuditError, check_sources, check_staged_secrets, check_verifier, git, passed_cases, passed_demo
+from audit_honesty import AuditError, check_sources, check_staged_secrets, check_verifier, git, passed_cases, passed_demo, passed_escrow
 
 
 EXAMPLE = Path(__file__).resolve().parents[1] / ".env.example"
@@ -125,6 +125,25 @@ class HonestyChecks(unittest.TestCase):
         for invalid in [rows[:-1], rows + rows[:1], [r.replace('"rejected"', '"accepted"') for r in rows]]:
             with self.subTest(invalid=invalid), self.assertRaises(AuditError):
                 passed_demo("\n".join(invalid))
+
+
+    def test_escrow_requires_distinct_receipts_bound_proof_and_conservation(self):
+        rows = [dict(scenario=name, status="released" if index == 1 else "refunded",
+                     orderId=f"0x{index:064x}", resolution=f"0x{10+index:064x}",
+                     balanceDelta=["-10000", "0", "10000"] if index == 1 else ["0", "0", "0"],
+                     approvalGas=45000, fundingGas=210000, resolutionGas=650000,
+                     verifierGas=450000 if index <= 2 else 0)
+                for index, name in enumerate(("valid", "mutated", "unrelated", "timeout"), 1)]
+        transcript = "\n".join(map(json.dumps, rows))
+        self.assertEqual(passed_escrow(transcript), 4)
+        with self.assertRaisesRegex(AuditError, "incomplete"):
+            passed_escrow(transcript.rsplit("\n", 1)[0])
+        for index, field, value in ((0, "verifierGas", 100), (1, "resolution", rows[0]["resolution"]),
+                                    (2, "balanceDelta", ["-1", "1", "0"]), (3, "status", "released")):
+            changed = rows.copy()
+            changed[index] = {**changed[index], field: value}
+            with self.subTest(field=field), self.assertRaises(AuditError):
+                passed_escrow("\n".join(map(json.dumps, changed)))
 
 
 class BenchmarkComparison(unittest.TestCase):

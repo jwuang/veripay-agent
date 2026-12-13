@@ -155,6 +155,37 @@ def passed_demo(transcript):
     return len(seen)
 
 
+def passed_escrow(transcript):
+    expected = {"valid": "released", "mutated": "refunded", "unrelated": "refunded", "timeout": "refunded"}
+    seen, orders, receipts = set(), set(), set()
+    for line in transcript.splitlines():
+        if not line.startswith('{"scenario":'):
+            continue
+        row = json.loads(line)
+        name = row["scenario"]
+        if name in seen or name not in expected or row.get("status") != expected[name]:
+            raise AuditError(f"unexpected escrow outcome: {name}")
+        seen.add(name)
+        for field, used in (("orderId", orders), ("resolution", receipts)):
+            value = row.get(field)
+            if not isinstance(value, str) or not re.fullmatch("0x[0-9a-f]{64}", value) or value in used:
+                raise AuditError(f"{name}: invalid or reused {field}")
+            used.add(value)
+        delta = ["-10000", "0", "10000"] if name == "valid" else ["0", "0", "0"]
+        if row.get("balanceDelta") != delta:
+            raise AuditError(f"{name}: escrow balance mismatch")
+        for field in ("approvalGas", "fundingGas", "resolutionGas", "verifierGas"):
+            if type(row.get(field)) is not int or row[field] < (0 if field == "verifierGas" else 1):
+                raise AuditError(f"{name}: invalid {field}")
+        gas = row["verifierGas"]
+        if (gas > row["resolutionGas"] or (name == "valid" and gas <= 100_000)
+                or (gas > 0) != (name in ("valid", "mutated"))):
+            raise AuditError(f"{name}: inconsistent verifier Gas")
+    if seen != expected.keys():
+        raise AuditError("incomplete escrow demo")
+    return len(seen)
+
+
 def check_suites(phase, temp):
     files = git_paths("ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate", "-z")
     packages = {p.parent for p in files if p.name == "package.json" and p.is_file()}
@@ -200,6 +231,10 @@ def check_suites(phase, temp):
             "testOneByteMutationIsRejectedByVerifierAndRecordedFalse",
             "testUnchangedProofRejectsChangedPublicInput",
             "testValidatorsHaveSeparateImmutableRecords",
+            "testReleaseOnlyAfterBoundHalo2Proof",
+            "testMutatedProofRefundsBuyerExactlyOnce",
+            "testValidProofForOtherInputsRefundsBeforeVerification",
+            "testTimeoutRefundAtExactBoundaryPaysOnlyBuyer",
         ) if phase >= 3 else ()
         run_suite("Forge", ["forge", "test", "--junit"], "contracts", temp / "forge.xml", junit_stdout=True,
                   required_cases=required)
@@ -216,6 +251,13 @@ def check_suites(phase, temp):
         print(f"Anvil HTTP E2E: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
 
     if phase >= 6:
+        print("$ pnpm run demo:escrow", flush=True)
+        start = monotonic()
+        escrow = subprocess.run(["pnpm", "run", "demo:escrow"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        print(escrow.stdout, end="")
+        escrow.check_returncode()
+        count = passed_escrow(escrow.stdout)
+        print(f"Anvil escrow E2E: {count} passed, 0 skipped ({monotonic() - start:.3f}s wall)")
         start = monotonic()
         subprocess.run(["pnpm", "--filter", "@veripay/dashboard", "build"], check=True)
         print(f"Dashboard production build: passed ({monotonic() - start:.3f}s wall)", flush=True)

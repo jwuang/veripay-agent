@@ -1,6 +1,6 @@
 # VeriPay-Agent 阶段记录
 
-当前验收使用 [AMD Ryzen 9 7945HX 本机基准](#本机基准验收)。以下历史记录保留当时的测量和失败原因，不再用其他机器的摘要判定本机是否通过。
+**Phase 6.5 已通过本机验收**（2026-12-13T17:59:32+08:00，225 项通过，0 跳过）。当前验收使用 [AMD Ryzen 9 7945HX 本机基准](#本机基准验收)。以下历史记录保留当时的测量和失败原因，不再用其他机器的摘要判定本机是否通过。
 
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
@@ -472,3 +472,24 @@ SHA-256 是文件字节的指纹，不是模型质量分数。不同指纹不能
 - 六组配置的证明中位耗时为 411.43–1,864.37 ms，18 笔验证交易为 548,893–549,196 Gas。每组留出集 1,639 个钱包。
 - 60 个恶意案例中，签名前阻止 30 个，结算后拒绝 30 个。20 个正常案例全部接受，VeriPay 端到端 p50/p95 为 1,578.81/1,601.27 ms，逐对减去 SDK 后为 +140.10/+179.75 ms。
 - 审计仍严格比较 ONNX、settings、VK、SRS、验证器、质量指标和逐案判定。新增校验会从每轮的 20 条正常购买记录重算该轮延迟汇总，不要求两轮耗时相同。
+
+验收提交 `599c56e6fb00285345bb564f7ea73f1bb9b6a72184aae9386814c4c978229b3c`。模型预检 3/3、7 个工作区类型检查和 Dashboard 构建通过。2026-12-13T17:49:40+08:00 至 17:59:32，运行 `bash scripts/audit_honesty.sh`，独立重训、证明、付款和绘图。原始运行与独立运行共 36 个不同验证交易哈希。两轮各 18 笔证明、160 条客户端观测、3 张图通过校验，固定字段和判定一致。
+
+| 测试 | 通过 / 跳过 |
+| --- | ---: |
+| 审计自测（含修改证明平均耗时的反例） | 15 / 0 |
+| Guardrail Vitest | 118 / 0 |
+| zkML pytest | 38 / 0 |
+| Forge | 34 / 0 |
+| Anvil HTTP | 8 / 0 |
+| Chromium | 12 / 0 |
+
+部署演练仅使用 Anvil：验证交易 636,478 Gas，验证器 480,270 Gas，重试没有新增区块。没有广播到公开链，也没有把 CPU 结果当作 GPU 数据。
+
+```text
+bench:zkml: reproduced (270.755s wall)
+bench:security: reproduced (232.381s wall)
+bench:plots: reproduced (2.098s wall)
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```

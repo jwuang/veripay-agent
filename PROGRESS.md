@@ -1,5 +1,22 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 7 — Base Sepolia 公开链验真
+
+2026-12-13T18:07:04+08:00。本地演练与只读预检通过，尚未广播。官方 RPC 对区块 0 返回 `pruned history unavailable`，改为检查链 ID 84532，并按官方已最终确认的区块高度核对哈希。只读检查成功比对区块 71167021。共享包类型检查通过；临时仓库验证了测试钱包文件权限、拒绝覆盖、仅输出公开地址。Anvil 演练拒绝错误链，有效证明交易 636,478 Gas，验证段 480,270 Gas，重试新增 0 区块。这些数字不是公开链回执。
+
+2026-12-14T00:01:34+08:00 至 00:02:02，在 Base Sepolia（84532）实际广播 6 笔交易并获得全部成功回执：四笔部署、一笔代理注册、一笔证明验证。ValidationRegistry 的构造函数同时创建 ZkValidationHook。消耗合计 6,137,605 Gas；钱包余额从 0.04 变为 0.039963174369988555 测试 ETH，净减少 0.000036825630011445。没有主网或 USDC 交易。
+
+| 公开交易 | 区块 | 回执 Gas |
+| --- | ---: | ---: |
+| [Halo2Verifier 部署](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) | 71,279,195 | 2,959,031 |
+| [ZkValidationHook 验真](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) | 71,279,248 | 636,478 |
+
+证明交易区块时间 2026-12-13T16:01:58Z。独立核对 6 笔回执、代理 1 的注册人、验证器运行时字节码与本地编译结果。合约调用携带的 3,684 字节 calldata 与本机 CPU 产物一致，包含 3,072 字节证明。注册表的 `ValidationRecorded`、`ValidationEvidence` 和回执区块状态均确认 `valid=true`、验证段 480,270 Gas，验证人与交易发送者相同，摘要等于 calldata 的 Keccak-256。
+
+只读复核：`pnpm run verify:sepolia`。证据仅含[公开清单](contracts/deployments/base-sepolia.json)，不需要本地钱包和签名日志。[Phase 7 学习指南](learning/phase-7-guide.md)
+
+## 已完成阶段
+
 **Phase 6.5 已通过本机验收**（2026-12-13T17:59:32+08:00，225 项通过，0 跳过）。当前验收使用 [AMD Ryzen 9 7945HX 本机基准](#本机基准验收)。以下历史记录保留当时的测量和失败原因，不再用其他机器的摘要判定本机是否通过。
 
 - [x] Phase 0 — VERIFIED · 工具链与审计
@@ -8,7 +25,8 @@
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
 - [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:12:52+08:00）
 - [x] Phase 5 — VERIFIED · CPU 定量实验与独立复现（2026-12-04T10:52:01.508+08:00）
-- [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过，公开测试网待实测）
+- [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过）
+- [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
 
 ## 既有实现
 

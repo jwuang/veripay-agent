@@ -1,6 +1,8 @@
 # VeriPay-Agent 公开链验真与 GPU 部署交接
 
-Phase 6.5 已整合支付异常处理与 GPU 实验入口。以下两项相互独立，Phase 7 公开链验真可直接使用现有 CPU 证明，无须等待 CUDA 许可。[本机基准验收](../PROGRESS.md#本机基准验收)
+Phase 7 已使用 CPU 证明完成公开链验真。[验证器部署](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) · [证明验证](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) · [部署清单](../contracts/deployments/base-sepolia.json)。GPU 实测仍待许可，与这次验真无关。
+
+**只想检查已发布的结果？** 在安装 JS 依赖后运行 `pnpm run verify:sepolia`，无需私钥或领币。应看到 `block 71279248, agent 1, valid=true` 和 `636478 receipt, 480270 verifier`。下方第一节是重新部署流程，使用新钱包重新部署会产生新交易并替换本地清单。
 
 | 工作 | 你需要准备 | 完成时可以交给下一位读者的证据 |
 | --- | --- | --- |
@@ -16,17 +18,21 @@ Phase 6.5 已整合支付异常处理与 GPU 实验入口。以下两项相互�
    pnpm run deploy:sepolia --rehearse
    ```
 
-2. **由钱包持有人领币。** 创建仅用于本项目的测试钱包，从 Base 官方水龙头列表选择 **Base Sepolia**，把测试 ETH 领到该钱包的公开地址。网络链 ID 为 `84532`，可在钱包或区块浏览器确认到账。本次部署合约、注册代理和调用验证合约只需测试 ETH 支付 Gas。若以后另做公开链 x402 支付演示，再给独立买方准备 Base Sepolia 测试 USDC。[官方领币入口](https://docs.base.org/get-started/get-funds#testnet-base-sepolia) · [网络参数](https://docs.base.org/get-started/connect-to-base)
-
-3. **在广播机器上配置签名者。** 先在仓库根目录运行下面三条命令，再用本地编辑器打开 `.env`。将 `BASE_SEPOLIA_RPC_URL` 设为 `https://sepolia.base.org` 或自己的 Base Sepolia HTTPS RPC，将 `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` 设为刚领币地址对应的带 `0x` 前缀的私钥。私钥只保存在本机受限文件中，水龙头只需公开地址。`.env.example` 标记为 `LOCAL_ANVIL_ONLY` 的账户只用于本地链。[环境变量示例](../.env.example)
+2. **在本机生成专用测试钱包。** 在仓库根目录运行以下命令，不用 sudo，也不用安装浏览器钱包。它会新建权限为 600 的 `.env`，写入官方 RPC 和新私钥，只显示公开地址，不会联网签名或转账。只用于测试，绝不要存入真实资产。文件是明文，请妥善保管，勿截图、粘贴到聊天或提交到 Git。
 
    ```sh
-   (umask 077 && touch .env)
-   chmod 600 .env
-   git check-ignore .env
+   pnpm run deploy:sepolia --init-wallet
    ```
 
-4. **广播并核对链上结果。** 确认钱包和网络后，在仓库根目录运行 `pnpm run deploy:sepolia`。脚本核对链 ID、创世区块，在官方 RPC 等待两次确认，再按回执区块读回注册表。它要求记录存在、`valid=true`、验证段 Gas 大于 100,000，且记录摘要等于本次 calldata 的 Keccak-256。成功后会生成 `contracts/deployments/base-sepolia.json`。[部署器](../packages/shared/deploy_sepolia.ts)
+   如果已有 `.env` 或已设置部署环境变量，命令会拒绝覆盖。可先执行下方的 `--check`。如需手动配置，用本机编辑器设置 `BASE_SEPOLIA_RPC_URL=https://sepolia.base.org` 与 `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY`（专用测试钱包私钥，带 0x 前缀），再执行 `chmod 600 .env` 和 `git check-ignore .env`。不要使用 Anvil 示例账户。
+
+3. **领取免费测试 ETH 并只读核对。** 从 [Base 官方水龙头列表](https://docs.base.org/get-started/get-funds#testnet-base-sepolia) 选择 **Base Sepolia**（84532），只填上一步的公开地址。不要选 Base 主网或 Ethereum Sepolia。本阶段只需要测试 ETH 支付 Gas，不需要测试 USDC。检查下方命令显示的地址与领币地址一致、余额大于零。非零余额不保证足够完成全部交易。
+
+   ```sh
+   pnpm run deploy:sepolia --check
+   ```
+
+4. **仅在决定公开部署后广播。** 运行不带参数的 `pnpm run deploy:sepolia`。脚本核对链 ID，并按官方 RPC 最新的 finalized 区块高度比对两端区块哈希，不依赖已裁剪的创世区块。它在官方 RPC 等待两次确认，再按回执区块读回注册表。记录必须存在、`valid=true`、验证段 Gas 大于 100,000，且摘要等于本次 calldata 的 Keccak-256。成功后才生成 `contracts/deployments/base-sepolia.json`。[部署器](../packages/shared/deploy_sepolia.ts)
 
    余额不足时给原部署地址补测试 ETH。若 RPC 超时，保留同一签名者、合约版本、原来的 `calldata.hex` 和本机 `contracts/broadcast/veripay-sepolia/`，重跑同一命令会先查已签交易的哈希。若回执为 `reverted`、nonce 已被其他交易使用或出现 `Existing deployment intent differs`，保留签名记录并排查对应交易，再决定如何恢复。
 

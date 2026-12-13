@@ -53,7 +53,14 @@ VeriPay stopped 30 cases before signing and rejected 30 responses after settleme
 
 ## Verification and Base Sepolia
 
-For the funded testnet run, the two Basescan links to publish, and deployment of the prover on a GPU host, follow the [中文交接文档](docs/HANDOFF.md).
+**Verified on Base Sepolia (chain 84532).** On 2026-12-13 at 16:01:58 UTC, the registry recorded `valid=true` for agent 1 and the digest of a synthetic EZKL proof packet. This was a public proof verification, not a USDC payment.
+
+| Transaction | Block | Receipt Gas |
+| --- | ---: | ---: |
+| [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) | 71,279,195 | 2,959,031 |
+| [ZkValidationHook proof verification](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) | 71,279,248 | 636,478 |
+
+Run `pnpm run verify:sepolia` after installing JS dependencies to check the [public manifest](contracts/deployments/base-sepolia.json). It reads the two receipts, transaction input, validation events and registry state from the official RPC. The verifier call used 480,270 Gas within the second transaction. No wallet, model download or signing is required. [中文交接文档](docs/HANDOFF.md) · [Phase 7 walkthrough](learning/phase-7-guide.md)
 
 Install the pinned Chromium headless shell once for the browser suite. The full audit builds the production UI, runs real browser purchases, exercises the deployment workflow on a disposable Anvil, and repeats the Phase 5 experiments in a separate directory.
 
@@ -64,7 +71,13 @@ pnpm run dashboard:e2e
 bash scripts/audit_honesty.sh
 ```
 
-**Public testnet verification is pending a funded signer and a live receipt.** After local setup, `pnpm run deploy:sepolia --rehearse` exercises registration, deployment, valid-proof recording and an idempotent retry on a disposable node. For a public verification, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` in the ignored root `.env` and fund the testnet deployer with faucet ETH. A paid USDC demo additionally needs test USDC and a separate client wallet. Run `pnpm run deploy:sepolia` for the public deployment and proof check. It validates chain 84532 and its genesis, waits for confirmed receipts on the official RPC, and reads back the proof verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print the two Basescan transaction links. A retry with the same signer uses the saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
+**Optional: deploy again with your own dedicated test wallet.** Run these from the repository root. A successful new deployment replaces the local manifest; use the read-only command above to check the published result instead.
+
+- `pnpm run deploy:sepolia --rehearse` runs a disposable Anvil deployment, proof check and retry.
+- `pnpm run deploy:sepolia --init-wallet` creates an ignored, owner-only `.env` with a fresh test key and the official RPC. It prints only the public address and refuses to replace an existing configuration. Alternatively, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` yourself.
+- Fund the address with [Base Sepolia test ETH](https://docs.base.org/get-started/get-funds#testnet-base-sepolia), then run `pnpm run deploy:sepolia --check` to read the network, address and balance without signing. No USDC is needed for proof verification.
+
+**Only the command without options broadcasts:** `pnpm run deploy:sepolia`. It checks chain 84532 and compares the block hash at the official RPC's finalized height, waits for confirmations on the official RPC, then reads back the verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print two Basescan links. Retries use the same signer and saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
 
 ## Prerequisites
 

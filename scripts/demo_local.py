@@ -17,6 +17,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 ZKML = ROOT / "zkml-service"
+GPU_PYTHON = ROOT / ".cache/ezkl-gpu-venv/bin/python"
 HTTP = build_opener(ProxyHandler({}))
 
 
@@ -57,7 +58,7 @@ def service(cmd, cwd, env, log):
 
 def ready(proc, probe):
     until = monotonic() + 60
-    while proc.poll() is None and monotonic() < until:
+    while (proc is None or proc.poll() is None) and monotonic() < until:
         try:
             if probe():
                 return
@@ -79,7 +80,30 @@ def local_anvil(work, env, chain_id=31337):
         yield url
 
 
-def run(benchmark=False, dashboard=False, dashboard_test=False):
+def gpu_prover_env(python, env, trace_dir=None):
+    env = dict(env, ENABLE_ICICLE_GPU="true", VERIPAY_PROVER_DEVICE="gpu")
+    env.setdefault("ICICLE_BACKEND_INSTALL_DIR", str(ROOT / ".cache/icicle-backend/icicle/backend"))
+    env.setdefault("ICICLE_FRONTEND_LIB_DIR", str(ROOT / ".cache/icicle-backend/lib"))
+    if trace_dir is not None:
+        env["VERIPAY_CUDA_TRACE_DIR"] = str(trace_dir.resolve())
+    packages = Path(subprocess.check_output(
+        [str(python), "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], env=env, text=True,
+    ).strip())
+    libs = [env["ICICLE_FRONTEND_LIB_DIR"], str(packages / "nvidia/cuda_runtime/lib"),
+            str(packages / "nvidia/cuda_cupti/lib"), "/usr/lib/wsl/lib"]
+    if existing := env.get("LD_LIBRARY_PATH"):
+        libs.append(existing)
+    env["LD_LIBRARY_PATH"] = os.pathsep.join(libs)
+    return env
+
+
+def zkml_json(url, route):
+    with HTTP.open(url + route, timeout=3) as response:
+        return json.load(response)
+
+
+def run(benchmark=False, dashboard=False, dashboard_test=False, device="cpu", zkml_python=None,
+        zkml_url=None, cuda_trace_dir=None, security_out=None):
     env = dict(os.environ, NETWORK_MODE="local",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     env.setdefault("UV_CACHE_DIR", str(ROOT / ".cache/uv"))
@@ -87,12 +111,17 @@ def run(benchmark=False, dashboard=False, dashboard_test=False):
     if compiler.is_file():
         env["FOUNDRY_SOLC"] = str(compiler)
     uv = ["uv", "run", "--locked"]
+    if security_out is not None:
+        env["BENCH_SECURITY_FILENAME"] = security_out
     verifier = ROOT / "contracts/src/Halo2Verifier.sol"
     bundle = ZKML / "artifacts/by-verifier" / sha256(verifier.read_bytes()).hexdigest()
-    if not all((bundle / name).is_file() for name in ("network.compiled", "settings.json", "pk.key", "vk.key", "kzg.srs", "manifest.json", "calldata.hex")):
+    if not zkml_url and not all((bundle / name).is_file() for name in (
+        "network.compiled", "settings.json", "pk.key", "vk.key", "kzg.srs", "manifest.json", "calldata.hex",
+    )):
+        setup_env = dict(env, VERIPAY_PROVER_DEVICE="cpu")
         if not (ZKML / "artifacts/network.onnx").is_file():
-            subprocess.run([*uv, "python", "src/train_and_export.py"], cwd=ZKML, env=env, check=True)
-        subprocess.run([*uv, "python", "src/setup_ezkl.py"], cwd=ZKML, env=env, check=True)
+            subprocess.run([*uv, "python", "src/train_and_export.py"], cwd=ZKML, env=setup_env, check=True)
+        subprocess.run([*uv, "python", "src/setup_ezkl.py"], cwd=ZKML, env=setup_env, check=True)
     model = "0x" + sha256(verifier.read_bytes()).hexdigest()
     with TemporaryDirectory(prefix="veripay-phase4-") as tmp, ExitStack() as stack:
         work = Path(tmp)
@@ -110,14 +139,22 @@ def run(benchmark=False, dashboard=False, dashboard_test=False):
         if len(receipts) != 6 or any(not r or r["status"] != "0x1" for r in receipts):
             raise RuntimeError("Local deployment did not mine all six transactions")
         print(f"Anvil deployment: {len(receipts)} successful receipts, {sum(int(r['gasUsed'], 16) for r in receipts)} gas", flush=True)
-        zk_port = local_port()
-        zk_url = f"http://127.0.0.1:{zk_port}"
-        prover = stack.enter_context(service([*uv, "uvicorn", "--app-dir", "src", "app:app", "--host", "127.0.0.1",
-                                             "--port", str(zk_port)], ZKML, env, work / "zkml.log"))
-        def healthy():
-            with HTTP.open(zk_url + "/health", timeout=3) as response:
-                return json.load(response)["modelCommitment"] == model
-        ready(prover, healthy)
+        if zkml_url:
+            zk_url, prover = zkml_url.rstrip("/"), None
+        else:
+            zk_port = local_port()
+            zk_url = f"http://127.0.0.1:{zk_port}"
+            python = (zkml_python or GPU_PYTHON).absolute()
+            prover_env = dict(env, VERIPAY_PROVER_DEVICE=device)
+            if device == "gpu":
+                prover_env = gpu_prover_env(python, prover_env, cuda_trace_dir)
+            cmd = [str(python), "-m"] if zkml_python or device == "gpu" else uv
+            prover = stack.enter_context(service([*cmd, "uvicorn", "--app-dir", "src", "app:app", "--host",
+                                                  "127.0.0.1", "--port", str(zk_port)], ZKML, prover_env,
+                                                 work / "zkml.log"))
+        ready(prover, lambda: zkml_json(zk_url, "/health")["modelCommitment"] == model)
+        if (device == "gpu" or zkml_url) and zkml_json(zk_url, "/prover-status").get("device") != device:
+            raise RuntimeError(f"The configured prover did not report {device} mode")
         env.update(LOCAL_RPC_URL=url, ZKML_SERVICE_URL=zk_url, DEPLOYMENTS_FILE=str(contracts / "deployments/local.json"),
                    DENYLIST_DIR=str(work / "denied"), MIN_REPUTATION_SCORE="60", LOCAL_CLIENT_ADDRESS="", LOCAL_RELAYER_ADDRESS="")
         if dashboard_test:
@@ -129,10 +166,15 @@ def run(benchmark=False, dashboard=False, dashboard_test=False):
         elif dashboard:
             client = ["@veripay/dashboard", "exec", "tsx", "server/main.ts"]
         elif benchmark:
+            env["BENCH_DEVICE"] = device
             client = ["@veripay/benchmarks", "exec", "tsx", "run_security_bench.ts", "--local-stack"]
         else:
             client = ["@veripay/client-agent", "exec", "tsx", "demo.ts"]
         subprocess.run(["pnpm", "--filter", *client], cwd=ROOT, env=env, check=True)
+        if device == "gpu" and not dashboard:
+            status = zkml_json(zk_url, "/prover-status")
+            if status.get("device") != "gpu" or status.get("activeDevice") != "CUDA":
+                raise RuntimeError("The prover did not report an active CUDA device after the run")
 
 
 if __name__ == "__main__":
@@ -141,4 +183,9 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     for option in ("--benchmark", "--dashboard", "--dashboard-test"):
         mode.add_argument(option, action="store_true")
+    parser.add_argument("--device", choices=("cpu", "gpu"), default="cpu")
+    parser.add_argument("--zkml-python", type=Path)
+    parser.add_argument("--zkml-url")
+    parser.add_argument("--cuda-trace-dir", type=Path)
+    parser.add_argument("--security-out", metavar="FILENAME")
     run(**vars(parser.parse_args()))

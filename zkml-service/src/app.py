@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from ezkl_utils import (active_bundle, create_proof, encode_calldata, file_digest,
-                        public_prediction, verify_file, write_json)
+                        prover_status, public_prediction, verify_file, write_json)
 
 
 class WireModel(BaseModel):
@@ -73,6 +73,11 @@ def current_bundle():
 def health():
     bundle = current_bundle()
     return {"status": "ok", "modelCommitment": "0x" + file_digest(bundle / "Halo2Verifier.sol")}
+
+
+@app.get("/prover-status")
+def get_prover_status():
+    return prover_status()
 
 
 async def infer(bundle, request, work):

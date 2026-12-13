@@ -9,16 +9,22 @@ from demo_local import ROOT, local_anvil
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--rehearse", action="store_true", help="verify locally using an ephemeral funded signer")
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rehearse", action="store_true", help="verify locally using an ephemeral funded signer")
+    mode.add_argument("--init-wallet", action="store_true", help="create a test-only signer in a new ignored .env")
+    mode.add_argument("--check", action="store_true", help="read network and optional wallet balance without signing")
     args = parser.parse_args()
     env = dict(os.environ, PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     if (ROOT / ".tools/solc/solc").is_file():
         env.setdefault("FOUNDRY_SOLC", str(ROOT / ".tools/solc/solc"))
     command = ["pnpm", "--filter", "@veripay/shared", "exec", "node", "--import", "tsx", "deploy_sepolia.ts"]
     if not args.rehearse:
-        subprocess.run(command, cwd=ROOT, env=env, check=True)
-        return
+        if args.init_wallet:
+            command.append("--init-wallet")
+        elif args.check:
+            command.append("--check")
+        raise SystemExit(subprocess.run(command, cwd=ROOT, env=env).returncode)
     with TemporaryDirectory(prefix="veripay-rehearsal-") as tmp:
         work = Path(tmp)
         with local_anvil(work, env) as wrong:

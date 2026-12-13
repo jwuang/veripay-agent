@@ -1,0 +1,152 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 0c8722c..717808b 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2300,7 +2300,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "ezkl"
+-version = "0.0.0"
++version = "23.0.5"
+ dependencies = [
+  "alloy",
+  "bincode",
+diff --git a/Cargo.toml b/Cargo.toml
+index c74bf86..5c30d24 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -2,7 +2,7 @@ cargo-features = ["profile-rustflags"]
+ 
+ [package]
+ name = "ezkl"
+-version = "0.0.0"
++version = "23.0.5"
+ edition = "2021"
+ default-run = "ezkl"
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index 0e96d41..f84110d 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -12,7 +12,7 @@ asyncio_mode = "auto"
+ 
+ [project]
+ name = "ezkl"
+-version = "0.0.0"
++version = "23.0.5"
+ requires-python = ">=3.7"
+ classifiers = [
+     "Programming Language :: Rust",
+diff --git a/src/bindings/python.rs b/src/bindings/python.rs
+index 937f431..53326ff 100644
+--- a/src/bindings/python.rs
++++ b/src/bindings/python.rs
+@@ -1021,6 +1021,87 @@ fn setup(
+     Ok(true)
+ }
+ 
++#[cfg(feature = "gpu-accelerated")]
++fn ensure_cuda_device() -> Result<String, String> {
++    use icicle_runtime::{
++        get_active_device, runtime::load_backend_from_env_or_default, set_default_device,
++        set_device, stream::IcicleStream, warmup, Device,
++    };
++    use std::sync::{Mutex, OnceLock};
++
++    static CUDA_DEVICE: OnceLock<String> = OnceLock::new();
++    static CUDA_INIT: Mutex<()> = Mutex::new(());
++
++    if std::env::var_os("ICICLE_BACKEND_INSTALL_DIR")
++        .filter(|dir| !dir.is_empty())
++        .is_none()
++    {
++        return Err("ICICLE_BACKEND_INSTALL_DIR must be set and non-empty".to_string());
++    }
++
++    let _init_guard = CUDA_INIT
++        .lock()
++        .map_err(|_| "ICICLE CUDA initialization lock was poisoned".to_string())?;
++    let needs_init = CUDA_DEVICE.get().is_none();
++    if needs_init {
++        load_backend_from_env_or_default()
++            .map_err(|err| format!("Failed to load ICICLE backend: {err:?}"))?;
++    }
++
++    // ICICLE's active device is thread-local.
++    let device = Device::new("CUDA", 0);
++    set_device(&device).map_err(|err| format!("Failed to select ICICLE CUDA device 0: {err:?}"))?;
++    if needs_init {
++        set_default_device(&device)
++            .map_err(|err| format!("Failed to set the ICICLE default CUDA device: {err:?}"))?;
++        warmup(&IcicleStream::default())
++            .map_err(|err| format!("Failed to warm up ICICLE CUDA: {err:?}"))?;
++    }
++
++    let active = get_active_device()
++        .map_err(|err| format!("Failed to get the active ICICLE device: {err:?}"))?
++        .get_device_type();
++    if active != "CUDA" {
++        return Err(format!("Expected ICICLE CUDA device, got {active:?}"));
++    }
++
++    Ok(CUDA_DEVICE.get_or_init(|| active).clone())
++}
++
++/// Initializes and selects the ICICLE CUDA device for the calling thread.
++#[pyfunction]
++#[gen_stub_pyfunction]
++fn init_gpu_device() -> PyResult<String> {
++    #[cfg(feature = "gpu-accelerated")]
++    {
++        ensure_cuda_device().map_err(PyRuntimeError::new_err)
++    }
++    #[cfg(not(feature = "gpu-accelerated"))]
++    {
++        Err(PyRuntimeError::new_err(
++            "ezkl was built without gpu-accelerated support",
++        ))
++    }
++}
++
++/// Returns the active computation device type for the calling thread.
++#[pyfunction]
++#[gen_stub_pyfunction]
++fn active_device() -> PyResult<String> {
++    #[cfg(feature = "gpu-accelerated")]
++    {
++        icicle_runtime::get_active_device()
++            .map(|device| device.get_device_type())
++            .map_err(|err| {
++                PyRuntimeError::new_err(format!("Failed to get the active ICICLE device: {err:?}"))
++            })
++    }
++    #[cfg(not(feature = "gpu-accelerated"))]
++    {
++        Ok("CPU".to_string())
++    }
++}
++
+ /// Runs the prover on a set of inputs
+ ///
+ /// Arguments
+@@ -1061,6 +1142,11 @@ fn prove(
+     proof_path: Option<PathBuf>,
+     srs_path: Option<PathBuf>,
+ ) -> PyResult<Py<PyAny>> {
++    #[cfg(feature = "gpu-accelerated")]
++    if std::env::var("ENABLE_ICICLE_GPU").as_deref() == Ok("true") {
++        ensure_cuda_device().map_err(PyRuntimeError::new_err)?;
++    }
++
+     let snark = crate::execute::prove(
+         witness,
+         model,
+@@ -1480,6 +1566,8 @@ fn ezkl(m: &Bound<'_, PyModule>) -> PyResult<()> {
+     m.add_class::<PyTestDataSource>()?;
+     m.add_class::<PyInputType>()?;
+     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
++    m.add_function(wrap_pyfunction!(init_gpu_device, m)?)?;
++    m.add_function(wrap_pyfunction!(active_device, m)?)?;
+     m.add_function(wrap_pyfunction!(felt_to_big_endian, m)?)?;
+     m.add_function(wrap_pyfunction!(felt_to_int, m)?)?;
+     m.add_function(wrap_pyfunction!(felt_to_float, m)?)?;

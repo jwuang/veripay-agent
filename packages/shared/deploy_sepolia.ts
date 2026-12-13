@@ -4,21 +4,41 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "dotenv";
-import { createPublicClient, createTestClient, createWalletClient, encodeDeployData, encodeFunctionData, http, keccak256,
+import { createPublicClient, createTestClient, createWalletClient, encodeDeployData, encodeFunctionData, formatEther, http, keccak256,
   parseAbi, parseEventLogs, parseTransaction, recoverTransactionAddress, TransactionNotFoundError, type Abi,
   type Address, type Hex } from "viem";
-import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { hookAbi, identityAbi, validationAbi } from "./src/chain.js";
 import { repoRoot } from "./src/runtime.js";
 
+const envPath = join(repoRoot, ".env");
+const officialRpc = "https://sepolia.base.org";
+
+function initWallet() {
+  if (existsSync(envPath) || process.env.BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY || process.env.BASE_SEPOLIA_RPC_URL) {
+    throw new Error("Existing .env or Base Sepolia configuration found. Nothing changed. Use --check.");
+  }
+  execFileSync("git", ["check-ignore", "-q", "--", ".env"], { cwd: repoRoot });
+  const key = generatePrivateKey();
+  const { address } = privateKeyToAccount(key);
+  writeFileSync(envPath, `BASE_SEPOLIA_RPC_URL=${officialRpc}\nBASE_SEPOLIA_DEPLOYER_PRIVATE_KEY=${key}\n`,
+    { flag: "wx", mode: 0o600 });
+  console.log("Base Sepolia test-only wallet:", address);
+  console.log("Keep .env private. Use only this public address to obtain Base Sepolia test ETH.");
+}
+
 async function main() {
-  config({ path: join(repoRoot, ".env"), quiet: true });
-  const [mode, directory] = process.argv.slice(2);
+  const [mode, directory, ...extra] = process.argv.slice(2);
   const rehearsal = mode === "--rehearsal" && Boolean(directory);
-  if (mode && !rehearsal) throw new Error("Use pnpm run deploy:sepolia or add --rehearse");
-  const rpc = process.env.BASE_SEPOLIA_RPC_URL;
-  if (!rpc || (!rehearsal && !process.env.BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY)) {
+  const checkOnly = mode === "--check";
+  if (extra.length || (!rehearsal && (directory !== undefined || ![undefined, "--check", "--init-wallet"].includes(mode)))) {
+    throw new Error("Use pnpm run deploy:sepolia with --init-wallet, --check or --rehearse");
+  }
+  if (mode === "--init-wallet") return initWallet();
+  if (!rehearsal) config({ path: envPath, quiet: true });
+  const rpc = process.env.BASE_SEPOLIA_RPC_URL || (checkOnly ? officialRpc : undefined);
+  if (!rpc || (!rehearsal && !checkOnly && !process.env.BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY)) {
     throw new Error("Set BASE_SEPOLIA_RPC_URL and BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY for a funded testnet signer");
   }
   if (rehearsal ? new URL(rpc).hostname !== "127.0.0.1" : new URL(rpc).protocol !== "https:") {
@@ -26,15 +46,34 @@ async function main() {
   }
   const reader = createPublicClient({ chain: baseSepolia, transport: http(rpc), pollingInterval: rehearsal ? 100 : 2000 });
   if (await reader.getChainId() !== baseSepolia.id) throw new Error("Expected chain 84532");
-  const canonical = rehearsal ? reader : createPublicClient({ chain: baseSepolia, transport: http("https://sepolia.base.org") });
+  const canonical = rehearsal ? reader : createPublicClient({ chain: baseSepolia, transport: http(officialRpc) });
   if (rehearsal) {
     assert((await reader.request({ method: "web3_clientVersion" })).toLowerCase().startsWith("anvil/"));
-  } else {
-    const [node, official] = await Promise.all([reader.getBlock({ blockNumber: 0n }), canonical.getBlock({ blockNumber: 0n })]);
-    assert.equal(node.hash, official.hash, "Base Sepolia genesis mismatch");
+  } else if (await canonical.getChainId() !== baseSepolia.id) {
+    throw new Error("Official RPC did not return chain 84532");
   }
-  const key = rehearsal ? generatePrivateKey() : process.env.BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY as Hex;
-  const account = privateKeyToAccount(key);
+  const checkpoint = await canonical.getBlock({ blockTag: "finalized" });
+  assert(checkpoint.hash && checkpoint.number !== null, "Missing finalized block");
+  const node = await reader.getBlock({ blockNumber: checkpoint.number });
+  assert.equal(node.hash, checkpoint.hash, "Base Sepolia finalized block mismatch");
+  const key = rehearsal ? generatePrivateKey() : process.env.BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY;
+  if (checkOnly) {
+    console.log("Read-only: Base Sepolia 84532, finalized block", String(checkpoint.number), checkpoint.hash);
+    if (!key) {
+      console.log("No signer configured. Use --init-wallet or configure the ignored .env.");
+      return;
+    }
+  }
+  if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error("Invalid testnet deployer key format");
+  let account: PrivateKeyAccount;
+  try { account = privateKeyToAccount(key as Hex); }
+  catch { throw new Error("Invalid testnet deployer key"); }
+  if (checkOnly) {
+    const balance = await canonical.getBalance({ address: account.address });
+    console.log("Deployer:", account.address, "Balance:", formatEther(balance), "Base Sepolia ETH");
+    if (!balance) console.log("Fund this address with Base Sepolia test ETH before deploying.");
+    return;
+  }
   const wallet = createWalletClient({ account, chain: baseSepolia, transport: http(rpc) });
   if (rehearsal) await createTestClient({ chain: baseSepolia, mode: "anvil", transport: http(rpc) })
     .setBalance({ address: account.address, value: 10n ** 19n });

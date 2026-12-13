@@ -2,7 +2,7 @@
 
 ## Abstract
 
-An agent buying an inference must decide both whether to pay a quoted price and whether to trust the delivered result. VeriPay implements those decisions at different points in an HTTP 402 transaction. A deterministic client policy controls authorization. The client checks the requested inputs and prediction against the public instances and verifies the pinned circuit natively and on-chain. On a local EVM, the client detected all 60 labeled adverse cases and accepted all 20 benign cases. Half the adverse cases had already settled when the client rejected their responses. Across six CPU configurations, median proving time ranged from 396 to 2,866 ms while all 18 verification transactions used between 548,917 and 549,196 Gas. [Experimental records](../benchmarks/results)
+An agent buying an inference must decide both whether to pay a quoted price and whether to trust the delivered result. VeriPay implements those decisions at different points in an HTTP 402 transaction. A deterministic client policy controls authorization. The client checks the requested inputs and prediction against the public instances and verifies the pinned circuit natively and on-chain. On a local EVM, the client detected all 60 labeled adverse cases and accepted all 20 benign cases. Half the adverse cases had already settled when the client rejected their responses. Across six CPU configurations, median proving time ranged from 411 to 1,864 ms while all 18 verification transactions used between 548,893 and 549,196 Gas. [Experimental records](../benchmarks/results)
 
 ## Motivation and threat model
 
@@ -18,15 +18,15 @@ The three MLPs take 12 features and emit two logits. EZKL compiles their ONNX gr
 
 ## Experimental evaluation
 
-On an Intel Core i5-1340P, EZKL 23.0.5 evaluated all 1,639 held-out wallets for each model and calibration target. Each configuration produced three timed proofs in fresh processes. Every proof passed native and EVM verification, then the EVM rejected the same proof with one changed public input. The table gives medians over those three proofs. The two entries in each cell use resources and accuracy calibration, respectively. [Trial-level CSV](../benchmarks/results/zkml_bench.csv) · [Proof-cost figure](../benchmarks/results/fig1_zkml_tradeoff.png)
+On an AMD Ryzen 9 7945HX under WSL2, EZKL 23.0.5 evaluated all 1,639 held-out wallets for each model and calibration target. Each configuration produced three timed proofs in fresh processes with four Rayon threads. Every proof passed native and EVM verification, then the EVM rejected the same proof with one changed public input. Times and Gas are medians over those three proofs. The two entries in each cell use resources and accuracy calibration, respectively. [Trial-level CSV](../benchmarks/results/zkml_bench.csv) · [Proof-cost figure](../benchmarks/results/fig1_zkml_tradeoff.png)
 
 | Model | Circuit accuracy (%) | Circuit ROC AUC | Proving (ms) | Receipt Gas |
 | --- | ---: | ---: | ---: | ---: |
-| Small | 89.38 / 89.32 | 0.95635 / 0.95648 | 396 / 709 | 548,929 / 549,018 |
-| Medium | 87.61 / 88.10 | 0.95600 / 0.95628 | 674 / 1,303 | 548,982 / 549,047 |
-| Large | 87.68 / 88.16 | 0.95485 / 0.95510 | 1,687 / 2,866 | 549,083 / 549,148 |
+| Small | 89.38 / 89.32 | 0.95635 / 0.95648 | 411 / 741 | 548,953 / 549,054 |
+| Medium | 87.61 / 88.10 | 0.95600 / 0.95628 | 626 / 1,245 | 548,994 / 549,083 |
+| Large | 87.68 / 88.16 | 0.95485 / 0.95510 | 1,052 / 1,864 | 549,011 / 549,160 |
 
-Accuracy calibration recovered eight additional correct classifications in the Large model and lost one in Small. All configurations produced a 3,072-byte proof with 14 public instances. Comparing Small/resources and Large/accuracy, median proving time increased about sevenfold, while the median receipt differed by 219 Gas. An independent rebuild reproduced the verifier and key fingerprints after the setup ordered EZKL's calibrated range-check intervals before compilation. [Reproduction record](../PROGRESS.md#phase-5-验收数据)
+Accuracy calibration recovered eight additional correct classifications in both Medium and Large and lost one in Small. All configurations produced a 3,072-byte proof with 14 public instances. Large/accuracy took 4.53 times as long to prove as Small/resources, while their median receipts differed by only 207 Gas. Repeatability checks compare model, circuit and verifier fingerprints on the same host. [Local baseline](../PROGRESS.md#本机基准验收)
 
 The client comparison started each pair from the same Anvil snapshot, alternated client order and verified token balance conservation. The baseline retained the x402 SDK's native network and asset checks. Detection includes refusal before signing and rejection after payment. [Paired JSON](../benchmarks/results/security_bench.json) · [Detection by category](../benchmarks/results/fig2_security_comparison.png)
 
@@ -35,8 +35,12 @@ The client comparison started each pair from the same Anvil snapshot, alternated
 | SDK baseline | 6 / 54 | 0 / 20 | 10% | 100% | 0.1818 |
 | VeriPay | 60 / 0 | 0 / 20 | 100% | 100% | 1.0000 |
 
-VeriPay prevented 30 signatures and rejected 30 paid responses. In seven integrity cases the EVM proof remained valid for a different claim. Request, model or prediction binding caught the mismatch. Among the 20 benign pairs, guarded minus baseline end-to-end time was +66.46 ms at p50 and +503.14 ms at p95. Each arm generated its own proof, so the paired difference includes prover variance. [Latency decomposition](../benchmarks/results/fig3_latency_breakdown.png)
+VeriPay prevented 30 signatures and rejected 30 paid responses. In seven integrity cases the EVM proof remained valid for a different claim. Request, model or prediction binding caught the mismatch. Across 20 benign pairs, guarded requests averaged 1,579 ms, including 1,173 ms for proving (74.3% of mean latency). Guarded minus baseline end-to-end time was +140.10 ms at p50 and +179.75 ms at p95. Each arm generated its own proof, so the paired difference includes prover variance. [Latency decomposition](../benchmarks/results/fig3_latency_breakdown.png)
+
+### Public testnet verification
+
+On Base Sepolia (chain 84532), the [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) consumed 2,959,031 Gas. A [separate proof transaction](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) at block 71,279,248 consumed 636,478 Gas, including 480,270 Gas inside the verification call. The registry recorded a valid proof for agent 1, the submitting validator and the Keccak-256 digest of the EZKL calldata. The deployed verifier runtime matched the local build. This test used one synthetic calibration sample. It demonstrates public verification, not a testnet USDC purchase or a measure of model accuracy. [Receipt manifest](../contracts/deployments/base-sepolia.json)
 
 ## Limitations and future work
 
-The fixed corpus measures coverage of these cases. Three timed proofs per configuration and 20 benign request pairs provide limited information about tail latency. Upfront settlement leaves the buyer charged for a subsequently rejected response. The spending ledger is process-local, the inspector retains 100 session decisions, and public inputs reveal quantized features and outputs. GPU work will hold model, keys, SRS and samples fixed, instrument CUDA kernel execution and measure same-host CPU and GPU latency and memory. Public Base Sepolia evidence is pending a funded testnet run. The local rehearsal checks the same deployment and receipt-reading code on Anvil. [GPU experiment plan](../PROGRESS.md#phase-5-定量实验) · [Testnet procedure](../README.md#verification-and-base-sepolia)
+The fixed corpus measures coverage of these cases. Three timed proofs per configuration and 20 benign request pairs provide limited information about tail latency. Upfront settlement leaves the buyer charged for a subsequently rejected response. The spending ledger is process-local, the inspector retains 100 session decisions, and public inputs reveal quantized features and outputs. GPU work will hold model, keys, SRS and samples fixed, instrument CUDA kernel execution and measure same-host CPU and GPU latency and memory. [GPU experiment plan](../PROGRESS.md#phase-5-定量实验) · [Testnet procedure](../README.md#verification-and-base-sepolia)

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { performance } from "node:perf_hooks";
+import { parseArgs } from "node:util";
 import { decodePaymentResponseHeader } from "@x402/core/http";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
@@ -16,6 +17,10 @@ import { casesSchema, fixtureGateway, serve, type Case } from "./security_fixtur
 
 const arms = ["baseline", "guarded"] as const;
 type Arm = typeof arms[number];
+type Device = "cpu" | "gpu";
+type ProverStatus = {
+  device: Device; activeDevice: string | null; cudaProofCount: number; totalCudaKernels: number;
+};
 type Outcome = {
   verdict: "accepted" | "blocked" | "rejected"; reason: string; http: number[]; signatures: number;
   tx?: Hash; validationTx?: Hash; validationGas?: number; nativeValid?: boolean; onchainValid?: boolean; proveMs?: number;
@@ -27,11 +32,36 @@ function quantile(values: number[], p: number) {
   return sorted[Math.floor(index)] + (index % 1) * (sorted[Math.ceil(index)] - sorted[Math.floor(index)]);
 }
 
-async function benchmark() {
+async function proverStatus(url: string): Promise<ProverStatus> {
+  const response = await fetch(url.replace(/\/$/, "") + "/prover-status", { signal: AbortSignal.timeout(3000) });
+  assert(response.ok, `Prover status failed with HTTP ${response.status}`);
+  const status: ProverStatus = await response.json();
+  assert.equal(status.device, "gpu", "The benchmark requires a GPU prover");
+  assert([status.cudaProofCount, status.totalCudaKernels].every(value => Number.isSafeInteger(value) && value >= 0),
+    "Invalid CUDA prover counters");
+  return status;
+}
+
+async function benchmark(device: Device) {
   const runtime = readRuntime();
   assert.equal(runtime.mode, "local");
-  assert(!["ENABLE_ICICLE_GPU", "ICICLE_BACKEND_INSTALL_DIR"].some(key => key in process.env),
-    "Unset ICICLE GPU environment options for the CPU benchmark");
+  if (device === "cpu") {
+    assert(!["ENABLE_ICICLE_GPU", "ICICLE_BACKEND_INSTALL_DIR"].some(key => key in process.env),
+      "Unset ICICLE GPU environment options for the CPU benchmark");
+  }
+  const filename = process.env.BENCH_SECURITY_FILENAME ?? "security_bench.json";
+  assert(filename === basename(filename) && filename.endsWith(".json"), "Expected a JSON filename for BENCH_SECURITY_FILENAME");
+  const reference = realpathSync(join(repoRoot, "benchmarks/results"));
+  const directory = resolve(process.env.BENCH_RESULTS_DIR || join(repoRoot, device === "gpu" ? "benchmarks/results-gpu" : "benchmarks/results"));
+  if (device === "gpu") {
+    let parent = directory;
+    while (!existsSync(parent)) parent = dirname(parent);
+    const outputDirectory = resolve(realpathSync(parent), relative(parent, directory));
+    assert(outputDirectory !== reference && !outputDirectory.startsWith(reference + sep),
+      "GPU results must be written outside the CPU reference directory");
+  }
+  mkdirSync(directory, { recursive: true });
+  const proverStatusBefore = device === "gpu" ? await proverStatus(runtime.zkUrl) : undefined;
   const chain = createTestClient({ mode: "anvil", chain: runtime.chain, transport: http(runtime.rpc) });
   const reader = await chainReader(runtime);
   const wallet = await chainWallet(runtime, "client");
@@ -200,16 +230,32 @@ async function benchmark() {
     return { n: group.length, p50Ms: quantile(deltas, 0.5), p95Ms: quantile(deltas, 0.95) };
   }
   const benign = rows.filter(r => !r.malicious);
-  const output = { generatedAt: new Date().toISOString(), device: "cpu", chainId: runtime.chain.id,
+  const elapsed = benign.map(r => r.guarded.elapsedMs);
+  const proving = benign.map(r => r.guarded.stages.prove);
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+  const benignVeriPayLatency = { n: benign.length, p50Ms: quantile(elapsed, 0.5), p95Ms: quantile(elapsed, 0.95),
+    meanMs: mean(elapsed), proveP50Ms: quantile(proving, 0.5), proveP95Ms: quantile(proving, 0.95),
+    proveMeanMs: mean(proving) };
+  const proverStatusAfter = proverStatusBefore ? await proverStatus(runtime.zkUrl) : undefined;
+  if (proverStatusBefore && proverStatusAfter) {
+    assert.equal(proverStatusAfter.activeDevice, "CUDA", "GPU prover fell back to CPU");
+    const deltaProofs = proverStatusAfter.cudaProofCount - proverStatusBefore.cudaProofCount;
+    const deltaCudaKernels = proverStatusAfter.totalCudaKernels - proverStatusBefore.totalCudaKernels;
+    assert(deltaProofs > 0 && deltaCudaKernels > 0, "The paid run recorded no CUDA proofs or kernels");
+  }
+  const output = { generatedAt: new Date().toISOString(), device, chainId: runtime.chain.id,
     corpusSha256: createHash("sha256").update(raw).digest("hex"), metrics,
-    pairedOverhead: { benign: pairedOverhead(benign), all: pairedOverhead(rows) }, rows };
-  const directory = resolve(process.env.BENCH_RESULTS_DIR || join(repoRoot, "benchmarks/results"));
-  mkdirSync(directory, { recursive: true });
+    pairedOverhead: { benign: pairedOverhead(benign), all: pairedOverhead(rows) },
+    benignVeriPayLatency, proverStatusBefore, proverStatusAfter, rows };
   const temp = join(directory, `.security-${randomUUID()}.json`);
   writeFileSync(temp, JSON.stringify(output, null, 2) + "\n");
-  renameSync(temp, join(directory, "security_bench.json"));
+  renameSync(temp, join(directory, filename));
   console.log(JSON.stringify({ metrics, pairedOverhead: output.pairedOverhead }));
 }
 
-if (process.argv[2] === "--local-stack") await benchmark();
-else execFileSync("python3", [join(repoRoot, "scripts/demo_local.py"), "--benchmark"], { cwd: repoRoot, stdio: "inherit" });
+const { values } = parseArgs({ options: { device: { type: "string" }, "local-stack": { type: "boolean" } } });
+const device = values.device ?? process.env.BENCH_DEVICE ?? "cpu";
+assert(device === "cpu" || device === "gpu", "BENCH_DEVICE and --device must be cpu or gpu");
+if (values["local-stack"]) await benchmark(device);
+else execFileSync("python3", [join(repoRoot, "scripts/demo_local.py"), "--benchmark", "--device", device],
+  { cwd: repoRoot, stdio: "inherit" });

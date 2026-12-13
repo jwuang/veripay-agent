@@ -123,7 +123,7 @@ function App() {
           <tbody>{state?.agents.map(agent => <tr key={agent.id}><td>#{agent.id}</td><td>{agent.uri}</td><td className="wallet">{agent.wallet}</td><td>{agent.reviews}</td><td>{agent.score === null ? "Unrated" : agent.score + " / 100"}</td></tr>)}</tbody>
         </table></div>{!state?.agents.length && <p className="empty">{state ? "No registrations at this block." : "Waiting for registry events."}</p>}
       </section>
-      <section id="benchmarks" className="section"><div className="section-title"><h2>CPU benchmarks</h2><span>Recorded in Phase 5</span></div>
+      <section id="benchmarks" className="section"><div className="section-title"><h2>CPU benchmarks</h2><span>AMD Ryzen 9 7945HX · WSL2</span></div>
         <Suspense fallback={<p>Loading measurements…</p>}><Benchmarks/></Suspense>
       </section>
     </main>

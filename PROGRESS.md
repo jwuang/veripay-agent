@@ -1,12 +1,43 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 7 — VERIFIED · Base Sepolia 公开链验真
+
+2026-12-13T18:07:04+08:00。本地演练与只读预检通过，尚未广播。官方 RPC 对区块 0 返回 `pruned history unavailable`，改为检查链 ID 84532，并按官方已最终确认的区块高度核对哈希。只读检查成功比对区块 71167021。共享包类型检查通过；临时仓库验证了测试钱包文件权限、拒绝覆盖、仅输出公开地址。Anvil 演练拒绝错误链，有效证明交易 636,478 Gas，验证段 480,270 Gas，重试新增 0 区块。这些数字不是公开链回执。
+
+2026-12-14T00:01:34+08:00 至 00:02:02，在 Base Sepolia（84532）实际广播 6 笔交易并获得全部成功回执：四笔部署、一笔代理注册、一笔证明验证。ValidationRegistry 的构造函数同时创建 ZkValidationHook。消耗合计 6,137,605 Gas；钱包余额从 0.04 变为 0.039963174369988555 测试 ETH，净减少 0.000036825630011445。没有主网或 USDC 交易。
+
+| 公开交易 | 区块 | 回执 Gas |
+| --- | ---: | ---: |
+| [Halo2Verifier 部署](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) | 71,279,195 | 2,959,031 |
+| [ZkValidationHook 验真](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) | 71,279,248 | 636,478 |
+
+证明交易区块时间 2026-12-13T16:01:58Z。独立核对 6 笔回执、代理 1 的注册人、验证器运行时字节码与本地编译结果。合约调用携带的 3,684 字节 calldata 与本机 CPU 产物一致，包含 3,072 字节证明。注册表的 `ValidationRecorded`、`ValidationEvidence` 和回执区块状态均确认 `valid=true`、验证段 480,270 Gas，验证人与交易发送者相同，摘要等于 calldata 的 Keccak-256。
+
+只读复核：`pnpm run verify:sepolia`。证据仅含[公开清单](contracts/deployments/base-sepolia.json)，不需要本地钱包和签名日志。[Phase 7 学习指南](learning/phase-7-guide.md)
+
+验收提交 `770e3351a547`。2026-12-14T00:03:49+08:00 至 00:13:58，`bash scripts/audit_honesty.sh` 通过：审计自测 15、Vitest 118、pytest 38、Forge 34、Anvil HTTP 8、Chromium 12，共 225 项、0 跳过。独立运行核对 18 笔证明、160 条客户端观测和 3 张图，固定字段与判定一致。仪表盘构建、部署演练与 7 个包类型检查通过。
+
+公开链复核独立于本地审计。在没有 `.env`、模型或合约编译产物的临时副本中也能读回有效判定；将副本中 `verifierGas` 加 1 后复核按预期失败。以上复核未再发送交易。
+
+```text
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+Base Sepolia 84532: block 71279248, agent 1, valid=true
+Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
+```
+
+## 已完成阶段
+
+**Phase 6.5 已通过本机验收**（2026-12-13T17:59:32+08:00，225 项通过，0 跳过）。当前验收使用 [AMD Ryzen 9 7945HX 本机基准](#本机基准验收)。以下历史记录保留当时的测量和失败原因，不再用其他机器的摘要判定本机是否通过。
+
 - [x] Phase 0 — VERIFIED · 工具链与审计
 - [x] Phase 1 — VERIFIED · 确定性支付策略、滚动预算、防重放与文本隔离
 - [x] Phase 2 — VERIFIED · DeFi 风险模型、Halo2 证明、Solidity 验证器与 FastAPI
 - [x] Phase 3 — VERIFIED · 合约与链上验证，含验证者归属与公开输入反例（2026-12-03T16:33:16+08:00）
 - [x] Phase 4 — VERIFIED · x402 v2 本地端到端支付与验真（2026-12-03T17:12:52+08:00）
 - [x] Phase 5 — VERIFIED · CPU 定量实验与独立复现（2026-12-04T10:52:01.508+08:00）
-- [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过，公开测试网待实测）
+- [x] Phase 6 — VERIFIED · 本地仪表盘、技术报告和部署演练（2026-12-04T11:54:46.170+08:00 累计审计通过）
+- [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
 
 ## 既有实现
 
@@ -423,3 +454,71 @@ Honesty audit: PASS
 - 2026-12-12T12:12:16+08:00 完成同机两轮严格比对。每轮 18 条证明试验、80 对客户端案例（160 次观测）和 3 张图表均完成核对，固定字段和成对判定一致。
 - 与原 Intel Core i5-1340P 记录比较，留出集准确率、AUC 和成对客户端判定一致。三个模型的 ONNX 摘要均不同（18/18 行），六组配置中的三组（resources）验证密钥和验证器源码摘要不同（各 9/18 行）。设置和 SRS 摘要一致。完整审计在严格比对处失败。
 - 切换至原 Python 3.11.15 或限制 CPU 指令集仍未消除差异。根因尚未确认。保留了仓库原始结果和合约。可先运行 `pnpm run bench:zkml --check-models` 核对导出文件，再按 [README](README.md) 将重跑结果写入独立目录。
+
+## Phase 6.5 — 付款修复与 GPU 实验整合
+
+基线 `29012da`。2026-12-13T17:20:04+08:00 保存 GPU 快照 `872f489`，以 PR #1 的 `f6a4bef` 为第一父提交整合为 `f026407`。两个文件共三处冲突均已解决：启动器保留设备选择和 Node 加载方式，基准保留模型预检及独立配对入口。配对专用参数缺少 `--paired-dir` 时直接报错，避免误写历史 CPU 结果。[学习指南](learning/phase-6.5-guide.md)
+
+### 功能复验
+
+2026-12-13T17:20:22+08:00 启动累计审计。首轮 13 项审计自测，新增入口互斥及参数误用测试后单独复跑 14/14。以下按不同用例计数，不重复累加首轮。
+
+| 检查 | 通过数 | 关键观测 |
+| --- | ---: | --- |
+| 审计自测 | 14 | 包含错误命令不能启动 CPU 扫描 |
+| Guardrail Vitest | 118 | 包含 1,500 次预算预留逐笔对照 |
+| zkML pytest | 38 | 含真实 CPU 证明及篡改反例；模拟 CUDA 测试不计为 GPU 实测 |
+| Forge | 34 | 原始 Halo2 验证器未改动 |
+| Anvil HTTP | 8 | 含付款、拒绝、重试及余额守恒 |
+| Chromium | 12 | 推理与验证中断均保留 −10,000 / +10,000 最小单位的付款凭证；只有正文哈希时不确认 |
+
+共 224 项通过、0 跳过。7 个包类型检查、仪表盘生产构建通过。部署演练仅使用本地 Anvil：错链在签名前拒绝，验证交易 636,478 Gas，验证器 480,270 Gas，重试没有新增区块。
+
+### 设备与复现边界
+
+- CUDA 追踪器从 C 源码重新编译成功，补丁、wheel 和两套后端的 8 个动态库均通过构建清单摘要检查。没有重试许可申请，真实 GPU 证明仍[受阻](BLOCKER.md)。
+- 单设备流程检查：`pnpm run bench:zkml --paired-dir .cache/phase-6.5/cpu-smoke --bundle-dir .cache/phase-6.5/bundles --devices cpu --repeats 1`。六组配置共 24 笔不同的验证交易，原生及链上正反例均通过，回执 548,874–549,220 Gas。完整配对校验器按预期拒绝缺少 GPU 的数据。
+- 2026-12-13T17:28:25+08:00，`--check-models` 与本机独立重跑的三个 ONNX 摘要均一致，与历史 CPU 记录均不同。单设备配对流程与本机 CPU 扫描的全部五类摘要一致。测试并行运行，只判断正确性和制品一致性，不发布性能对比。
+
+### 同机整合通过，跨机器严格复现未通过
+
+2026-12-13T17:31:19+08:00，在同一台 AMD Ryzen 9 7945HX 上比较原 PR 与整合版。PR 源码从 `git archive f6a4bef` 导出，101 个文件与该提交一致。临时目录和工作区不在同一文件系统，首次尝试创建 SRS 硬链接失败，改为将制品复制到临时目录后重跑。两份代码独立重训、执行 18 笔证明试验、80 对支付案例并生成 3 张图。使用同一校验器检查：
+
+```text
+$ python benchmarks/check_results.py .cache/phase-6.5/pr-reference --compare .cache/phase-6.5/reproduction
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+```
+
+与仓库中原始 Intel 记录相比，`bash scripts/audit_honesty.sh` 在最终比对退出 1，不能记为完整审计通过。差异只涉及 ONNX（18/18）、VK 和验证器源码（均为 resources 的 9/18）；settings、SRS、留出集指标和全部客户端判定一致。该差异在 PR 原版也存在，不是本次整合引入。未改动历史 CPU 基准和合约，未降低断言要求。
+
+SHA-256 是文件字节的指纹，不是模型质量分数。不同指纹不能单独说明预测错误，但不能把不同批次的模型、电路、密钥和验证器当作同一套制品。部署时按同一构建的清单取用并重新验证。跨主机差异根因另行排查。
+
+### 本机基准验收
+
+2026-12-13T17:40:00+08:00 至 17:48:31，使用 `390e10b` 的测量程序，依次执行 `bench:zkml`、`bench:security` 和 `bench:plots`。实测输出先写到独立目录，核对 18 笔证明、160 次客户端观测及 3 张图后，更新 [正式基准](benchmarks/results)。后续仅以本机重复运行作为验收标准，不追求不同硬件的逐字节一致性。
+
+- 环境：AMD Ryzen 9 7945HX，WSL2，Python 3.11.18，EZKL 23.0.5，Rayon 4 线程，Node.js 26.13.0，Foundry 1.10.1，solc 0.8.28。
+- 六组配置的证明中位耗时为 411.43–1,864.37 ms，18 笔验证交易为 548,893–549,196 Gas。每组留出集 1,639 个钱包。
+- 60 个恶意案例中，签名前阻止 30 个，结算后拒绝 30 个。20 个正常案例全部接受，VeriPay 端到端 p50/p95 为 1,578.81/1,601.27 ms，逐对减去 SDK 后为 +140.10/+179.75 ms。
+- 审计仍严格比较 ONNX、settings、VK、SRS、验证器、质量指标和逐案判定。新增校验会从每轮的 20 条正常购买记录重算该轮延迟汇总，不要求两轮耗时相同。
+
+验收提交 `599c56e6fb00285345bb564f7ea73f1bb9b6a72184aae9386814c4c978229b3c`。模型预检 3/3、7 个工作区类型检查和 Dashboard 构建通过。2026-12-13T17:49:40+08:00 至 17:59:32，运行 `bash scripts/audit_honesty.sh`，独立重训、证明、付款和绘图。原始运行与独立运行共 36 个不同验证交易哈希。两轮各 18 笔证明、160 条客户端观测、3 张图通过校验，固定字段和判定一致。
+
+| 测试 | 通过 / 跳过 |
+| --- | ---: |
+| 审计自测（含修改证明平均耗时的反例） | 15 / 0 |
+| Guardrail Vitest | 118 / 0 |
+| zkML pytest | 38 / 0 |
+| Forge | 34 / 0 |
+| Anvil HTTP | 8 / 0 |
+| Chromium | 12 / 0 |
+
+部署演练仅使用 Anvil：验证交易 636,478 Gas，验证器 480,270 Gas，重试没有新增区块。没有广播到公开链，也没有把 CPU 结果当作 GPU 数据。
+
+```text
+bench:zkml: reproduced (270.755s wall)
+bench:security: reproduced (232.381s wall)
+bench:plots: reproduced (2.098s wall)
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Honesty audit: PASS
+```

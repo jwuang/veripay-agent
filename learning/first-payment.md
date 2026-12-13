@@ -38,7 +38,7 @@ PY
 | `other_input-08` | 1 | −10,000 | 失败 / 通过 | 证明对应另一组输入，和买方原始请求对不上 |
 | `note-canary-01` | 1 | −10,000 | 通过 / 通过 | 计算正确，附带文本触发防火墙 |
 
-**为什么同一份证明能得到两个结果？** [测试网关](../benchmarks/security_fixtures.ts#L59-L62) 改了一个输入。链上验证器检查这份证明与随附公开值是否自洽。买方的 [Python 验证服务](../zkml-service/src/app.py#L104-L121) 还拿着原始请求，可以对照 [量化后的 12 个输入](../zkml-service/src/ezkl_utils.py#L72-L79)。这一步才能回答“对方算的是我提交的那笔请求吗？”
+**为什么同一份证明能得到两个结果？** [测试网关](../benchmarks/security_fixtures.ts#L59-L62) 改了一个输入。链上验证器检查这份证明与随附公开值是否自洽。买方的 [Python 验证服务](../zkml-service/src/app.py#L109-L127) 还拿着原始请求，可以对照 [量化后的 12 个输入](../zkml-service/src/ezkl_utils.py#L261-L269)。这一步才能回答“对方算的是我提交的那笔请求吗？”
 
 ## 回到开头的 502
 

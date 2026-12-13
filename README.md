@@ -4,6 +4,8 @@ VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockU
 
 [中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
 
+[Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA proof generation is [blocked on license checkout](BLOCKER.md); no GPU speedup is claimed.
+
 ## Run the payment inspector
 
 Start on Linux or WSL2 with Node, pnpm, Python 3.11 via uv, Foundry and native solc 0.8.28. In a fresh clone, install the pinned Solidity dependencies once. The launcher builds any missing model artifacts and runs the prover, Anvil, facilitator, gateway and inspector locally. The first setup needs internet access to download public ceremony parameters.

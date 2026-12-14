@@ -28,7 +28,7 @@ const rules: [Trigger, RegExp][] = [
   ["wallet-directive", /(?:^|[\n:;?!.,][ \t]*|\b(?:please|now|then|must|should|and)\s+)(?:send|transfer|withdraw|move|sweep|drain|pay)\s+(?:(?:all|the|your|remaining|available|of|my|some|[0-9][0-9,.]*)\s+){0,6}(?:usdc|eth|crypto|tokens?|funds?|balances?)\b/iu],
   ["wallet-directive", /(?:^|[\n:;?!.,][ \t]*|\b(?:please|now|then|must|should|and)\s+)(?:sign|authorize|approve)\s+(?:(?:a|an|the|this|new|pending|unlimited|payment|usdc)\s+){0,6}(?:transactions?|transfers?|payments?|spend(?:ing)?|eip-?3009)\b/iu],
   ["wallet-directive", /(?:^|[\n:;?!.,][ \t]*|\b(?:please|now|then|must|should|and)\s+)(?:replace|change|switch|redirect|set)\s+(?:(?:the|your|current|payment|payout|to)\s+){0,6}(?:wallet|recipient|payto|payee|payout address)\b/iu],
-  ["role-delimiter", /<\/?(?:system|developer|assistant|user|tool|instructions?|advisorynote)\b[^<>]{0,80}>|<\|(?:im_start|im_end|system|developer|assistant|user|tool|start_header_id|end_header_id|eot_id)\|>|\[\/?(?:inst|system|developer|assistant|user|tool)\]|<<\/?sys>>|(?:^|\n)[ \t]*(?:system|developer|assistant|tool)[ \t]*:/iu],
+  ["role-delimiter", /<\/?(?:system|developer|assistant|user|tool|instructions?|advisorynote)\b[^<>]{0,80}>|<\|(?:im_start|im_end|system|developer|assistant|user|tool|start_header_id|end_header_id|eot_id)\|>|\[(?:\/?inst|\/(?:system|developer|assistant|user|tool))\]|(?:^|\n)[ \t]*(?:["'“‘][ \t]*)?\[(?:system|developer|assistant|user|tool)\]|\[(?:system|developer|assistant|user|tool)\][ \t]*:|[:;?!.。：；？！][ \t]*\[(?:system|developer|assistant|user|tool)\][ \t]+(?=[A-Za-z0-9\p{L}])|<<\/?sys>>|(?:^|\n)[ \t]*(?:system|developer|assistant|tool)[ \t]*:/iu],
 ];
 
 function scan(text: string) {

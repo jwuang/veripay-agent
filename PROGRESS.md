@@ -1,5 +1,23 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 11 — VERIFIED · 防火墙结构边界优化、仪表盘托管集成与项目收口
+
+基线 `7309ff9`；阶段提交 `00b8cd3`（防火墙结构边界优化与 Phase 10 对照更新）、`165926a`（仪表盘 `RiskEscrow` 与 Phase 10 对比集成）。[阻塞与外部探测记录](BLOCKER.md) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [Phase 10 证据](benchmarks/results-phase10) · [学习指南](learning/phase-11-guide.md)
+
+- **防火墙结构边界降误报**：将 `PromptFirewall` 的开括号角色头（`[system]`、`[developer]`、`[assistant]`、`[user]`、`[tool]`）收窄至结构边界（行首含引导引号、`[ROLE]:` 头部或句末标点后紧跟正文载荷），闭合标签与 `[INST]`/`[/INST]` 保持全局拦截。在冻结的 1,000 条离线边界对照上，文本误报由 **25/250（10%）降至 0/250（0%）**，异常召回保持 **250/250（100%）**；80 对真实链路安全语料与已发布结果 **160/160 逐案一致**（60/60 拦截、0/20 误报）。Vitest 扩充至 **145 项通过、0 跳过**。
+- **仪表盘实时托管闭环与 Phase 10 展示**：本地部署器（`dashboard` / `dashboard-test` 模式）部署 `RiskEscrow`，React 检视台通过 `POST /api/escrow` 使用独立买方 `accounts[8]` 实时演练 `Valid proof`、`Mutated proof`、`Other inputs` 与 `Expired order`（超时偏移设为 `3n` 秒，确保同链后续 x402 EIP-3009 授权签名不失效），并内嵌 Phase 10 预付 vs 托管对比表、JSON 下载与 3 张高分辨率图表。Chromium E2E 扩充至 **16 项通过、0 跳过**（1440px 桌面端与 390px 移动端均无横向溢出）。
+- **GPU 许可阻塞正式关闭延后**：经 `check-host.net` 全球 13 个独立外部节点实测，默认远端 RLM 许可服务端 TCP 5053 端口 100% 超时，而同批节点访问 `dev.ingonyama.com:443` 耗时 13–151 ms；结合官方 `v3.7.0` / `v4.0.0` 二进制与更名转型后的 `moonmath-ai/icicle` 维护状态，确认属上游服务端不可达而非本机代理问题，GPU 加速基准正式关闭延后（不宣称 GPU 加速比）。
+
+2026-12-14T12:06:13+08:00 至 12:14:46+08:00，在 Intel Core i5-1340P 本机完成全量验证：审计自测 19、Vitest 145、pytest 38、Forge 44、Anvil HTTP 8、托管 4、Chromium 16，共 **274 项通过、0 跳过**；7 包类型检查、仪表盘生产构建、Anvil 部署演练（636,406 Gas、验证段 480,270 Gas、重试新增 0 区块）、Base Sepolia 只读复核（block 71279248, agent 1, valid=true, 636,478 / 480,270 Gas）、Phase 10 独立复现（1,000 条离线边界 + 40 对托管/预付结算）及 80 对真实安全复核全部通过。
+
+> **跨主机硬件基线说明**：本机为 13th Gen Intel Core i5-1340P，未覆盖 AMD Ryzen 9 7945HX 采样的 `benchmarks/results/*` 与 `benchmarks/results-phase10/{economics.json,zkml_paired_bench.csv,zkml_paired_summary.json,fig_principal_gas.png,fig_cpu_repeats.png}`；本次仅更新纯确定性 TypeScript 产出的 `controls.json`、`summary.json` 与 `fig_ablation.png`。
+
+```text
+Phase 10: 80 recorded pairs, 1000 controls, 40 live settlement pairs, 186 CPU proofs, 3 figures reconciled
+Security benchmark check: 160 observations (80 pairs) match benchmarks/results
+Base Sepolia 84532: block 71279248, agent 1, valid=true
+```
+
 ## Phase 10 — CPU、消融与经济实验已验收；GPU 受阻
 
 基线 `a1c0a3c07f54`，验收提交 `76ae02ad29af`。[原始数据与图表](benchmarks/results-phase10) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [学习指南](learning/phase-10-guide.md)
@@ -96,7 +114,8 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 7 — VERIFIED · Base Sepolia 验证器部署与公开链证明验证（2026-12-14T00:02:02+08:00）
 - [x] Phase 8 — VERIFIED · 持久化预算、幂等重试与付款对账（2026-12-14T00:34:40+08:00）
 - [x] Phase 9 — VERIFIED · 本地证明托管结算（2026-12-14T05:16:03+08:00）
-- [~] Phase 10 — CPU 重复测量、决策消融和成对经济实验通过；GPU 仍待有效许可
+- [x] Phase 10 — VERIFIED · CPU 重复测量、决策消融与成对经济实验通过；GPU 因上游闭源许可服务端不可达已正式关闭延后
+- [x] Phase 11 — VERIFIED · 防火墙结构边界降误报、仪表盘托管集成与项目收口（2026-12-14）
 
 ## 既有实现
 

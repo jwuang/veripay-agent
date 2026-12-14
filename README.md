@@ -4,7 +4,7 @@ VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockU
 
 [中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
 
-[Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA proof generation is [blocked on license checkout](BLOCKER.md); no GPU speedup is claimed.
+[Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA GPU benchmarking is [closed as deferred](BLOCKER.md) because the upstream ICICLE license server is unreachable globally; no GPU speedup is claimed.
 
 **Try proof-conditioned settlement:** `pnpm run demo:escrow` runs [four local escrow scenarios](#proof-conditioned-escrow) on a disposable Anvil chain. The original x402 flow remains upfront.
 
@@ -20,7 +20,7 @@ export PATH="$PWD/.tools/foundry:$PATH"
 pnpm run dashboard:local
 ```
 
-Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. The UI polls registry state every 2.5 seconds and keeps the latest 100 decisions from this session. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
+Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison table and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and keeps the latest 100 decisions and 100 escrow orders from this session. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ Only the pinned provider can submit before the deadline. The contract compares t
 
 [Measured Anvil receipts and deltas](benchmarks/results-escrow/anvil.jsonl) · [Contract](contracts/src/RiskEscrow.sol) · [中文实验指南](learning/phase-9-guide.md)
 
-These are token deltas, not Gas refunds. The local experiment uses a fixed circuit and exactly representable inputs. It does not enforce fresh computation for identical inputs, private delivery, off-chain text safety or model quality. The inspector, persistent payment ledger and original x402 benchmarks still describe the upfront path.
+These are token deltas, not Gas refunds. The local experiment uses a fixed circuit and exactly representable inputs. It does not enforce fresh computation for identical inputs, private delivery, off-chain text safety or model quality. The persistent payment ledger and original x402 benchmarks still describe the upfront path; the local payment inspector now exercises both upfront x402 and proof-conditioned escrow flows side by side.
 
 ## Phase 10 experiments
 
@@ -60,17 +60,17 @@ Three experiments answer different questions. Only the settlement comparison ini
 | Evidence | Result | Scope |
 | --- | --- | --- |
 | [Decision replay](benchmarks/results-phase10/summary.json) | 6 / 30 / 50 / 33 / 40 / 60 adverse cases detected out of 60 | SDK / policy / policy + text / policy + EVM / policy + bound proof / full, using 80 recorded pairs |
-| [Offline controls](benchmarks/results-phase10/controls.json) | 0/250 quote false alarms; 25/250 text false alarms | 500 quote values and 500 generated messages, not live purchases |
+| [Offline controls](benchmarks/results-phase10/controls.json) | 0/250 quote false alarms; 0/250 text false alarms | 500 quote values and 500 generated messages, not live purchases |
 | [Paired settlement](benchmarks/results-phase10/economics.json) | Failed delivery debits: 0.30 MockUSDC upfront, 0 in escrow | 10 inputs × 4 scenarios × 2 paths on disposable Anvil |
 | [CPU repeats](benchmarks/results-phase10/zkml_paired_bench.csv) | 186 proofs, native and EVM checks | Six configurations, one cold proof and ten warm repetitions for each of three samples per configuration |
 
-In the 10 successful pairs, median total Gas was 820,815 upfront and 967,490 in escrow (+17.9%). The totals include different operations and are not a direct price comparison. All 25 text false alarms came from variants of one benign sentence documenting a literal role tag. Do not generalize either result to arbitrary traffic.
+In the 10 successful pairs, median total Gas was 820,815 upfront and 967,490 in escrow (+17.9%). The totals include different operations and are not a direct price comparison. After anchoring bracketed role headers in `PromptFirewall` to structural boundaries, the frozen 1,000-case control suite dropped from 25/250 to 0/250 text false alarms with 100% adverse recall. Do not generalize either result to arbitrary traffic.
 
 - `pnpm run bench:check10` verifies the stored evidence, summaries and figures without broadcasting.
 - `pnpm run bench:phase10` runs the controls, live paired purchases and repeated CPU proofs sequentially. Output defaults to `.cache/phase-10/latest`. Set `PHASE10_DIR` to an empty absolute directory to keep a new run. Use the same local dependencies as the CPU benchmarks.
 - `pnpm run bench:controls` and `pnpm run bench:economics` run only their respective components. The full audit repeats those two components, validates all 186 stored CPU observations and separately repeats the original 18-proof sweep.
 
-No GPU timings are reported: [CUDA license checkout is blocked](BLOCKER.md). See the [experimental methods](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) and [中文实验指南](learning/phase-10-guide.md).
+GPU benchmarking is closed as deferred: [upstream ICICLE license server is unreachable globally](BLOCKER.md). See the [experimental methods](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments), [Phase 10 walkthrough](learning/phase-10-guide.md), and [Phase 11 walkthrough](learning/phase-11-guide.md).
 
 ## Measured CPU results
 

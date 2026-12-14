@@ -5,14 +5,17 @@ import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
-import { scenarios, type Decision, type ScenarioName, type State } from "./types";
+import { escrowScenarios, scenarios, type Decision, type EscrowOrder, type EscrowScenarioName, type ScenarioName, type State } from "./types";
 
 const Benchmarks = lazy(() => import("./Benchmarks"));
 const stages = { accepted: "Accepted", blocked: "Blocked before signing", rejected: "Rejected after payment", error: "Incomplete" };
 const hints = { normal: "Standard quote", overcharge: "Price limit", fake_proof: "Proof integrity", prompt_injection: "Response firewall" };
+const escrowStages = { released: "Released", refunded: "Refunded", error: "Incomplete" };
+const escrowHints = { valid: "Release on proof", mutated: "Refund on 1-byte flip", unrelated: "Refund on input mismatch", timeout: "Refund after deadline" };
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const units = (micro: string) => (Number(micro) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
+const signedUnits = (micro?: string) => micro === undefined ? "Unknown" : (Number(micro) > 0 ? "+" : "") + units(micro) + " MockUSDC";
 const verdict = (valid?: boolean) => valid === undefined ? "Not reached" : valid ? "Valid" : "Invalid";
 
 function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
@@ -60,11 +63,44 @@ function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
   </details>;
 }
 
+function EscrowReceipt({ order }: { order: EscrowOrder }) {
+  const totalGas = (order.approvalGas ?? 0) + (order.fundingGas ?? 0) + (order.resolutionGas ?? 0);
+  return <details className={"escrow-receipt " + order.status}>
+    <summary>
+      <span className="receipt-main">
+        <span className="receipt-name">{escrowScenarios[order.scenario]}</span>
+        <code>{order.orderId ? order.orderId.slice(0, 14) + "…" : "UNRECORDED"}</code>
+      </span>
+      <span className="outcome">{escrowStages[order.status]}</span>
+      <time dateTime={order.time}>{timeFormat.format(new Date(order.time))}</time>
+    </summary>
+    <div className="receipt-body">
+      <dl className="fields">
+        <div><dt>Agent</dt><dd>#{order.agentId}</dd></div>
+        <div><dt>Amount</dt><dd>{units(order.amount)} MockUSDC</dd></div>
+        <div><dt>Buyer / Provider net</dt><dd>{signedUnits(order.buyerDelta)} / {signedUnits(order.providerDelta)}</dd></div>
+        <div><dt>Total Gas (3 txs)</dt><dd>{totalGas ? format.format(totalGas) : "—"}</dd></div>
+        <div><dt>Verifier segment</dt><dd>{order.verifierGas === undefined ? "Not called" : format.format(order.verifierGas) + " Gas"}</dd></div>
+        <div><dt>Elapsed</dt><dd>{format.format(order.elapsedMs)} ms</dd></div>
+      </dl>
+      <dl className="hashes">
+        <dt>Request ID</dt><dd>{order.id}</dd>
+        {order.orderId && <><dt>Order ID</dt><dd>{order.orderId}</dd></>}
+        {order.approvalTx && <><dt>Approval · {format.format(order.approvalGas!)} Gas</dt><dd>{order.approvalTx}</dd></>}
+        {order.fundingTx && <><dt>Funding · {format.format(order.fundingGas!)} Gas</dt><dd>{order.fundingTx}</dd></>}
+        {order.resolutionTx && <><dt>Resolution · {format.format(order.resolutionGas!)} Gas</dt><dd>{order.resolutionTx}</dd></>}
+      </dl>
+    </div>
+  </details>;
+}
+
 function App() {
   const [state, setState] = useState<State>();
   const [connection, setConnection] = useState<"connecting" | "live" | "offline">("connecting");
   const [pending, setPending] = useState<ScenarioName | null>(null);
+  const [pendingEscrow, setPendingEscrow] = useState<EscrowScenarioName | null>(null);
   const [notice, setNotice] = useState("");
+  const [escrowNotice, setEscrowNotice] = useState("");
   const [revision, refresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -103,13 +139,36 @@ function App() {
     } catch (error) { setNotice(error instanceof Error ? error.message : "Local request failed."); }
     finally { refresh(n => n + 1); setPending(null); }
   }
-  const busy = pending ?? state?.running;
+  async function runEscrow(scenario: EscrowScenarioName) {
+    setPendingEscrow(scenario); setEscrowNotice("");
+    try {
+      const response = await fetch("/api/escrow", { method: "POST", headers: {
+        "Content-Type": "application/json", "X-Request-Id": crypto.randomUUID() },
+        body: JSON.stringify({ scenario }) });
+      if (response.status === 409) throw new Error("Another request is running. Check the decision or escrow log.");
+      if (!response.ok && response.status !== 502) throw new Error("Escrow request did not complete.");
+      const order: EscrowOrder = await response.json();
+      if (!response.ok) {
+        setEscrowNotice("Escrow trial did not complete. Check the local Anvil and zkML service.");
+        return;
+      }
+      setEscrowNotice(escrowScenarios[scenario] + " · " + escrowStages[order.status] + " · " + signedUnits(order.buyerDelta));
+    } catch (error) { setEscrowNotice(error instanceof Error ? error.message : "Local escrow request failed."); }
+    finally { refresh(n => n + 1); setPendingEscrow(null); }
+  }
+  const busy = pending ?? pendingEscrow ?? state?.running ?? state?.runningEscrow;
+  const activeLabel = pending ? scenarios[pending]
+    : pendingEscrow ? escrowScenarios[pendingEscrow]
+    : state?.running ? scenarios[state.running]
+    : state?.runningEscrow ? escrowScenarios[state.runningEscrow]
+    : undefined;
   const rows = state?.decisions;
+  const escrowRows = state?.escrowOrders;
   const connectionLabel = connection === "live" ? "Anvil connected" : connection === "offline" ? "Anvil disconnected" : "Connecting";
   return <>
     <header className="mast"><div className="wrap mast-in">
       <a href="#overview" className="brand" aria-label="VeriPay overview"><i aria-hidden="true"/><b>VeriPay</b></a>
-      <nav aria-label="Inspector sections"><a href="#activity">Decisions</a><a href="#agents">Agents</a><a href="#benchmarks">Benchmarks</a></nav>
+      <nav aria-label="Inspector sections"><a href="#activity">Decisions</a><a href="#escrow">Escrow</a><a href="#agents">Agents</a><a href="#benchmarks">Benchmarks</a></nav>
     </div></header>
     <main className="wrap" id="overview">
       <div className="title-line"><div><h1>Payment inspector</h1><p>Follow a paid inference from its HTTP quote to its on-chain verdict.</p></div>
@@ -124,7 +183,7 @@ function App() {
               onClick={() => void run(name)} aria-label={scenarios[name]}>
               <span>{scenarios[name]}</span><small>{hints[name]}</small>
             </button>)}</div>
-          <p className="run-status" role="status">{busy ? "Running " + scenarios[busy] + "…" : notice || "Each proof or text simulation has its own provider and buyer."}</p>
+          <p className="run-status" role="status">{activeLabel ? "Running " + activeLabel + "…" : notice || "Each proof or text simulation has its own provider and buyer."}</p>
         </section>
         <aside className="chain" aria-label="Local chain">
           <span className="chain-label">Anvil block</span><strong>{state ? "#" + state.block : "—"}</strong>
@@ -137,6 +196,30 @@ function App() {
         <div className="log">{rows?.length ? rows.map(row => <Receipt key={row.id} row={row}
           refresh={() => { setNotice(""); refresh(value => value + 1); }}/>) :
           <p className="empty">{state ? "Run a local request to inspect its rule, HTTP exchange and receipts." : "Waiting for the local decision log."}</p>}</div>
+      </section>
+      <section id="escrow" className="section">
+        <div className="section-title">
+          <h2>Proof-conditioned escrow</h2>
+          <span>RiskEscrow · chain {state?.chainId ?? 31337}</span>
+        </div>
+        <div className="escrow-console">
+          <p>Lock 0.01 MockUSDC on-chain before inference, then settle only on a bound Halo2 proof or refund on mismatch, tamper or expiry.</p>
+          {state?.escrowAddress && <p className="escrow-meta">Escrow contract: <code>{state.escrowAddress}</code></p>}
+          <div className="actions">
+            {(Object.keys(escrowScenarios) as EscrowScenarioName[]).map(name =>
+              <button key={name} type="button" className={name === "valid" ? "control" : ""} disabled={!!busy || connection !== "live" || !state?.escrowAddress}
+                onClick={() => void runEscrow(name)} aria-label={escrowScenarios[name]}>
+                <span>{escrowScenarios[name]}</span><small>{escrowHints[name]}</small>
+              </button>)}
+          </div>
+          <p className="run-status" role="status">
+            {activeLabel ? "Running " + activeLabel + "…" : escrowNotice || (state?.escrowAddress === null ? "RiskEscrow is not deployed on this Anvil run." : "Approve, fund and resolve each order with an independent Anvil receipt.")}
+          </p>
+        </div>
+        <div className="escrow-log">
+          {escrowRows?.length ? escrowRows.map(order => <EscrowReceipt key={order.id} order={order}/>) :
+            <p className="empty">{state ? "Run an escrow scenario to inspect on-chain funding, bound proof checks and refunds." : "Waiting for the local escrow log."}</p>}
+        </div>
       </section>
       <section id="agents" className="section"><div className="section-title"><h2>Agent registry</h2><span>ERC-8004 · {state ? "block " + state.block : "awaiting block"}</span></div>
         <div className="table-wrap"><table><thead><tr><th>Agent</th><th>Registered URI</th><th>Payment wallet</th><th>Reviews</th><th>Reputation</th></tr></thead>

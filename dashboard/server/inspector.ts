@@ -5,13 +5,13 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import express from "express";
 import { parseEventLogs, type Address } from "viem";
-import { createAgent, exampleFeatures, SettledRequestError, type Evidence } from "@veripay/client-agent";
+import { createAgent, escrowPrice, exampleFeatures, runEscrowTrial, SettledRequestError, type Evidence } from "@veripay/client-agent";
 import { createFacilitator } from "@veripay/local-facilitator";
 import { createGateway } from "@veripay/server-gateway";
 import { RequestIdSchema } from "@veripay/shared";
 import { identityAbi, reputationAbi, tokenAbi } from "@veripay/shared/chain";
 import { chainReader, chainWallet, readRuntime, repoRoot, type Runtime } from "@veripay/shared/runtime";
-import { scenarios, type Decision, type ScenarioName, type State } from "../src/types.js";
+import { escrowScenarios, scenarios, type Decision, type EscrowOrder, type EscrowScenarioName, type ScenarioName, type State } from "../src/types.js";
 
 export async function startInspector(port: number) {
   const runtime = readRuntime();
@@ -36,7 +36,9 @@ export async function startInspector(port: number) {
   }
 
   const decisions: Decision[] = [];
+  const escrowOrders: EscrowOrder[] = [];
   let running: ScenarioName | null = null;
+  let runningEscrow: EscrowScenarioName | null = null;
   let trace: { id: string; http: number[] } | null = null;
   async function provider(buyer: Address, registration?: { account: Address; uri: string }) {
     const manifest = { ...runtime.manifest };
@@ -82,13 +84,29 @@ export async function startInspector(port: number) {
       return { id: String(args.agentId), uri: args.agentURI, wallet, reviews: String(reviews),
         score: reviews === 0n ? null : Number(score) };
     }));
-    return { chainId: runtime.chain.id, block: String(blockNumber), agents, decisions: history, running };
+    return {
+      chainId: runtime.chain.id,
+      block: String(blockNumber),
+      agents,
+      decisions: history,
+      running,
+      escrowAddress: runtime.manifest.riskEscrow ?? null,
+      escrowOrders: [...escrowOrders],
+      runningEscrow,
+    };
   }
 
   try {
     const control = await provider(accounts[1]);
     const proof = await provider(accounts[5], { account: accounts[3], uri: "urn:veripay:local:proof-check" });
     const text = await provider(accounts[6], { account: accounts[4], uri: "urn:veripay:local:text-check" });
+    if (runtime.manifest.riskEscrow) {
+      const fundEscrow = await owner.writeContract({ address: runtime.asset, abi: tokenAbi, functionName: "mint",
+        args: [accounts[8], 1_000_000n] });
+      if ((await reader.waitForTransactionReceipt({ hash: fundEscrow })).status !== "success") {
+        throw new Error("Escrow buyer funding failed");
+      }
+    }
     const routes = { normal: control, overcharge: control, fake_proof: proof, prompt_injection: text };
     const app = express();
     app.disable("x-powered-by");
@@ -133,7 +151,7 @@ export async function startInspector(port: number) {
         res.status(previous.status === "error" ? 502 : 200).json(previous);
         return;
       }
-      if (running) { res.status(409).json({ error: "A request is already running" }); return; }
+      if (running || runningEscrow) { res.status(409).json({ error: "A request is already running" }); return; }
       running = name as ScenarioName;
       const { agent, id } = routes[running];
       const http: number[] = [];
@@ -171,6 +189,65 @@ export async function startInspector(port: number) {
         running = null;
       }
       res.status(row.status === "error" ? 502 : 200).json(row);
+    });
+    app.post("/api/escrow", express.json({ limit: "1kb" }), async (req, res) => {
+      if (!runtime.manifest.riskEscrow) {
+        res.status(503).json({ error: "RiskEscrow is not deployed on this chain" }); return;
+      }
+      const name: unknown = req.body?.scenario;
+      if (typeof name !== "string" || !Object.hasOwn(escrowScenarios, name) || Object.keys(req.body).length !== 1) {
+        res.status(400).json({ error: "Select one of the four escrow scenarios" }); return;
+      }
+      const parsed = RequestIdSchema.safeParse(req.get("x-request-id") ?? randomUUID());
+      if (!parsed.success) { res.status(400).json({ error: "Invalid request ID" }); return; }
+      const requestId = parsed.data.toLowerCase();
+      const previous = escrowOrders.find(row => row.id === requestId);
+      if (previous) {
+        if (previous.scenario !== name) { res.status(409).json({ error: "Request ID already in use" }); return; }
+        res.status(previous.status === "error" ? 502 : 200).json(previous);
+        return;
+      }
+      if (running || runningEscrow) { res.status(409).json({ error: "A request is already running" }); return; }
+      runningEscrow = name as EscrowScenarioName;
+      const started = performance.now();
+      const order: EscrowOrder = {
+        id: requestId,
+        scenario: runningEscrow,
+        agentId: control.id,
+        time: new Date().toISOString(),
+        elapsedMs: 0,
+        status: "error",
+        amount: String(escrowPrice),
+      };
+      try {
+        const outcome = await runEscrowTrial(
+          runtime,
+          runningEscrow,
+          requestId,
+          Array(12).fill(0.5),
+          0.25,
+          { buyer: accounts[8], deadlineOffsetSeconds: 3n },
+        );
+        order.status = outcome.status;
+        order.orderId = outcome.orderId;
+        order.buyerDelta = outcome.balanceDelta[0];
+        order.providerDelta = outcome.balanceDelta[2];
+        order.approvalTx = outcome.approval;
+        order.approvalGas = outcome.approvalGas;
+        order.fundingTx = outcome.funding;
+        order.fundingGas = outcome.fundingGas;
+        order.resolutionTx = outcome.resolution;
+        order.resolutionGas = outcome.resolutionGas;
+        order.verifierGas = outcome.verifierGas;
+      } catch (error) {
+        console.error("Local escrow trial did not complete", requestId, error instanceof Error ? error.name : "Error");
+      } finally {
+        order.elapsedMs = performance.now() - started;
+        escrowOrders.unshift(order);
+        if (escrowOrders.length > 100) escrowOrders.pop();
+        runningEscrow = null;
+      }
+      res.status(order.status === "error" ? 502 : 200).json(order);
     });
     app.use(express.static(resolve(repoRoot, "dashboard/dist")));
     const url = await serve(app, port);

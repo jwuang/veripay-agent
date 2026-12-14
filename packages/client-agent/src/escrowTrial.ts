@@ -28,7 +28,7 @@ export type EscrowCase = keyof typeof escrowCases;
 export const price = 10_000n;
 
 export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, requestId: string,
-  input: number[], replacement = 0.25) {
+  input: number[], replacement = 0.25, options: { buyer?: Address; deadlineOffsetSeconds?: bigint } = {}) {
   const expected = escrowCases[scenario];
   assert(runtime.mode === "local" && runtime.chain.id === 31337);
   const reader = await chainReader(runtime);
@@ -37,7 +37,7 @@ export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, req
   const { manifest, asset } = runtime;
   const escrow = manifest.riskEscrow;
   assert(escrow, "Run pnpm run demo:escrow to deploy the local escrow");
-  const buyerWallet = await chainWallet(runtime, "client");
+  const buyerWallet = await chainWallet(runtime, "client", options.buyer);
   const providerWallet = await chainWallet(runtime, "client", manifest.providerWallet);
   const buyer = buyerWallet.account.address;
   const provider = providerWallet.account.address;
@@ -87,7 +87,7 @@ export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, req
   const [initial, held, earned] = await balances();
   assert.equal(held, 0n);
   const approval = await mined(await buyerWallet.writeContract({ address: asset, abi: approveAbi, functionName: "approve", args: [escrow, price] }));
-  const deadline = (await reader.getBlock()).timestamp + 300n;
+  const deadline = (await reader.getBlock()).timestamp + (options.deadlineOffsetSeconds ?? 300n);
   const deposit = await mined(await buyerWallet.writeContract({ address: escrow, abi: escrowAbi, functionName: "fund",
     args: [keccak256(stringToHex(requestId)), agentId, provider, price, deadline, inputsHash] }));
   const [funded] = parseEventLogs({ abi: escrowAbi, eventName: "Funded", logs: deposit.logs });
@@ -134,7 +134,8 @@ export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, req
   const after = await balances();
   const transfer = paid ? price : 0n;
   assert.deepEqual(after, [initial - transfer, 0n, earned + transfer]);
-  return { scenario, orderId, approval: approval.transactionHash, funding: deposit.transactionHash, status: paid ? "released" : "refunded",
+  return { scenario, orderId, approval: approval.transactionHash, funding: deposit.transactionHash,
+    status: (paid ? "released" : "refunded") as "released" | "refunded",
     approvalGas: Number(approval.gasUsed), fundingGas: Number(deposit.gasUsed), resolutionGas: Number(receipt.gasUsed),
     verifierGas: Number(verifierGas), resolution, balanceDelta: [after[0] - initial, after[1], after[2] - earned].map(String) };
 }

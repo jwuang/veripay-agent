@@ -200,3 +200,5 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
     },
   };
 }
+
+export { escrowCases, price as escrowPrice, runEscrowTrial, type EscrowCase } from "./escrowTrial.js";

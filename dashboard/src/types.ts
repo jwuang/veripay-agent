@@ -28,6 +28,34 @@ export interface Decision {
   feedbackTx?: string;
 }
 
+export const escrowScenarios = {
+  valid: "Valid proof",
+  mutated: "Mutated proof",
+  unrelated: "Other inputs",
+  timeout: "Expired order",
+} as const;
+export type EscrowScenarioName = keyof typeof escrowScenarios;
+
+export interface EscrowOrder {
+  id: string;
+  scenario: EscrowScenarioName;
+  agentId: string;
+  time: string;
+  elapsedMs: number;
+  status: "released" | "refunded" | "error";
+  orderId?: string;
+  amount: string;
+  buyerDelta?: string;
+  providerDelta?: string;
+  approvalTx?: string;
+  approvalGas?: number;
+  fundingTx?: string;
+  fundingGas?: number;
+  resolutionTx?: string;
+  resolutionGas?: number;
+  verifierGas?: number;
+}
+
 export interface AgentRow {
   id: string;
   uri: string;
@@ -41,4 +69,7 @@ export interface State {
   agents: AgentRow[];
   decisions: Decision[];
   running: ScenarioName | null;
+  escrowAddress: string | null;
+  escrowOrders: EscrowOrder[];
+  runningEscrow: EscrowScenarioName | null;
 }

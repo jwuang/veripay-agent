@@ -10,7 +10,7 @@ import { parseEventLogs, type Address, type Hash } from "viem";
 import { chainReader, chainWallet, readRuntime, repoRoot } from "@veripay/shared/runtime";
 import { identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
 import { startInspector } from "../server/inspector.js";
-import { scenarios, type Decision, type ScenarioName, type State } from "../src/types.js";
+import { scenarios, escrowScenarios, type Decision, type EscrowOrder, type EscrowScenarioName, type ScenarioName, type State } from "../src/types.js";
 
 const runtime = readRuntime();
 const reader = await chainReader(runtime);
@@ -232,6 +232,61 @@ test("lost receipts reconcile by nonce without a second payment or review", asyn
   assert.equal((await state()).block, before.block);
 });
 
+test("local escrow rejects foreign origins and unknown actions", async () => {
+  const before = await state();
+  const post = (origin: string, scenario: string) => fetch(inspector.url + "/api/escrow", { method: "POST",
+    headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ scenario }) });
+  assert.equal((await post("http://example.invalid", "valid")).status, 403);
+  assert.equal((await post(inspector.url, "unknown")).status, 400);
+  assert.deepEqual((await state()).escrowOrders, before.escrowOrders);
+});
+
+test("proof-conditioned escrow releases on valid proof and refunds on invalid, unrelated and expired orders", async () => {
+  const initial = await state();
+  const escrowAddress = initial.escrowAddress as Address;
+  assert(escrowAddress);
+  const orders: EscrowOrder[] = [];
+  for (const scenario of ["valid", "mutated", "unrelated", "timeout"] as EscrowScenarioName[]) {
+    const before = await Promise.all([balance(accounts[8]), balance(escrowAddress), balance(accounts[0])]);
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.url() === inspector.url + "/api/escrow" && r.request().method() === "POST", { timeout: 160_000 }),
+      page.getByRole("button", { name: escrowScenarios[scenario], exact: true }).click(),
+    ]);
+    assert.equal(response.status(), 200);
+    const order: EscrowOrder = await response.json();
+    orders.push(order);
+    const paid = scenario === "valid";
+    assert.equal(order.status, paid ? "released" : "refunded");
+    const expectedDelta = paid ? [-10_000n, 0n, 10_000n] : [0n, 0n, 0n];
+    const after = await Promise.all([balance(accounts[8]), balance(escrowAddress), balance(accounts[0])]);
+    assert.deepEqual(after.map((v, i) => v - before[i]), expectedDelta);
+    const [exists, valid, verifierGas] = await reader.readContract({
+      address: runtime.manifest.validationRegistry,
+      abi: validationAbi,
+      functionName: "validations",
+      args: [BigInt(order.agentId), escrowAddress, order.orderId as Hash],
+    });
+    assert.equal(exists, scenario === "valid" || scenario === "mutated");
+    assert.equal(valid, paid);
+    if (paid) assert(verifierGas > 100_000n);
+    const entry = page.locator(".escrow-receipt").filter({ hasText: order.orderId!.slice(0, 14) }).first();
+    await entry.locator("summary").click();
+    await entry.getByText(order.orderId!, { exact: true }).waitFor();
+    await entry.getByText(order.resolutionTx!, { exact: true }).waitFor();
+  }
+  const [validOrder] = orders;
+  const replay = (scenario: string) => fetch(inspector.url + "/api/escrow", {
+    method: "POST",
+    headers: { origin: inspector.url, "content-type": "application/json", "x-request-id": validOrder.id },
+    body: JSON.stringify({ scenario }),
+  });
+  const balances = await Promise.all([balance(accounts[8]), balance(escrowAddress), balance(accounts[0])]);
+  assert.deepEqual(await (await replay("valid")).json(), validOrder);
+  assert.equal((await replay("mutated")).status, 409);
+  assert.deepEqual(await Promise.all([balance(accounts[8]), balance(escrowAddress), balance(accounts[0])]), balances);
+  await exercise("normal", "accepted", "VERIFIED", 1, 0);
+});
+
 test("published charts and downloads match the evidence on desktop and mobile", async () => {
   await page.getByRole("combobox").selectOption("receipt_gas");
   assert(await page.locator(".chart .recharts-surface").count() > 0);
@@ -241,14 +296,31 @@ test("published charts and downloads match the evidence on desktop and mobile", 
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(src, file)));
   }
+  const phase10Src = resolve(repoRoot, "benchmarks/results-phase10");
+  for (const [label, file] of [["Phase 10 summary JSON", "summary.json"], ["Paired settlement JSON", "economics.json"]]) {
+    const href = await page.getByRole("link", { name: label }).getAttribute("href");
+    const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
+    assert.deepEqual(bytes, await readFile(resolve(phase10Src, file)));
+  }
   await page.getByText("Published benchmark figures", { exact: true }).click();
+  const phase5Figures = page.locator(".figures").filter({ hasText: "Published benchmark figures" });
   for (const [label, file] of [["Proof cost", "fig1_zkml_tradeoff.png"], ["Guardrail recall", "fig2_security_comparison.png"],
     ["Request latency", "fig3_latency_breakdown.png"]]) {
-    await page.getByRole("button", { name: label }).click();
-    await page.locator(".figures img").evaluate((img: HTMLImageElement) => img.decode());
-    const href = await page.locator(".figures img").getAttribute("src");
+    await phase5Figures.getByRole("button", { name: label }).click();
+    await phase5Figures.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    const href = await phase5Figures.locator("img").getAttribute("src");
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(src, file)));
+  }
+  await page.getByText("Phase 10 figures", { exact: true }).click();
+  const phase10Figures = page.locator(".figures").filter({ hasText: "Phase 10 figures" });
+  for (const [label, file] of [["Decision ablation", "fig_ablation.png"], ["Upfront vs. escrow", "fig_principal_gas.png"],
+    ["CPU repeats", "fig_cpu_repeats.png"]]) {
+    await phase10Figures.getByRole("button", { name: label }).click();
+    await phase10Figures.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    const href = await phase10Figures.locator("img").getAttribute("src");
+    const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
+    assert.deepEqual(bytes, await readFile(resolve(phase10Src, file)));
   }
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });

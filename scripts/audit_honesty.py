@@ -273,6 +273,8 @@ def check_suites(phase, temp):
             "lost receipts reconcile by nonce without a second payment or review",
             "published charts and downloads match the evidence on desktop and mobile",
             "a disconnected browser disables payment and recovers",
+            "local escrow rejects foreign origins and unknown actions",
+            "proof-conditioned escrow releases on valid proof and refunds on invalid, unrelated and expired orders",
         )
         run_suite("Dashboard Chromium E2E", ["env", f"DASHBOARD_JUNIT={report}", "pnpm", "run", "dashboard:e2e"],
                   ".", report, required_cases=required)

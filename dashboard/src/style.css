@@ -55,27 +55,32 @@ h2 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.0
 .section { margin: 36px 0; scroll-margin-top: 20px }
 .section-title { margin-bottom: 14px; flex-wrap: wrap }
 .section-title > span, .source { color: var(--quiet); font-size: 15px }
-.log,.table-wrap,.bench,.empty { background: white }
-.log,.table-wrap,.bench { border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.log,.table-wrap,.bench,.empty,.escrow-console,.escrow-log { background: white }
+.log,.table-wrap,.bench,.escrow-console,.escrow-log { border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.escrow-console { padding: 20px clamp(16px, 3vw, 28px); margin-bottom: 14px }
+.escrow-console > p { color: var(--quiet) }
+.escrow-meta { margin-top: 6px; font-size: 13px; overflow-wrap: anywhere }
+.escrow-meta code { font: 400 12px var(--mono); color: var(--ink) }
+.escrow-console .run-status { font-size: 14px; min-height: 1.45em }
 .empty { padding: 22px 20px; color: var(--quiet) }
-.receipt { border-left: 4px solid var(--quiet) }
-.receipt + .receipt { border-top: 1px solid var(--line) }
-.receipt.accepted { border-left-color: var(--teal) }
-.receipt.blocked { border-left-color: #ac6d18 }
-.receipt.rejected, .receipt.error { border-left-color: #9a4260 }
-.receipt summary { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .6fr) 85px; align-items: center; gap: 12px; padding: 11px 18px; cursor: pointer }
-.receipt summary { position: relative; padding-right: 42px }
-.receipt summary::after { content: "+"; position: absolute; right: 15px; color: var(--quiet); font: 16px var(--mono) }
-.receipt[open] summary::after { content: "−" }
-.receipt summary:hover, .receipt[open] summary { background: #edf3f6 }
+.receipt,.escrow-receipt { border-left: 4px solid var(--quiet) }
+.receipt + .receipt,.escrow-receipt + .escrow-receipt { border-top: 1px solid var(--line) }
+.receipt.accepted,.escrow-receipt.released { border-left-color: var(--teal) }
+.receipt.blocked,.escrow-receipt.refunded { border-left-color: #ac6d18 }
+.receipt.rejected, .receipt.error, .escrow-receipt.error { border-left-color: #9a4260 }
+.receipt summary,.escrow-receipt summary { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(140px, .6fr) 85px; align-items: center; gap: 12px; padding: 11px 18px; cursor: pointer }
+.receipt summary,.escrow-receipt summary { position: relative; padding-right: 42px }
+.receipt summary::after,.escrow-receipt summary::after { content: "+"; position: absolute; right: 15px; color: var(--quiet); font: 16px var(--mono) }
+.receipt[open] summary::after,.escrow-receipt[open] summary::after { content: "−" }
+.receipt summary:hover, .receipt[open] summary,.escrow-receipt summary:hover, .escrow-receipt[open] summary { background: #edf3f6 }
 .receipt-main { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
 .receipt-name { font-weight: 600 }
-.receipt code, .receipt time, .wallet, .hashes dd { font: 400 12px var(--mono) }
-.receipt code, .receipt time { color: var(--quiet) }
+.receipt code, .receipt time,.escrow-receipt code, .escrow-receipt time, .wallet, .hashes dd { font: 400 12px var(--mono) }
+.receipt code, .receipt time,.escrow-receipt code, .escrow-receipt time { color: var(--quiet) }
 .outcome { font-size: 15px }
-.receipt.accepted .outcome { color: #11605f }
-.receipt.blocked .outcome { color: #78470a }
-.receipt.rejected .outcome, .receipt.error .outcome { color: #89334e }
+.receipt.accepted .outcome,.escrow-receipt.released .outcome { color: #11605f }
+.receipt.blocked .outcome,.escrow-receipt.refunded .outcome { color: #78470a }
+.receipt.rejected .outcome, .receipt.error .outcome, .escrow-receipt.error .outcome { color: #89334e }
 .receipt-body { padding: 4px 18px 13px }
 .recovery { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--quiet); font-size: 14px }
 .recovery button { background: var(--teal); color: white; border: 0; border-radius: 4px; padding: 7px 12px; cursor: pointer }
@@ -104,6 +109,9 @@ select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color:
 .figures button { margin: 10px 5px 0 0; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; cursor: pointer }
 .figures button[aria-pressed="true"] { border-color: var(--teal); color: #12535a; background: #e6f3f1 }
 .figures img { display: block; width: min(100%, 850px); margin: auto }
+.phase10-bench { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px }
+.phase10-bench h3 { margin-bottom: 6px }
+.phase10-table { margin-bottom: 14px }
 @media (max-width: 780px) {
   .wrap { width: calc(100% - 34px) }
   .actions { grid-template-columns: repeat(2, minmax(0,1fr)) }
@@ -122,7 +130,7 @@ select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color:
   .chain strong { grid-area: 2/1 }
   .chain dl { grid-area: 1/2/3/3; margin: 0; padding: 0; border: 0 }
   .section { margin: 26px 0 }
-  .receipt summary { grid-template-columns: 1fr auto; gap: 3px 8px }
+  .receipt summary,.escrow-receipt summary { grid-template-columns: 1fr auto; gap: 3px 8px }
   .receipt-main { grid-column: 1/-1 }
   .hashes { display: block }
   .hashes dd { margin-bottom: 6px }

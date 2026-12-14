@@ -106,7 +106,8 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
         zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False):
     if economics and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
         raise ValueError("The economics experiment requires the bundled local CPU prover")
-    env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if escrow or economics else "false",
+    use_escrow = escrow or economics or dashboard or dashboard_test
+    env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if use_escrow else "false",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
     env.setdefault("UV_CACHE_DIR", str(ROOT / ".cache/uv"))
     compiler = ROOT / ".tools/solc/solc"
@@ -138,7 +139,7 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
                         "--sender", deployer, "--unlocked", "--broadcast"], cwd=contracts, env=env, check=True)
         broadcast = json.loads((contracts / "broadcast/DeployLocal.s.sol/31337/run-latest.json").read_text())
         receipts = [rpc(url, "eth_getTransactionReceipt", [r["transactionHash"]]) for r in broadcast["receipts"]]
-        if len(receipts) != (7 if escrow or economics else 6) or any(not r or r["status"] != "0x1" for r in receipts):
+        if len(receipts) != (7 if use_escrow else 6) or any(not r or r["status"] != "0x1" for r in receipts):
             raise RuntimeError("Local deployment did not mine all expected transactions")
         print(f"Anvil deployment: {len(receipts)} successful receipts, {sum(int(r['gasUsed'], 16) for r in receipts)} gas", flush=True)
         if zkml_url:

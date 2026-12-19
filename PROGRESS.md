@@ -1,5 +1,24 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 12 — VERIFIED · 托管订单中断恢复与到期退款
+
+基线 `ed39458`，功能提交 `f997aa4`（2026-12-19T19:03:15+08:00）。[操作步骤](README.md#recover-a-locked-order) · [中文学习指南](learning/phase-12-guide.md) · [恢复实现](packages/client-agent/src/escrowRecovery.ts) · [端到端测试](dashboard/e2e/run.ts)
+
+- 买方在授权前保存 UUID 和输入摘要，在锁款前记录授权交易和期限。CLI 与仪表盘按同一条 Anvil 链、合约、买方和本地 SQLite 记录找回订单。重查会核对合约状态、事件与 MockUSDC 转账。只有显式请求到期退款才会发退款交易。临时演示退出后会销毁链和账本。
+- 仪表盘在已锁 10,000 个最小单位后中断证明服务，重启后区块高度、注册表和锁款凭证不变。旧订单未结时另一笔订单可独立退款。提前申请与重复退款均未新增区块。另两个用例分别在不同 CLI 进程间重查、在锁款后强制结束买方进程，均核对本金完整退回。
+- 额外在独立 Anvil 实测 CLI 正常购买、已放款订单拒绝退款、跨钱包隔离、授权成功但余额不足未锁款、空闲链到期退款。正常验真段 480,270 Gas，过期退款交易 49,368 Gas。
+
+2026-12-19T18:57:32+08:00 至 19:03:10+08:00，AMD Ryzen 9 7945HX，Node 26.13.0，4 个 Rayon 线程。Chromium 使用本机已有的 `.cache/phase-6.5/browser-libs` 动态库及字体配置。7 个包类型检查、仪表盘构建和累计审计通过。审计自测 19、Vitest 145、pytest 38、Forge 44、Anvil HTTP 8、托管 4、Chromium 19，共 **277 项通过、0 跳过**。
+
+本地部署演练拒绝错误链，验证交易 636,478 Gas，验证段 480,270 Gas，重试新增 0 区块。独立重跑 18 笔 CPU 证明、80 对客户端案例、1,000 条边界样本和 40 对结算，另校验已存的 186 笔 CPU 证明记录。未向公开链广播，未覆盖历史基准。
+
+```text
+Dashboard Chromium E2E: 19 passed, 0 skipped (44.116s wall)
+Independent reproduction: matching configurations, held-out metrics and paired verdicts
+Phase 10: 80 recorded pairs, 1000 controls, 40 live settlement pairs, 186 CPU proofs, 3 figures reconciled
+Honesty audit: PASS
+```
+
 ## Phase 11 — VERIFIED · 防火墙结构边界优化、仪表盘托管集成与项目收口
 
 基线 `7309ff9`；阶段提交 `00b8cd3`（防火墙结构边界优化与 Phase 10 对照更新）、`165926a`（仪表盘 `RiskEscrow` 与 Phase 10 对比集成）。[阻塞与外部探测记录](BLOCKER.md) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [Phase 10 证据](benchmarks/results-phase10) · [学习指南](learning/phase-11-guide.md)
@@ -116,6 +135,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 9 — VERIFIED · 本地证明托管结算（2026-12-14T05:16:03+08:00）
 - [x] Phase 10 — VERIFIED · CPU 重复测量、决策消融与成对经济实验通过；GPU 因上游闭源许可服务端不可达已正式关闭延后
 - [x] Phase 11 — VERIFIED · 防火墙结构边界降误报、仪表盘托管集成与项目收口（2026-12-14）
+- [x] Phase 12 — VERIFIED · 托管订单异常恢复与到期退款（2026-12-19T19:03:10+08:00）
 
 ## 既有实现
 

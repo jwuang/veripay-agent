@@ -41,8 +41,9 @@ export interface EscrowOrder {
   scenario: EscrowScenarioName;
   agentId: string;
   time: string;
-  elapsedMs: number;
-  status: "released" | "refunded" | "error";
+  elapsedMs?: number;
+  deadline?: string;
+  status: "released" | "refunded" | "funded" | "unconfirmed" | "error";
   orderId?: string;
   amount: string;
   buyerDelta?: string;

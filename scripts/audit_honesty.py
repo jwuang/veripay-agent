@@ -274,6 +274,9 @@ def check_suites(phase, temp):
             "published charts and downloads match the evidence on desktop and mobile",
             "a disconnected browser disables payment and recovers",
             "local escrow rejects foreign origins and unknown actions",
+            "funded escrow survives a prover outage and inspector restart and refunds once",
+            "an abrupt buyer exit after funding leaves a recoverable order",
+            "escrow CLI reconciles an interrupted purchase across processes without paying twice",
             "proof-conditioned escrow releases on valid proof and refunds on invalid, unrelated and expired orders",
         )
         run_suite("Dashboard Chromium E2E", ["env", f"DASHBOARD_JUNIT={report}", "pnpm", "run", "dashboard:e2e"],

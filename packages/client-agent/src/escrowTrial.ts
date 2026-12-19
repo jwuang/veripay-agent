@@ -6,45 +6,27 @@ import {
   concatHex, createTestClient, decodeFunctionData, http, keccak256, parseAbi, parseEventLogs,
   stringToHex, toHex, type Address, type Hash, type Hex,
 } from "viem";
-import { RiskRequestSchema } from "@veripay/shared";
-import { chainReader, chainWallet, type Runtime, repoRoot } from "@veripay/shared/runtime";
+import { RequestIdSchema, RiskRequestSchema } from "@veripay/shared";
+import { chainWallet, type Runtime, repoRoot } from "@veripay/shared/runtime";
 import { identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
 import { PolicyEngine } from "@veripay/guardrail";
+import { escrowAbi, escrowCases, openEscrow, price, type EscrowCase } from "./escrowRecovery.js";
 
-const escrowAbi = parseAbi([
-  "function fund(bytes32 requestId,uint256 agentId,address provider,uint256 amount,uint256 deadline,bytes32 inputsHash) returns (bytes32)",
-  "function submit(bytes32 orderId,bytes proof,uint256[] instances)",
-  "function refundExpired(bytes32 orderId)",
-  "function hook() view returns (address)",
-  "function token() view returns (address)",
-  "event Funded(bytes32 indexed orderId,address indexed buyer,address indexed provider,uint256 agentId,uint256 amount,uint256 deadline,bytes32 inputsHash)",
-  "event Resolved(bytes32 indexed orderId,uint8 status,address indexed recipient,uint256 amount)",
-  "event Prediction(bytes32 indexed orderId,uint256 lowLogit,uint256 highLogit)",
-]);
+export { escrowCases, price, type EscrowCase };
 const verifierAbi = parseAbi(["function verifyProof(bytes proof,uint256[] instances) returns (bool)"]);
 const approveAbi = parseAbi(["function approve(address spender,uint256 amount) returns (bool)"]);
-export const escrowCases = { valid: 2, mutated: 3, unrelated: 4, timeout: 5 } as const;
-export type EscrowCase = keyof typeof escrowCases;
-export const price = 10_000n;
 
 export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, requestId: string,
   input: number[], replacement = 0.25, options: { buyer?: Address; deadlineOffsetSeconds?: bigint } = {}) {
   const expected = escrowCases[scenario];
-  assert(runtime.mode === "local" && runtime.chain.id === 31337);
-  const reader = await chainReader(runtime);
-  assert((await reader.request({ method: "web3_clientVersion" })).toLowerCase().startsWith("anvil/"));
+  requestId = RequestIdSchema.parse(requestId);
+  const journal = await openEscrow(runtime, options.buyer);
+  const { reader, escrow, buyerWallet, buyer } = journal;
   const chain = createTestClient({ chain: runtime.chain, mode: "anvil", transport: http(runtime.rpc) });
   const { manifest, asset } = runtime;
-  const escrow = manifest.riskEscrow;
-  assert(escrow, "Run pnpm run demo:escrow to deploy the local escrow");
-  const buyerWallet = await chainWallet(runtime, "client", options.buyer);
   const providerWallet = await chainWallet(runtime, "client", manifest.providerWallet);
-  const buyer = buyerWallet.account.address;
   const provider = providerWallet.account.address;
   const agentId = BigInt(manifest.providerAgentId);
-  assert.notEqual(buyer.toLowerCase(), provider.toLowerCase());
-  assert.equal((await reader.readContract({ address: escrow, abi: escrowAbi, functionName: "token" })).toLowerCase(), asset);
-  assert.equal((await reader.readContract({ address: escrow, abi: escrowAbi, functionName: "hook" })).toLowerCase(), manifest.zkValidationHook);
   const source = readFileSync(join(repoRoot, "contracts/src/Halo2Verifier.sol"));
   const model = createHash("sha256").update(source).digest("hex");
   const settings = JSON.parse(readFileSync(join(repoRoot, "zkml-service/artifacts/by-verifier", model, "settings.json"), "utf8"));
@@ -85,15 +67,17 @@ export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, req
   const decision = await policy.evaluate({ scheme: "exact", network: runtime.network, asset, payTo: provider, amount: String(price) }, { requestId });
   assert(decision.allowed);
   const [initial, held, earned] = await balances();
-  assert.equal(held, 0n);
+  const expectedId = await journal.begin(requestId, scenario, inputsHash);
   const approval = await mined(await buyerWallet.writeContract({ address: asset, abi: approveAbi, functionName: "approve", args: [escrow, price] }));
   const deadline = (await reader.getBlock()).timestamp + (options.deadlineOffsetSeconds ?? 300n);
+  journal.bind(requestId, approval.transactionHash, deadline);
   const deposit = await mined(await buyerWallet.writeContract({ address: escrow, abi: escrowAbi, functionName: "fund",
     args: [keccak256(stringToHex(requestId)), agentId, provider, price, deadline, inputsHash] }));
   const [funded] = parseEventLogs({ abi: escrowAbi, eventName: "Funded", logs: deposit.logs });
   const { orderId } = funded.args;
+  assert.equal(orderId, expectedId);
   assert.equal(funded.args.inputsHash, inputsHash);
-  assert.deepEqual(await balances(), [initial - price, price, earned]);
+  assert.deepEqual(await balances(), [initial - price, held + price, earned]);
   let resolution: Hash;
   let packet: Hex | undefined;
   let outputs: readonly bigint[] = [];
@@ -133,9 +117,9 @@ export async function runEscrowTrial(runtime: Runtime, scenario: EscrowCase, req
   if (paid) assert(verifierGas > 100_000n);
   const after = await balances();
   const transfer = paid ? price : 0n;
-  assert.deepEqual(after, [initial - transfer, 0n, earned + transfer]);
+  assert.deepEqual(after, [initial - transfer, held, earned + transfer]);
   return { scenario, orderId, approval: approval.transactionHash, funding: deposit.transactionHash,
     status: (paid ? "released" : "refunded") as "released" | "refunded",
     approvalGas: Number(approval.gasUsed), fundingGas: Number(deposit.gasUsed), resolutionGas: Number(receipt.gasUsed),
-    verifierGas: Number(verifierGas), resolution, balanceDelta: [after[0] - initial, after[1], after[2] - earned].map(String) };
+    verifierGas: Number(verifierGas), resolution, balanceDelta: [after[0] - initial, after[1] - held, after[2] - earned].map(String) };
 }

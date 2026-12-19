@@ -20,7 +20,7 @@ export PATH="$PWD/.tools/foundry:$PATH"
 pnpm run dashboard:local
 ```
 
-Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison table and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and keeps the latest 100 decisions and 100 escrow orders from this session. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
+Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison table and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and shows the latest 100 decisions and 100 escrow orders, plus older unresolved deposits. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
 
 ```mermaid
 flowchart LR
@@ -52,6 +52,33 @@ Only the pinned provider can submit before the deadline. The contract compares t
 [Measured Anvil receipts and deltas](benchmarks/results-escrow/anvil.jsonl) · [Contract](contracts/src/RiskEscrow.sol) · [中文实验指南](learning/phase-9-guide.md)
 
 These are token deltas, not Gas refunds. The local experiment uses a fixed circuit and exactly representable inputs. It does not enforce fresh computation for identical inputs, private delivery, off-chain text safety or model quality. The persistent payment ledger and original x402 benchmarks still describe the upfront path; the local payment inspector now exercises both upfront x402 and proof-conditioned escrow flows side by side.
+
+### Recover a locked order
+
+If inference fails after funding, expand **Funds locked** in the inspector. **Check order** reads the original deposit and any resolution. **Refund expired order** submits a transaction only when the order is still funded and Anvil's pending block has reached its deadline. A delayed response can hide a successful transaction. Check the same order again before starting a new one.
+
+For recovery across client restarts, keep the same Anvil process, deployment manifest and ledger directory. The one-command demos and `dashboard:local` discard their chain and ledger on shutdown. To use a persistent local stack, export `VERIPAY_ESCROW=true` before the [Phase 3 deployment](#verify-phase-3), then [fund the buyer](#verify-phase-4) and start the [Phase 2 prover](#verify-phase-2). The escrow CLI needs neither gateway nor facilitator.
+
+```sh
+id=$(node -p 'crypto.randomUUID()')
+echo "$id"  # save this UUID before buying
+pnpm --filter @veripay/client-agent escrow buy "$id"
+pnpm --filter @veripay/client-agent escrow list
+pnpm --filter @veripay/client-agent escrow show "$id"
+# Only for an unresolved deposit after expiry
+pnpm --filter @veripay/client-agent escrow refund "$id"
+```
+
+| Status | Meaning | Action |
+| --- | --- | --- |
+| `unconfirmed` | A local intent exists without a confirmed deposit. | Check again with the same ID. Approval alone does not lock funds. |
+| `funded` | The escrow received 0.01 MockUSDC. | Wait for settlement or request a refund at expiry. |
+| `released` | The contract paid the provider. | Inspect the resolution receipt. |
+| `refunded` | The buyer received the principal back. | No further transaction is needed. |
+
+The CLI runs the fixed local example with a 300-second deadline. Reusing the UUID reads the existing order. The Node CLI exits 1 for an incomplete purchase and 2 for a refund request on a pending or released order. pnpm may wrap either as exit 1. Inspect the JSON status. Read-only checks and refunds work while the prover is offline. The SQLite journal under `VERIPAY_LEDGER_DIR` (default `.veripay/ledger`) is scoped by genesis hash, escrow and buyer. Keep it with the original chain. The journal stores the input digest, UUID, scenario, timestamp, approval hash and deadline. It cannot recover a lost prediction.
+
+For a restartable inspector, build the dashboard and run `pnpm --filter @veripay/dashboard start` against that persistent deployment. It uses Anvil account 8 for escrow, while the CLI defaults to account 1. Set `LOCAL_CLIENT_ADDRESS` to account 8's address when checking inspector orders from the CLI. The inspector allows 30 seconds for proof submission and advances Anvil by a short interval only for the explicit expiry simulation. It keeps unresolved orders visible beyond the latest 100 entries. [Recovery walkthrough in Chinese](learning/phase-12-guide.md)
 
 ## Phase 10 experiments
 

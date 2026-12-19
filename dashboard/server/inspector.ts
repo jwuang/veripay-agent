@@ -4,8 +4,8 @@ import { createServer, type RequestListener, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import express from "express";
-import { parseEventLogs, type Address } from "viem";
-import { createAgent, escrowPrice, exampleFeatures, runEscrowTrial, SettledRequestError, type Evidence } from "@veripay/client-agent";
+import { parseEventLogs, zeroAddress, type Address } from "viem";
+import { createAgent, escrowPrice, exampleFeatures, openEscrow, runEscrowTrial, SettledRequestError, type Evidence } from "@veripay/client-agent";
 import { createFacilitator } from "@veripay/local-facilitator";
 import { createGateway } from "@veripay/server-gateway";
 import { RequestIdSchema } from "@veripay/shared";
@@ -36,26 +36,44 @@ export async function startInspector(port: number) {
   }
 
   const decisions: Decision[] = [];
-  const escrowOrders: EscrowOrder[] = [];
+  const journal = runtime.manifest.riskEscrow ? await openEscrow(runtime, accounts[8]) : undefined;
+  let escrowOrders: EscrowOrder[] = journal ? await journal.list() : [];
+  function trimHistory() {
+    escrowOrders = escrowOrders.filter((row, i) => i < 100 || row.status === "funded" || row.status === "unconfirmed");
+  }
+  trimHistory();
   let running: ScenarioName | null = null;
   let runningEscrow: EscrowScenarioName | null = null;
   let trace: { id: string; http: number[] } | null = null;
-  async function provider(buyer: Address, registration?: { account: Address; uri: string }) {
-    const manifest = { ...runtime.manifest };
-    if (registration) {
-      const signer = await chainWallet(runtime, "client", registration.account);
-      const hash = await signer.writeContract({ address: manifest.identityRegistry, abi: identityAbi,
-        functionName: "register", args: [registration.uri] });
-      const receipt = await reader.waitForTransactionReceipt({ hash });
-      const logs = parseEventLogs({ abi: identityAbi, eventName: "Registered",
-        logs: receipt.logs.filter(l => l.address.toLowerCase() === manifest.identityRegistry) });
-      if (receipt.status !== "success" || logs.length !== 1) throw new Error("Provider registration failed");
-      manifest.providerAgentId = Number(logs[0].args.agentId);
-      manifest.providerWallet = registration.account.toLowerCase() as Address;
-    }
+  async function mintOnce(buyer: Address) {
+    const mints = await reader.getContractEvents({ address: runtime.asset, abi: tokenAbi, eventName: "Transfer",
+      args: { from: zeroAddress, to: buyer }, fromBlock: 0n, toBlock: "latest", strict: true });
+    if (mints.length) return;
     const fund = await owner.writeContract({ address: runtime.asset, abi: tokenAbi, functionName: "mint",
       args: [buyer, 1_000_000n] });
     if ((await reader.waitForTransactionReceipt({ hash: fund })).status !== "success") throw new Error("Buyer funding failed");
+  }
+  async function provider(buyer: Address, registration?: { account: Address; uri: string }) {
+    const manifest = { ...runtime.manifest };
+    if (registration) {
+      const [id, uri, exists] = await reader.readContract({ address: manifest.identityRegistry, abi: identityAbi,
+        functionName: "getAgentByWallet", args: [registration.account] });
+      if (exists) {
+        if (uri !== registration.uri) throw new Error("Unexpected local scenario provider");
+        manifest.providerAgentId = Number(id);
+      } else {
+        const signer = await chainWallet(runtime, "client", registration.account);
+        const hash = await signer.writeContract({ address: manifest.identityRegistry, abi: identityAbi,
+          functionName: "register", args: [registration.uri] });
+        const receipt = await reader.waitForTransactionReceipt({ hash });
+        const logs = parseEventLogs({ abi: identityAbi, eventName: "Registered",
+          logs: receipt.logs.filter(l => l.address.toLowerCase() === manifest.identityRegistry) });
+        if (receipt.status !== "success" || logs.length !== 1) throw new Error("Provider registration failed");
+        manifest.providerAgentId = Number(logs[0].args.agentId);
+      }
+      manifest.providerWallet = registration.account.toLowerCase() as Address;
+    }
+    await mintOnce(buyer);
     const local: Runtime = { ...runtime, manifest };
     local.facilitatorUrl = await serve(await createFacilitator(local));
     const gateway = createGateway(local, true);
@@ -100,13 +118,7 @@ export async function startInspector(port: number) {
     const control = await provider(accounts[1]);
     const proof = await provider(accounts[5], { account: accounts[3], uri: "urn:veripay:local:proof-check" });
     const text = await provider(accounts[6], { account: accounts[4], uri: "urn:veripay:local:text-check" });
-    if (runtime.manifest.riskEscrow) {
-      const fundEscrow = await owner.writeContract({ address: runtime.asset, abi: tokenAbi, functionName: "mint",
-        args: [accounts[8], 1_000_000n] });
-      if ((await reader.waitForTransactionReceipt({ hash: fundEscrow })).status !== "success") {
-        throw new Error("Escrow buyer funding failed");
-      }
-    }
+    if (journal) await mintOnce(accounts[8]);
     const routes = { normal: control, overcharge: control, fake_proof: proof, prompt_injection: text };
     const app = express();
     app.disable("x-powered-by");
@@ -190,8 +202,24 @@ export async function startInspector(port: number) {
       }
       res.status(row.status === "error" ? 502 : 200).json(row);
     });
+    app.post("/api/escrow/:id/:action", async (req, res) => {
+      const { id, action } = req.params;
+      const row = escrowOrders.find(order => order.id === id);
+      if (!journal || !row || !journal.has(id) || !["check", "refund"].includes(action)) {
+        res.status(404).json({ error: "Unknown escrow request or action" }); return;
+      }
+      if (running || runningEscrow) { res.status(409).json({ error: "A request is already running" }); return; }
+      runningEscrow = row.scenario;
+      try {
+        const result = await (action === "refund" ? journal.refund(id) : journal.inspect(id));
+        Object.assign(row, result);
+        res.json(row);
+      } catch {
+        res.status(502).json({ error: "Cannot confirm the escrow state. Check the order again." });
+      } finally { runningEscrow = null; }
+    });
     app.post("/api/escrow", express.json({ limit: "1kb" }), async (req, res) => {
-      if (!runtime.manifest.riskEscrow) {
+      if (!journal) {
         res.status(503).json({ error: "RiskEscrow is not deployed on this chain" }); return;
       }
       const name: unknown = req.body?.scenario;
@@ -201,10 +229,11 @@ export async function startInspector(port: number) {
       const parsed = RequestIdSchema.safeParse(req.get("x-request-id") ?? randomUUID());
       if (!parsed.success) { res.status(400).json({ error: "Invalid request ID" }); return; }
       const requestId = parsed.data.toLowerCase();
-      const previous = escrowOrders.find(row => row.id === requestId);
+      const previous = escrowOrders.find(row => row.id === requestId) ??
+        (journal.has(requestId) ? await journal.inspect(requestId) : undefined);
       if (previous) {
         if (previous.scenario !== name) { res.status(409).json({ error: "Request ID already in use" }); return; }
-        res.status(previous.status === "error" ? 502 : 200).json(previous);
+        res.status(["released", "refunded"].includes(previous.status) ? 200 : 502).json(previous);
         return;
       }
       if (running || runningEscrow) { res.status(409).json({ error: "A request is already running" }); return; }
@@ -226,7 +255,7 @@ export async function startInspector(port: number) {
           requestId,
           Array(12).fill(0.5),
           0.25,
-          { buyer: accounts[8], deadlineOffsetSeconds: 3n },
+          { buyer: accounts[8], deadlineOffsetSeconds: runningEscrow === "timeout" ? 3n : 30n },
         );
         order.status = outcome.status;
         order.orderId = outcome.orderId;
@@ -240,14 +269,19 @@ export async function startInspector(port: number) {
         order.resolutionGas = outcome.resolutionGas;
         order.verifierGas = outcome.verifierGas;
       } catch (error) {
+        try {
+          if (journal.has(requestId)) Object.assign(order, await journal.inspect(requestId));
+        } catch {
+          order.status = "unconfirmed";
+        }
         console.error("Local escrow trial did not complete", requestId, error instanceof Error ? error.name : "Error");
       } finally {
         order.elapsedMs = performance.now() - started;
         escrowOrders.unshift(order);
-        if (escrowOrders.length > 100) escrowOrders.pop();
+        trimHistory();
         runningEscrow = null;
       }
-      res.status(order.status === "error" ? 502 : 200).json(order);
+      res.status(["released", "refunded"].includes(order.status) ? 200 : 502).json(order);
     });
     app.use(express.static(resolve(repoRoot, "dashboard/dist")));
     const url = await serve(app, port);

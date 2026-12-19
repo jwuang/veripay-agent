@@ -4,6 +4,7 @@
   "type": "module",
   "exports": "./src/agent.ts",
   "scripts": {
+    "escrow": "node --import tsx src/escrowCli.ts",
     "start": "node --import tsx src/main.ts",
     "typecheck": "tsc --noEmit"
   },

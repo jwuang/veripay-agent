@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdir, readFile } from "node:fs/promises";
-import { get } from "node:http";
+import { createServer, get } from "node:http";
+import { once } from "node:events";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright";
-import { parseEventLogs, type Address, type Hash } from "viem";
+import { createTestClient, http, parseEventLogs, type Address, type Hash } from "viem";
 import { chainReader, chainWallet, readRuntime, repoRoot } from "@veripay/shared/runtime";
 import { identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
 import { startInspector } from "../server/inspector.js";
@@ -338,4 +339,136 @@ test("a disconnected browser disables payment and recovers", async () => {
   await page.context().setOffline(false);
   await page.getByText("Anvil connected").waitFor();
   assert(await page.getByRole("button", { name: "Control purchase" }).isEnabled());
+});
+
+const chain = createTestClient({ chain: runtime.chain, mode: "anvil", transport: http(runtime.rpc) });
+const escrowBalances = () => Promise.all([balance(accounts[8]), balance(runtime.manifest.riskEscrow!), balance(accounts[0])]);
+const escrowCli = (...args: string[]) => promisify(execFile)(process.execPath,
+  ["--import", "tsx", "src/escrowCli.ts", ...args], { cwd: resolve(repoRoot, "packages/client-agent"),
+    env: { ...process.env, LOCAL_CLIENT_ADDRESS: accounts[8], ZKML_SERVICE_URL: inspector.url } });
+
+test("funded escrow survives a prover outage and inspector restart and refunds once", async t => {
+  const before = await escrowBalances();
+  const send = globalThis.fetch;
+  const outage = t.mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    if (String(input) === new URL("/infer-and-prove", runtime.zkUrl).href) throw new Error("Prover disconnected");
+    return send(input, init);
+  });
+  const [response] = await Promise.all([
+    page.waitForResponse(r => r.url() === inspector.url + "/api/escrow"),
+    page.getByRole("button", { name: "Valid proof" }).click(),
+  ]);
+  outage.mock.restore();
+  assert.equal(response.status(), 502);
+  const order: EscrowOrder = await response.json();
+  assert.equal(order.status, "funded");
+  assert(order.fundingTx && order.orderId && order.deadline && !order.resolutionTx);
+  const locked = [before[0] - 10_000n, before[1] + 10_000n, before[2]];
+  assert.deepEqual(await escrowBalances(), locked);
+  const start = await state();
+  await inspector.close();
+  inspector = await startInspector(0);
+  await page.goto(inspector.url);
+  const restarted = await state();
+  assert.equal(restarted.block, start.block);
+  assert.deepEqual(restarted.agents, start.agents);
+  const recovered = restarted.escrowOrders.find(row => row.id === order.id)!;
+  assert.equal(recovered.fundingTx, order.fundingTx);
+  assert.equal(recovered.orderId, order.orderId);
+  assert.equal(recovered.status, "funded");
+  const refundUrl = inspector.url + "/api/escrow/" + order.id + "/refund";
+  const post = (url: string, origin = inspector.url) => fetch(url, { method: "POST", headers: { origin } });
+  assert.equal((await post(refundUrl, "https://example.invalid")).status, 403);
+  assert.equal((await post(refundUrl.replace(order.id, crypto.randomUUID()))).status, 404);
+  assert.equal((await (await post(refundUrl)).json()).status, "funded");
+  const replay = await fetch(inspector.url + "/api/escrow", { method: "POST",
+    headers: { origin: inspector.url, "content-type": "application/json", "x-request-id": order.id },
+    body: JSON.stringify({ scenario: "valid" }) });
+  assert.equal(replay.status, 502);
+  assert.equal((await replay.json()).fundingTx, order.fundingTx);
+  assert.equal((await state()).block, start.block);
+  const entry = page.locator(".escrow-receipt").filter({ hasText: order.id });
+  await entry.locator("summary").click();
+  await entry.getByRole("button", { name: "Check order" }).click();
+  await entry.getByText(/Funds remain locked/).waitFor();
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+  // Resolve another order while this deposit remains outstanding.
+  const other = await fetch(inspector.url + "/api/escrow", { method: "POST",
+    headers: { origin: inspector.url, "content-type": "application/json" }, body: JSON.stringify({ scenario: "mutated" }) });
+  assert.equal((await other.json()).status, "refunded");
+  assert.deepEqual(await escrowBalances(), locked);
+  await chain.setNextBlockTimestamp({ timestamp: BigInt(order.deadline) });
+  await chain.mine({ blocks: 1 });
+  await entry.getByRole("button", { name: "Refund expired order" }).click();
+  await entry.getByText("Refunded", { exact: true }).waitFor();
+  const confirmed = await state();
+  const result = confirmed.escrowOrders.find(row => row.id === order.id)!;
+  assert(result.resolutionTx && result.status === "refunded" && result.buyerDelta === "0");
+  assert.equal((await (await post(refundUrl)).json()).resolutionTx, result.resolutionTx);
+  assert.equal((await state()).block, confirmed.block);
+  assert.deepEqual(await escrowBalances(), before);
+  assert.deepEqual(errors, []);
+});
+
+test("escrow CLI reconciles an interrupted purchase across processes without paying twice", async () => {
+  const before = await escrowBalances();
+  const id = crypto.randomUUID();
+  // The inspector is a live local HTTP endpoint that does not serve the prover API.
+  const expectStatus = (code: number) => (error: Error & { code?: number; stdout?: string }) => {
+    assert.equal(error.code, code);
+    assert.equal(JSON.parse(error.stdout!).status, "funded");
+    return true;
+  };
+  await assert.rejects(escrowCli("buy", id), expectStatus(1));
+  const height = (await state()).block;
+  const order = JSON.parse((await escrowCli("show", id)).stdout);
+  assert(order.fundingTx && order.deadline && order.status === "funded");
+  assert.equal(JSON.parse((await escrowCli("list")).stdout)[0].orderId, order.orderId);
+  await assert.rejects(escrowCli("refund", id), expectStatus(2));
+  await assert.rejects(escrowCli("buy", id), expectStatus(1));
+  await assert.rejects(escrowCli("refund", crypto.randomUUID()), /Unknown escrow request/);
+  assert.equal((await state()).block, height);
+  assert.deepEqual(await escrowBalances(), [before[0] - 10_000n, before[1] + 10_000n, before[2]]);
+  await chain.setNextBlockTimestamp({ timestamp: BigInt(order.deadline) });
+  await chain.mine({ blocks: 1 });
+  const refunded = JSON.parse((await escrowCli("refund", id)).stdout);
+  assert(refunded.resolutionTx && refunded.status === "refunded");
+  const block = (await state()).block;
+  assert.deepEqual(JSON.parse((await escrowCli("refund", id)).stdout), refunded);
+  assert.equal((await state()).block, block);
+  assert.deepEqual(await escrowBalances(), before);
+});
+
+test("an abrupt buyer exit after funding leaves a recoverable order", async () => {
+  const id = crypto.randomUUID();
+  const before = await escrowBalances();
+  // The prover request is sent only after fund has mined. Terminate the buyer
+  // here, before it can run a catch handler or receive any inference response.
+  const endpoint = createServer();
+  endpoint.listen(0, "127.0.0.1");
+  await once(endpoint, "listening");
+  try {
+    const address = endpoint.address();
+    assert(address && typeof address !== "string");
+    const child = promisify(execFile)(process.execPath, ["--import", "tsx", "src/escrowCli.ts", "buy", id],
+      { cwd: resolve(repoRoot, "packages/client-agent"), timeout: 30_000,
+        env: { ...process.env, LOCAL_CLIENT_ADDRESS: accounts[8], ZKML_SERVICE_URL: "http://127.0.0.1:" + address.port } });
+    endpoint.once("request", req => {
+      if (req.url === "/infer-and-prove") child.child.kill("SIGKILL");
+    });
+    await assert.rejects(child, { signal: "SIGKILL" });
+  } finally {
+    endpoint.close();
+    endpoint.closeAllConnections();
+  }
+  const order = JSON.parse((await escrowCli("show", id)).stdout);
+  assert(order.fundingTx && order.status === "funded");
+  assert.deepEqual(await escrowBalances(), [before[0] - 10_000n, before[1] + 10_000n, before[2]]);
+  await chain.setNextBlockTimestamp({ timestamp: BigInt(order.deadline) });
+  await chain.mine({ blocks: 1 });
+  const result = JSON.parse((await escrowCli("refund", id)).stdout);
+  assert.equal(result.status, "refunded");
+  assert.equal(result.fundingTx, order.fundingTx);
+  assert.deepEqual(await escrowBalances(), before);
 });

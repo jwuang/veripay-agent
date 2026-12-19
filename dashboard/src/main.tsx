@@ -10,7 +10,7 @@ import { escrowScenarios, scenarios, type Decision, type EscrowOrder, type Escro
 const Benchmarks = lazy(() => import("./Benchmarks"));
 const stages = { accepted: "Accepted", blocked: "Blocked before signing", rejected: "Rejected after payment", error: "Incomplete" };
 const hints = { normal: "Standard quote", overcharge: "Price limit", fake_proof: "Proof integrity", prompt_injection: "Response firewall" };
-const escrowStages = { released: "Released", refunded: "Refunded", error: "Incomplete" };
+const escrowStages = { funded: "Funds locked", unconfirmed: "Unconfirmed", released: "Released", refunded: "Refunded", error: "Incomplete" };
 const escrowHints = { valid: "Release on proof", mutated: "Refund on 1-byte flip", unrelated: "Refund on input mismatch", timeout: "Refund after deadline" };
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
@@ -63,7 +63,22 @@ function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
   </details>;
 }
 
-function EscrowReceipt({ order }: { order: EscrowOrder }) {
+function EscrowReceipt({ order, disabled, refresh }: { order: EscrowOrder; disabled: boolean; refresh: () => void }) {
+  const [checking, setChecking] = useState(false);
+  const [message, setMessage] = useState("");
+  async function recover(action: "check" | "refund") {
+    setChecking(true);
+    try {
+      const response = await fetch("/api/escrow/" + order.id + "/" + action, { method: "POST" });
+      if (!response.ok) throw new Error();
+      const updated: EscrowOrder = await response.json();
+      setMessage(updated.status === "funded" ? "Funds remain locked. Request a refund after expiry." :
+        updated.status === "unconfirmed" ? "Funding has not been confirmed." : "");
+      refresh();
+    } catch {
+      setMessage("Could not confirm the result. Check the order before retrying.");
+    } finally { setChecking(false); }
+  }
   const totalGas = (order.approvalGas ?? 0) + (order.fundingGas ?? 0) + (order.resolutionGas ?? 0);
   return <details className={"escrow-receipt " + order.status}>
     <summary>
@@ -75,13 +90,20 @@ function EscrowReceipt({ order }: { order: EscrowOrder }) {
       <time dateTime={order.time}>{timeFormat.format(new Date(order.time))}</time>
     </summary>
     <div className="receipt-body">
+      {(order.status === "funded" || order.status === "unconfirmed") && <div className="recovery">
+        <button type="button" disabled={disabled || checking} onClick={() => recover("check")}>Check order</button>
+        {order.status === "funded" && <button type="button" disabled={disabled || checking}
+          onClick={() => recover("refund")}>Refund expired order</button>}
+        <span aria-live="polite">{message || "Checking an order never sends a payment."}</span>
+      </div>}
       <dl className="fields">
+        {order.deadline && <div><dt>Deadline</dt><dd>{new Date(Number(order.deadline) * 1000).toLocaleString()}</dd></div>}
         <div><dt>Agent</dt><dd>#{order.agentId}</dd></div>
         <div><dt>Amount</dt><dd>{units(order.amount)} MockUSDC</dd></div>
         <div><dt>Buyer / Provider net</dt><dd>{signedUnits(order.buyerDelta)} / {signedUnits(order.providerDelta)}</dd></div>
-        <div><dt>Total Gas (3 txs)</dt><dd>{totalGas ? format.format(totalGas) : "—"}</dd></div>
+        <div><dt>Recorded Gas</dt><dd>{totalGas ? format.format(totalGas) : "—"}</dd></div>
         <div><dt>Verifier segment</dt><dd>{order.verifierGas === undefined ? "Not called" : format.format(order.verifierGas) + " Gas"}</dd></div>
-        <div><dt>Elapsed</dt><dd>{format.format(order.elapsedMs)} ms</dd></div>
+        <div><dt>Elapsed</dt><dd>{order.elapsedMs === undefined ? "—" : format.format(order.elapsedMs) + " ms"}</dd></div>
       </dl>
       <dl className="hashes">
         <dt>Request ID</dt><dd>{order.id}</dd>
@@ -149,7 +171,8 @@ function App() {
       if (!response.ok && response.status !== 502) throw new Error("Escrow request did not complete.");
       const order: EscrowOrder = await response.json();
       if (!response.ok) {
-        setEscrowNotice("Escrow trial did not complete. Check the local Anvil and zkML service.");
+        setEscrowNotice(order.status === "funded" ? "Funds locked. Open the receipt to check or refund after expiry." :
+          "Escrow trial did not complete. Check the order before starting another.");
         return;
       }
       setEscrowNotice(escrowScenarios[scenario] + " · " + escrowStages[order.status] + " · " + signedUnits(order.buyerDelta));
@@ -217,7 +240,8 @@ function App() {
           </p>
         </div>
         <div className="escrow-log">
-          {escrowRows?.length ? escrowRows.map(order => <EscrowReceipt key={order.id} order={order}/>) :
+          {escrowRows?.length ? escrowRows.map(order => <EscrowReceipt key={order.id} order={order}
+            disabled={!!busy || connection !== "live"} refresh={() => { setEscrowNotice(""); refresh(n => n + 1); }}/>) :
             <p className="empty">{state ? "Run an escrow scenario to inspect on-chain funding, bound proof checks and refunds." : "Waiting for the local escrow log."}</p>}
         </div>
       </section>

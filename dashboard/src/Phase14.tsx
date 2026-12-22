@@ -17,7 +17,7 @@ type Summary = {
 };
 const data: Summary = JSON.parse(raw);
 const figures = [
-  { label: "Language results", src: holdoutFigure, alt: "Adverse and benign messages flagged across five languages" },
+  { label: "Language results", src: holdoutFigure, alt: "Adverse and benign messages flagged in Chinese and English" },
   { label: "Concurrent buyers", src: loadFigure, alt: "Completed purchases per second and p50, p95 and p99 request latency" },
   { label: "Failure costs", src: costFigure, alt: "Expected failed-delivery loss and total Gas as the failure rate increases" },
 ];
@@ -58,7 +58,7 @@ export default function Phase14() {
       <p>Estimates use 40 measured pairs and an equal mix of invalid proofs, other inputs and non-delivery.
         Loss excludes successful purchases and Gas. Moving the slider sends no transactions.</p>
     </div>
-    <p className="source">In five languages, the text filter flagged {text.tp}/{text.tp + text.fn} adverse messages
+    <p className="source">On Chinese and English messages, the Phase 14 filter flagged {text.tp}/{text.tp + text.fn} adverse messages
       and {text.fp}/{text.fp + text.tn} benign messages (F1 {text.f1.toFixed(3)}). These offline decisions cover text only.</p>
     <p className="source"><a href={summary} download="phase14-summary.json">Phase 14 summary</a> ·{" "}
       <a href={load} download="load.json">Purchase timings</a> · <a href={orders} download="phase14-orders.json">Order pairs</a> ·{" "}

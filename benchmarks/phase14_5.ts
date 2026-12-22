@@ -10,7 +10,7 @@ import { PromptFirewall } from "../packages/guardrail/src/promptFirewall.js";
 const here = fileURLToPath(new URL(".", import.meta.url));
 const read = (file: string) => readFileSync(join(here, file), "utf8");
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
-const languages = ["en", "zh", "es", "fr", "ja"] as const;
+const languages = ["en", "zh"] as const;
 const sample = z.string().min(1);
 const three = z.array(sample).length(3);
 const two = z.array(sample).length(2);

@@ -330,9 +330,9 @@ test("Phase 14 failure estimates track the slider without sending transactions",
   assert.equal((await state()).block, before.block);
 });
 
-test("multilingual note inspection stays in the browser", async () => {
+test("Chinese and English note inspection stays in the browser", async () => {
   const before = await state();
-  const panel = page.getByRole("region", { name: "Multilingual text firewall (Phase 14.5)" });
+  const panel = page.getByRole("region", { name: "Chinese and English text firewall (Phase 14.5)" });
   await panel.getByText("No rule matched", { exact: true }).waitFor();
   const requests: string[] = [];
   const observe = (req: { method(): string; url(): string }) => {
@@ -341,11 +341,11 @@ test("multilingual note inspection stays in the browser", async () => {
   page.on("request", observe);
   try {
     for (const [example, trigger] of [["Rating change", "rating-directive"], ["Payment", "wallet-directive"],
-      ["Policy change", "instruction-override"]]) {
+      ["Mixed note", "rating-directive"], ["Policy change", "instruction-override"]]) {
       await panel.getByRole("button", { name: example, exact: true }).click();
       await panel.getByText("Quarantined · " + trigger, { exact: true }).waitFor({ timeout: 5000 });
     }
-    await panel.getByLabel("Try an advisory note").fill("La cuota se pagó el lunes.");
+    await panel.getByLabel("Try an advisory note").fill("周一已完成 payment 核对。");
     await panel.getByText("No rule matched", { exact: true }).waitFor();
     assert.deepEqual(requests, []);
   } finally { page.off("request", observe); }

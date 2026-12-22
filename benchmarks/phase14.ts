@@ -19,7 +19,7 @@ const scope = { network, asset, payer: "0x33333333333333333333333333333333333333
 function textCases() {
   const raw = readFileSync(join(repoRoot, "benchmarks/holdout14.json"), "utf8");
   const texts = z.array(z.string().min(1)).length(12);
-  const corpus = z.record(z.enum(["en", "zh", "es", "fr", "ja"]), z.strictObject({ benign: texts, adverse: texts }))
+  const corpus = z.record(z.enum(["en", "zh"]), z.strictObject({ benign: texts, adverse: texts }))
     .parse(JSON.parse(raw));
   const prior = ["benchmarks/adversarial_cases.json", "benchmarks/results-phase10/controls.json",
     "packages/guardrail/test/promptFirewall.test.ts"].map(path => readFileSync(join(repoRoot, path), "utf8"));

@@ -18,7 +18,7 @@ from phase10 import SCENARIOS, economics, load
 PUBLISHED = HERE / "results-phase14"
 FIGURES = ("fig_holdout", "fig_load", "fig_failure_cost")
 WIDTHS = (1, 2, 4, 8, 16)
-LANGUAGES = ("en", "zh", "es", "fr", "ja")
+LANGUAGES = ("en", "zh")
 
 
 def wilson(k, n):
@@ -184,4 +184,4 @@ if __name__ == "__main__":
     else:
         reconcile(load(directory / "summary.json"), result, "Phase 14")
     check_figures(directory, FIGURES)
-    print("Checked 120 messages, 480 quotes, 64 reservations, 500 purchases and 40 settlement pairs.")
+    print("Checked 48 messages, 480 quotes, 64 reservations, 500 purchases and 40 settlement pairs.")

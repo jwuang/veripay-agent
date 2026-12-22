@@ -15,9 +15,10 @@ SOURCE = HERE.parent / "packages/guardrail/src"
 def paired(name, *, compare_current=False):
     corpus = HERE / f"{name}14_5.json"
     version = sha256(corpus.read_bytes()).hexdigest()
+    require(set(load(corpus)) == set(LANGUAGES), "unexpected languages")
     ids = {f"{lang}/{label}/{i}" for lang, groups in load(corpus).items()
            for label, texts in groups.items() for i in range(len(texts))}
-    require(len(ids) == (120 if name == "holdout" else 60), "incorrect corpus size")
+    require(len(ids) == len(LANGUAGES) * (24 if name == "holdout" else 12), "incorrect corpus size")
     prefix = "" if name == "holdout" else name + "-"
     variants = ("baseline", "current") if name == "review" else ("baseline", "initial", "current")
     summary = {}
@@ -48,7 +49,7 @@ def paired(name, *, compare_current=False):
 def check_live():
     packet = load(RESULTS / "live.json")
     rows = packet["rows"]
-    require(packet["chainId"] == 31337 and len(rows) == len({r["id"] for r in rows}) == 10,
+    require(packet["chainId"] == 31337 and len(rows) == len({r["id"] for r in rows}) == 2 * len(LANGUAGES),
             "missing live case")
     require(Counter((r["language"], r["adverse"]) for r in rows) ==
             Counter((lang, label) for lang in LANGUAGES for label in (False, True)), "unpaired live cases")
@@ -79,4 +80,4 @@ if __name__ == "__main__":
         reconcile(load(target), report, "Phase 14.5")
     for name in ("holdout", "dialogue", "review"):
         print(name, report[name]["current"]["total"])
-    print("Verified 240 paired text decisions and 10 paid Anvil cases")
+    print("Verified 96 paired text decisions and 4 paid Anvil cases")

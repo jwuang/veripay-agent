@@ -3,13 +3,13 @@ from plot_results import BLUE, INK, TEAL, heading, plt, render
 from matplotlib.ticker import PercentFormatter
 
 RUST = "#AD5024"
-LANGUAGES = {"en": "English", "zh": "Chinese", "es": "Spanish", "fr": "French", "ja": "Japanese"}
+LANGUAGES = {"en": "English", "zh": "Chinese"}
 
 
 def holdout(data):
     fig, axes = plt.subplots(1, 2, figsize=(11, 5.1), sharey=True)
     fig.subplots_adjust(left=.15, right=.94, top=.69, bottom=.17, wspace=.14)
-    heading(fig, "What the text filter catches",
+    heading(fig, "Phase 14 text checks in Chinese and English",
             "12 adverse and 12 benign messages per language. Bars show 95% Wilson intervals for this diagnostic set.")
     for ax, key, title, color in zip(axes, ("recall", "fpr"), ("Adverse messages flagged", "Benign messages flagged"),
                                      (TEAL, RUST)):
@@ -21,7 +21,7 @@ def holdout(data):
             ax.scatter(row[key], y, color=color, s=45, zorder=3)
             numerator = row["tp"] if key == "recall" else row["fp"]
             ax.text(1.04, y, f"{numerator}/12", va="center", ha="left", color=INK)
-        ax.set(ylim=(4.6, -.6), xlim=(-.03, 1.2), yticks=range(5), yticklabels=LANGUAGES.values(),
+        ax.set(ylim=(len(LANGUAGES) - .4, -.6), xlim=(-.03, 1.2), yticks=range(len(LANGUAGES)), yticklabels=LANGUAGES.values(),
                xticks=[0, .25, .5, .75, 1])
         ax.xaxis.set_major_formatter(PercentFormatter(1))
         ax.grid(axis="x", alpha=.2)

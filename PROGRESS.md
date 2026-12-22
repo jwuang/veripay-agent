@@ -1,6 +1,16 @@
 # VeriPay-Agent 阶段记录
 
-## Phase 14.5 — VERIFIED · 多语言指令过滤与实付验收
+## Phase 14.5 · 中文和英文
+
+2026-12-23 起只维护中文、英文及中英混合文本。仪表盘、实验输入、交付数据和文档均采用双语范围。通用结构、Unicode 和 Base64 检查仍对所有输入生效。此前的完整实验材料保存在 Git 提交 `f1e4cca`。以下两段历史记录中的数字对应当时的完整实验。
+
+- Phase 14 保留 48 条原始中英文判定，重新汇总文本统计。并发和经济实验的原始记录保持不变。
+- Phase 14.5 对 96 条原有中英文消息重新评分，结果与修改前的对应子集逐条一致。复核组异常命中 6/12，正常误报 0/12。该组用于回归对比，未新增盲测样本。[双语统计](benchmarks/results-phase14.5/summary.json)
+- 重新执行 4 笔本地 Anvil 购买，中英文各 1 条正常备注和 1 条评分指令。正常备注均接受，指令均在付款后隔离，重试未再次签名。[实付记录](benchmarks/results-phase14.5/live.json)
+
+2026-12-23T01:21:55+08:00，168 项 Vitest、21 项 Chromium 测试、6 项数据测试和 7 个工作区类型检查通过。原有 1,000 条边界样本及 80 条文本检查未发生变化。
+
+## 历史记录 · Phase 14.5 初版
 
 基线 `81475c4`。2026-12-23T01:09:29+08:00 完成集成提交 `a79ddbe`。[逐条判定](benchmarks/results-phase14.5) · [技术报告](docs/TECHNICAL_REPORT.md#phase-145-multilingual-firewall) · [中文学习指南](learning/phase-14.5-guide.md)
 
@@ -15,7 +25,7 @@ Verified 240 paired text decisions and 10 paid Anvil cases
 160 client decisions match
 ```
 
-## Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本
+## 历史记录 · Phase 14 初版
 
 基线 `c824adc`，阶段提交 `d30f851`（2026-12-22T22:52:32+08:00）。按个人项目安排跳过 Phase 13。[实测数据与图表](benchmarks/results-phase14) · [技术报告](docs/TECHNICAL_REPORT.md#phase-14-experiments) · [中文学习指南](learning/phase-14-guide.md)
 
@@ -168,8 +178,8 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 10 — VERIFIED · CPU 重复测量、决策消融与成对经济实验通过；GPU 因上游闭源许可服务端不可达已正式关闭延后
 - [x] Phase 11 — VERIFIED · 防火墙结构边界降误报、仪表盘托管集成与项目收口（2026-12-14）
 - [x] Phase 12 — VERIFIED · 托管订单异常恢复与到期退款（2026-12-19T19:03:10+08:00）
-- [x] Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本（2026-12-22）
-- [x] Phase 14.5 — VERIFIED · 多语言指令过滤与实付验收（2026-12-23）
+- [x] Phase 14 — VERIFIED · 中英文文本、并发购买与失败成本（2026-12-22）
+- [x] Phase 14.5 — VERIFIED · 中英文指令过滤与实付验收（2026-12-23）
 
 ## 既有实现
 

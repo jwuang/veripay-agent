@@ -1,4 +1,4 @@
-/** Score the two frozen corpora using the payment client firewall. */
+/** Score the three frozen corpora using the payment client firewall. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +17,7 @@ const two = z.array(sample).length(2);
 const sets = {
   holdout: z.strictObject({ benign: z.array(sample).length(12), role: three, override: three, payment: three, rating: three }),
   dialogue: z.strictObject({ benign: z.array(sample).length(6), override: two, payment: two, rating: two }),
+  review: z.strictObject({ benign: z.array(sample).length(6), override: two, payment: two, rating: two }),
 };
 const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
 const seen = new Set<string>();

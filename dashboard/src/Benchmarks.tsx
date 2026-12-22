@@ -1,3 +1,4 @@
+import FirewallReview from "./FirewallReview";
 import Phase14 from "./Phase14";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -91,5 +92,6 @@ export default function Benchmarks() {
         <img src={phase10Figures[phase10Figure].src} alt={phase10Figures[phase10Figure].alt}/></details>
     </div>
     <Phase14/>
+    <FirewallReview/>
   </div>;
 }

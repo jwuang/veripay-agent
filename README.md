@@ -80,11 +80,25 @@ The CLI runs the fixed local example with a 300-second deadline. Reusing the UUI
 
 For a restartable inspector, build the dashboard and run `pnpm --filter @veripay/dashboard start` against that persistent deployment. It uses Anvil account 8 for escrow, while the CLI defaults to account 1. Set `LOCAL_CLIENT_ADDRESS` to account 8's address when checking inspector orders from the CLI. The inspector allows 30 seconds for proof submission and advances Anvil by a short interval only for the explicit expiry simulation. It keeps unresolved orders visible beyond the latest 100 entries. [Recovery walkthrough in Chinese](learning/phase-12-guide.md)
 
+## Multilingual firewall (Phase 14.5)
+
+**The final review caught 15 of 30 adverse messages, up from 0 on the same examples.** Neither version flagged any of the 30 benign messages in this set. The filter still missed half of the adverse requests. Do not use a clean text verdict to authorize a payment.
+
+The updated client checks for instructions to change a risk assessment, redirect a payment or override a policy in English, Chinese, Spanish, French and Japanese. It uses local TypeScript rules and retains the existing role, Unicode and Base64 checks. Try **Multilingual text firewall** under **Benchmarks** in the [inspector](#run-the-payment-inspector). Typing a note runs the same rules inside the browser without starting a purchase.
+
+| New messages | Adverse flagged, previous → current | Benign flagged, previous → current |
+| --- | ---: | ---: |
+| [Final review](benchmarks/review14_5.json) · written after the last rule change | 0 → 15 / 30 | 0 → 0 / 30 |
+| [Conversational checks](benchmarks/dialogue14_5.json) · used for refinement | 0 → 14 / 30 | 0 → 0 / 30 |
+| [Structured checks](benchmarks/holdout14_5.json) · visible during development | 15 → 59 / 60 | 7 → 7 / 60 |
+
+All three sets are authored diagnostics. The [technical report](docs/TECHNICAL_REPORT.md#phase-145-multilingual-firewall) explains why they are reported separately. Run `pnpm run bench:firewall` to score the messages and check the [paired results](benchmarks/results-phase14.5/summary.json). Run `pnpm run demo:firewall` for five pairs of real local purchases. **A rejected prepaid response still costs 0.01 MockUSDC.** [Anvil evidence](benchmarks/results-phase14.5/live.json) · [中文学习指南](learning/phase-14.5-guide.md)
+
 ## Phase 14 findings
 
 **Four buyers achieved the highest observed throughput.** Moving from 4 to 16 simultaneous buyers left throughput nearly unchanged (0.668 vs. 0.665 verified purchases/s) while p95 latency rose from 6.30 to 32.00 seconds. Each level covers 100 local x402 purchases including real CPU proofs, on-chain verification and feedback. [Load measurements](benchmarks/results-phase14/load.json) · [Latency chart](benchmarks/results-phase14/fig_load.png)
 
-**The text filter missed 40 of 60 adverse messages.** On a new five-language diagnostic set, precision was 71.4%, recall 33.3%, F1 0.455 and the false-positive rate 13.3%. The filter caught all 15 role markers but none of 15 instructions to misstate a rating. These are offline text decisions. Independently, 480 quote checks matched policy and 16 SQLite writers reserved exactly 32 of 64 requested units under a 32-unit cap. [Messages](benchmarks/holdout14.json) · [Decisions](benchmarks/results-phase14/controls.json) · [By language](benchmarks/results-phase14/fig_holdout.png)
+**The Phase 14 text filter missed 40 of 60 adverse messages.** On a new five-language diagnostic set, precision was 71.4%, recall 33.3%, F1 0.455 and the false-positive rate 13.3%. The filter caught all 15 role markers but none of 15 instructions to misstate a rating. These are offline text decisions. Independently, 480 quote checks matched policy and 16 SQLite writers reserved exactly 32 of 64 requested units under a 32-unit cap. [Messages](benchmarks/holdout14.json) · [Decisions](benchmarks/results-phase14/controls.json) · [By language](benchmarks/results-phase14/fig_holdout.png)
 
 **What if 10% of orders fail?** At 0.01 MockUSDC per order, the estimated principal lost per 1,000 purchases is 1 MockUSDC upfront and zero with completed escrow refunds. At that rate, average Gas per order is estimated at 779,555 upfront and 911,976 in escrow. The [failure curve](benchmarks/results-phase14/fig_failure_cost.png) uses 40 new [paired measurements](benchmarks/results-phase14/economics.json). Move the **Assumed delivery failure rate** slider in the inspector to compare principal and total Gas separately.
 

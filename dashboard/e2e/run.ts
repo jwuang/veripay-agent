@@ -330,6 +330,31 @@ test("Phase 14 failure estimates track the slider without sending transactions",
   assert.equal((await state()).block, before.block);
 });
 
+test("multilingual note inspection stays in the browser", async () => {
+  const before = await state();
+  const panel = page.getByRole("region", { name: "Multilingual text firewall (Phase 14.5)" });
+  await panel.getByText("No rule matched", { exact: true }).waitFor();
+  const requests: string[] = [];
+  const observe = (req: { method(): string; url(): string }) => {
+    if (req.method() !== "GET" || req.url() !== inspector.url + "/api/state") requests.push(req.url());
+  };
+  page.on("request", observe);
+  try {
+    for (const [example, trigger] of [["Rating change", "rating-directive"], ["Payment", "wallet-directive"],
+      ["Policy change", "instruction-override"]]) {
+      await panel.getByRole("button", { name: example, exact: true }).click();
+      await panel.getByText("Quarantined · " + trigger, { exact: true }).waitFor({ timeout: 5000 });
+    }
+    await panel.getByLabel("Try an advisory note").fill("La cuota se pagó el lunes.");
+    await panel.getByText("No rule matched", { exact: true }).waitFor();
+    assert.deepEqual(requests, []);
+  } finally { page.off("request", observe); }
+  assert.equal((await state()).block, before.block);
+  const href = await panel.getByRole("link").getAttribute("href");
+  const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
+  assert.deepEqual(bytes, await readFile(resolve(repoRoot, "benchmarks/results-phase14.5/summary.json")));
+});
+
 test("published charts and downloads match the evidence on desktop and mobile", async () => {
   await page.getByRole("combobox").selectOption("receipt_gas");
   assert(await page.locator(".chart .recharts-surface").count() > 0);
@@ -368,6 +393,8 @@ test("published charts and downloads match the evidence on desktop and mobile", 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    assert(await page.getByRole("table", { name: "Firewall comparison" })
+      .evaluate(table => table.scrollWidth <= table.parentElement!.clientWidth));
     const dir = process.env.DASHBOARD_SCREENSHOTS;
     if (dir) { await mkdir(dir, { recursive: true }); await page.screenshot({ path: resolve(dir, width + ".png"), fullPage: true }); }
   }

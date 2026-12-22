@@ -103,8 +103,8 @@ def zkml_json(url, route):
 
 
 def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, device="cpu", zkml_python=None,
-        zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False, load_test=False):
-    if (economics or load_test) and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
+        zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False, load_test=False, firewall=False):
+    if (economics or load_test or firewall) and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
         raise ValueError("This benchmark requires the bundled local CPU prover")
     use_escrow = escrow or economics or dashboard or dashboard_test
     env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if use_escrow else "false",
@@ -173,6 +173,8 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
             if report := env.get("DASHBOARD_JUNIT"):
                 client.extend(["--test-reporter=junit", "--test-reporter-destination=" + str(Path(report).resolve())])
             client.append("e2e/run.ts")
+        elif firewall:
+            client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "live_firewall.ts"]
         elif load_test:
             env.update(PROVER_PID=str(prover.pid), CLK_TCK=str(os.sysconf("SC_CLK_TCK")))
             client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "run_load.ts"]
@@ -198,7 +200,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(143))
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
-    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow", "--economics", "--load-test"):
+    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow", "--economics", "--load-test", "--firewall"):
         mode.add_argument(option, action="store_true")
     parser.add_argument("--device", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--zkml-python", type=Path)

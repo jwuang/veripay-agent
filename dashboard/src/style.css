@@ -144,3 +144,17 @@ select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color:
 .failure-outcomes strong { font-size: 22px; color: #34568a; font-variant-numeric: tabular-nums }
 .failure-outcomes > div + div strong { color: var(--teal) }
 .failure-model p { margin: 14px 0 0; font-size: 14px; color: var(--quiet) }
+
+.firewall-lab { background: #f4f7fa; border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin: 18px 0 12px }
+.firewall-lab label { font-weight: 600; font-size: 19px }
+.firewall-lab p { margin: 3px 0 12px; font-size: 15px; color: var(--quiet) }
+.firewall-lab button { cursor: pointer; color: var(--ink); border: 1px solid #b6c9d5; border-radius: 4px; padding: 5px 10px; font-size: 15px; background: white; margin: 0 6px 6px 0 }
+.firewall-lab button:hover { color: #12535a; background: #e6f3f1; border-color: var(--teal) }
+.firewall-lab textarea { width: 100%; display: block; margin: 6px 0 10px; padding: 10px; border: 1px solid #a5bac8; border-radius: 4px; resize: vertical; font: inherit; color: var(--ink) }
+.firewall-lab output { color: var(--teal); font-weight: 600; overflow-wrap: anywhere }
+.firewall-lab output.flagged { color: #89334e }
+@media (max-width: 650px) {
+  .firewall-table { table-layout: fixed; font-size: 14px }
+  .firewall-table th,.firewall-table td { white-space: normal; overflow-wrap: anywhere; padding: 9px 6px }
+  .firewall-table th:first-child { width: 40% }
+}

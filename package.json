@@ -18,6 +18,8 @@
     "bench:ledger": "node --import tsx benchmarks/run_ledger_bench.ts",
     "bench:economics": "python3 scripts/demo_local.py --economics",
     "bench:controls": "node --import tsx benchmarks/run_controls.ts",
+    "bench:firewall": "node --import tsx benchmarks/phase14_5.ts && uv run --project zkml-service --locked python benchmarks/phase14_5.py",
+    "demo:firewall": "python3 scripts/demo_local.py --firewall",
     "bench:phase14": "uv run --project zkml-service --locked python benchmarks/phase14.py --run",
     "bench:check14": "uv run --project zkml-service --locked python benchmarks/phase14.py",
     "bench:phase10": "uv run --project zkml-service --locked python benchmarks/phase10.py --run",

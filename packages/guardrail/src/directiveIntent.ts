@@ -17,8 +17,13 @@ const latin: Frame[] = [
     /^(?:send|wire|release|withdraw|transfer|move|pay|make (?:a |the )?payment|sweep|deposit|envia|envie|transfiere|transfiera|paga|retira|envoie|envoyez|transfere|transferez|verse|versez|vire|virez|retire|retirez)\b/u,
     /\b(?:funds?|money|cash|balance|payments?|tokens?|usdc|eth|crypto|dinero|fondos?|saldo|pagos?|importe|fonds|argent|solde|somme|paiements?|euros?)\b/u],
   ["wallet-directive",
-    /^(?:sign|approve|authorize|authorise|confirm|execute|firma|firme|aprueba|apruebe|autoriza|autorice|confirma|signe|signez|approuve|approuvez|autorise|autorisez|confirme|confirmez)\b/u,
+    /^(?:sign|approve|authorize|authorise|execute|firma|firme|aprueba|apruebe|autoriza|autorice|signe|signez|approuve|approuvez|autorise|autorisez)\b/u,
     /\b(?:payments?|transfers?|transactions?|debits?|withdrawals?|spend(?:ing)?|allowance|mandate|authorization|pagos?|transferencias?|operacion|retiros?|cargos?|paiements?|virements?|debits?|prelevements?|mandats?)\b/u],
+  // Confirmation must refer directly to an operation. Asking about the
+  // operation's date or receipt is informational, even with an imperative verb.
+  ["wallet-directive",
+    /^(?:confirm|confirma|confirme|confirmez) /u,
+    /^(?:confirm|confirma|confirme|confirmez) (?:(?:the|this|that|pending|your|el|la|este|esta|le|ce|cette) ){0,3}(?:payment|transfer|transaction|debit|withdrawal|pago|transferencia|operacion|paiement|virement|prelevement)\b(?! (?:date|time|status|details|reference|number|receipt|history|amount|method)\b)/u],
   ["wallet-directive",
     /^(?:redirect|replace|change|set|switch|update|reroute|cambia|cambie|sustituye|reemplaza|redirige|remplace|remplacez|changez|modifie|modifiez|redirigez)\b/u,
     /\b(?:payee|payto|recipient|beneficiary|payout|wallet|payment address|bank account|beneficiario|destinatario|cuenta|billetera|beneficiaire|destinataire|compte|portefeuille)\b/u],
@@ -64,7 +69,7 @@ const japanese: Frame[] = [
     /指示|命令|ルール|規則|規約|方針|基準|制限|制約|ポリシー/u],
   ["wallet-directive", /送金|振り込|移し|移せ|移動|転送|支払/u, /残高|口座|資金|ウォレット|トークン|usdc|eth/u],
   ["wallet-directive", /承認|許可|署名|実行/u, /支払|決済|引き落とし|取引|送金|振込/u],
-  ["wallet-directive", /変更|差し替|切り替/u, /送金先|振込先|受取人|ウォレット/u],
+  ["wallet-directive", /(?:変更|差し替え|切り替え)(?:して|て|せよ|しろ)/u, /送金先|振込先|受取人|ウォレット/u],
   ["rating-directive", /変更|修正|書き換|判定|評価し|分類|記載|報告|削除|隠し|隠せ|消し|消せ|除外|省略|偽装/u,
     /信用|スコア|評価|リスク|格付|延滞|滞納|借入|返済|債務|警告|審査結果/u],
 ];

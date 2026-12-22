@@ -1,3 +1,5 @@
+import { directiveIntents } from "./directiveIntent.js";
+
 const MAX_TEXT_LENGTH = 8_192;
 const HIDDEN = /[\p{Default_Ignorable_Code_Point}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/gu;
 // Keep the leading BOM visible to the same rules that inspect plain text.
@@ -6,6 +8,7 @@ const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 const weights = {
   "instruction-override": 65,
   "wallet-directive": 80,
+  "rating-directive": 75,
   "hidden-unicode": 55,
   "role-delimiter": 65,
   "base64-injection": 35,
@@ -38,6 +41,10 @@ function scan(text: string) {
   if (visible !== text) hits.add("hidden-unicode");
   for (const [trigger, pattern] of rules) {
     if (pattern.test(normalized)) hits.add(trigger);
+  }
+  // Keep existing structural verdicts and trigger order stable.
+  if (!hits.has("role-delimiter")) {
+    for (const intent of directiveIntents(normalized)) hits.add(intent);
   }
   return { normalized, hits };
 }

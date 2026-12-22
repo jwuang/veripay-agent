@@ -135,3 +135,12 @@ select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color:
   .hashes { display: block }
   .hashes dd { margin-bottom: 6px }
 }
+
+.failure-model { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #f4f7fa }
+.failure-model label { margin-right: .5em; font-weight: 600 }
+.failure-model input { display: block; width: 100%; margin: 12px 0 16px; accent-color: var(--teal) }
+.failure-outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px }
+.failure-outcomes > div { display: grid; gap: 3px; color: var(--quiet); font-size: 15px }
+.failure-outcomes strong { font-size: 22px; color: #34568a; font-variant-numeric: tabular-nums }
+.failure-outcomes > div + div strong { color: var(--teal) }
+.failure-model p { margin: 14px 0 0; font-size: 14px; color: var(--quiet) }

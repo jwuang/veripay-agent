@@ -69,11 +69,11 @@ def ready(proc, probe):
 
 
 @contextmanager
-def local_anvil(work, env, chain_id=31337):
+def local_anvil(work, env, chain_id=31337, accounts=10):
     port = local_port()
     url = f"http://127.0.0.1:{port}"
     with service(["anvil", "--host", "127.0.0.1", "--port", str(port), "--chain-id", str(chain_id),
-                  "--silent"], ROOT, env, work / "anvil.log") as node:
+                  "--accounts", str(accounts), "--silent"], ROOT, env, work / "anvil.log") as node:
         ready(node, lambda: rpc(url, "web3_clientVersion").lower().startswith("anvil/"))
         if int(rpc(url, "eth_chainId"), 16) != chain_id or int(rpc(url, "eth_blockNumber"), 16) != 0:
             raise RuntimeError("Expected a fresh local Anvil chain")
@@ -103,9 +103,9 @@ def zkml_json(url, route):
 
 
 def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, device="cpu", zkml_python=None,
-        zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False):
-    if economics and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
-        raise ValueError("The economics experiment requires the bundled local CPU prover")
+        zkml_url=None, cuda_trace_dir=None, security_out=None, economics=False, load_test=False):
+    if (economics or load_test) and (device != "cpu" or zkml_url or zkml_python or cuda_trace_dir):
+        raise ValueError("This benchmark requires the bundled local CPU prover")
     use_escrow = escrow or economics or dashboard or dashboard_test
     env = dict(os.environ, NETWORK_MODE="local", VERIPAY_ESCROW="true" if use_escrow else "false",
                PATH=str(ROOT / ".tools/foundry") + os.pathsep + os.environ["PATH"])
@@ -133,7 +133,7 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
             shutil.copytree(ROOT / "contracts" / name, contracts / name)
         shutil.copyfile(ROOT / "contracts/foundry.toml", contracts / "foundry.toml")
         (contracts / "lib").symlink_to(ROOT / "contracts/lib", target_is_directory=True)
-        url = stack.enter_context(local_anvil(work, env))
+        url = stack.enter_context(local_anvil(work, env, accounts=70 if load_test else 10))
         deployer = rpc(url, "eth_accounts")[0]
         subprocess.run(["forge", "script", "script/DeployLocal.s.sol:DeployLocal", "--rpc-url", url, "--chain", "31337",
                         "--sender", deployer, "--unlocked", "--broadcast"], cwd=contracts, env=env, check=True)
@@ -152,6 +152,12 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
             if device == "gpu":
                 prover_env = gpu_prover_env(python, prover_env, cuda_trace_dir)
             cmd = [str(python), "-m"] if zkml_python or device == "gpu" else uv
+            if load_test:
+                # Sample the server process itself, excluding the uv launcher.
+                executable = subprocess.check_output([*uv, "python", "-c", "import sys; print(sys.executable)"],
+                                                     cwd=ZKML, env=env, text=True).strip()
+                cmd = [executable, "-m"]
+                prover_env["RAYON_NUM_THREADS"] = "4"
             prover = stack.enter_context(service([*cmd, "uvicorn", "--app-dir", "src", "app:app", "--host",
                                                   "127.0.0.1", "--port", str(zk_port)], ZKML, prover_env,
                                                  work / "zkml.log"))
@@ -167,6 +173,9 @@ def run(benchmark=False, dashboard=False, dashboard_test=False, escrow=False, de
             if report := env.get("DASHBOARD_JUNIT"):
                 client.extend(["--test-reporter=junit", "--test-reporter-destination=" + str(Path(report).resolve())])
             client.append("e2e/run.ts")
+        elif load_test:
+            env.update(PROVER_PID=str(prover.pid), CLK_TCK=str(os.sysconf("SC_CLK_TCK")))
+            client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "run_load.ts"]
         elif economics:
             client = ["@veripay/benchmarks", "exec", "node", "--import", "tsx", "run_economics.ts"]
         elif escrow:
@@ -189,7 +198,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: exit(143))
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
-    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow", "--economics"):
+    for option in ("--benchmark", "--dashboard", "--dashboard-test", "--escrow", "--economics", "--load-test"):
         mode.add_argument(option, action="store_true")
     parser.add_argument("--device", choices=("cpu", "gpu"), default="cpu")
     parser.add_argument("--zkml-python", type=Path)

@@ -1,0 +1,3799 @@
+{
+  "generatedAt": "2026-12-21T18:24:37.789Z",
+  "chainId": 31337,
+  "device": "CPU",
+  "amount": "10000",
+  "repeats": 10,
+  "rows": [
+    {
+      "repeat": 0,
+      "scenario": "valid",
+      "requestId": "e36eb34d-eb2e-4e46-bbbc-7c4d410d6099",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x1c3c364aaf45fa3a02c72e3de3f83f0d8722640f1ff63a0590937afb29748f3b",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1264.031870989129,
+        "requestHash": "0x604a1d0fe9d2f61d063af03977ac58b685b49345ec049c4826142d37a7778274",
+        "validationTx": "0x8e11603ee6ceec6fd8a4864d11583236a268a34418b03010a187d32ee941b1f8",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636478,
+        "feedbackGas": 101787,
+        "feedbackTx": "0xec36a0444029bd52a01e01e3f5118cde724a26629f129824abd2a1663302209a"
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "valid",
+      "requestId": "e36eb34d-eb2e-4e46-bbbc-7c4d410d6099",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x75dc0eacc97a3487cca5eee465cb0af37b2f51b1c97bb5241969069d46559188",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xe315dde54e7fa41ffa92c07baf22d6eb97132b855087ce1d03dd4229f839eb04",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693809,
+        "verifierGas": 480270,
+        "resolution": "0x14f46e758a5e677a04aa8ff49120d869054b048898b52f330ebc947903d2fc2c",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "mutated",
+      "requestId": "f9d2b05c-973e-4725-87a2-4d599067ed22",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x057f9553c789749775356610d73e4257d773bf2e29b276c6f70bf17056d9d3e0",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1198.417795007117,
+        "requestHash": "0xf5f2008e18d86b24bd9947c11b02cae93b583835e2acc6b07798b04753fb9595",
+        "validationTx": "0xd348efdd19f9204a11b20d0191cfa7bad4096829966dbac8a72d101239569eed",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176209,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x28d4d3f93e9b41f02612038affc93e01ade27188c130cbe56e5da03e67d17ea1"
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "mutated",
+      "requestId": "f9d2b05c-973e-4725-87a2-4d599067ed22",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x404bd74defae0ad08f31f4ea42465d13395e6567ea4b3e446deecebd316c44a2",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xd959327beb53fea8cf6787c1afe4d2028dde253ae72f07c434f33f21251e5aa6",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216586,
+        "verifierGas": 20110,
+        "resolution": "0xdc28bca92bca2ac2cb9303dae01c12cc0c538a867f3c2e388b575792d31e56ca",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "unrelated",
+      "requestId": "1921d36d-5b7c-4ceb-b548-e64280f49e94",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xd82934e680c9c7e612630783052a1eea730d3fbc708bef91cf14f8a5155effd7",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1226.0097740218043,
+        "requestHash": "0x624554c2e321763e0ad3b38ded48c96f4bab9557ab85de17e1ab6e530f6aa460",
+        "validationTx": "0x7a0e6a51c79dffde56ba0ec5172e2f1d5b58d7c4029459aa5f25d683cf017b01",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636898,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xde6213cb6d4e14df53fbcc381a437c594af29495be482d05f15ff54d7b7d5153"
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "unrelated",
+      "requestId": "1921d36d-5b7c-4ceb-b548-e64280f49e94",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x46233275e49339d34ed265568accdada07d74c998ddea869d44f74574e3caf49",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xe74f8c10d568b8386862b14a27903cbe06162ff84b867fe447779d8dce3d5378",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 151230,
+        "verifierGas": 0,
+        "resolution": "0xd81e43a0fbbc9d82bba24aa4d8378d607dbd6a7c5ff5e1fa161cbf4647aac31f",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "timeout",
+      "requestId": "7f19af36-cb37-43a1-89a5-a55e7f07b791",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x358b9f41e5ced24fd361b2ef151efece6da320f997ed098cfde10a54e5794761",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 0,
+      "scenario": "timeout",
+      "requestId": "7f19af36-cb37-43a1-89a5-a55e7f07b791",
+      "features": [
+        0.00390625,
+        0.0703125,
+        0.13671875,
+        0.203125,
+        0.26953125,
+        0.3359375,
+        0.40234375,
+        0.46875,
+        0.53515625,
+        0.6015625,
+        0.66796875,
+        0.734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0x7588fff1d94207b08027b6e55644cf1f33f3ccb859bbdff725dcf44ff2dfb2bb",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x66866b689d87fa161cff7f83b28292e0d4ff73d6259271d4cbca3a4648fcae68",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227316,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x23ae9a534af0acc19eadab31a1300bcaf1168eda5f5b067c2b23330f14a856c3",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "valid",
+      "requestId": "8eba9aae-0eb9-4777-bf7b-f91eb9886604",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x3fe19ce171ef07f6596b07d9557a1b8053205c8647a0bd76938352ff335cd308",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x9ea15bfeab40f2e2ef24d0ce0ca3ada42c95474bee417927081077b94aa6acdc",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 693869,
+        "verifierGas": 480270,
+        "resolution": "0xb95c4fa28a37a1052cd1b5e4e58166b02ca5459499604614206505995e5ec7cd",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "valid",
+      "requestId": "8eba9aae-0eb9-4777-bf7b-f91eb9886604",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x9233874ed50b402c35f15110dbd2e1fec03c47fb5ec53f151b111e77b9198901",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1409.3149960390292,
+        "requestHash": "0xff70b8a62e498249d84e3c22d9928a434a18276c4ebbc87258f7ce770cbee62f",
+        "validationTx": "0xca9873141419b42747436561ce1f43e4566251aaabde6eff820cd1924bbb9724",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636454,
+        "feedbackGas": 101787,
+        "feedbackTx": "0xd4f76a6c87869f27a07c6afe5b881d5f8966cf4a56b628de98a3634330e843b2"
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "mutated",
+      "requestId": "ec31bbd5-5f16-4749-892a-fe171308a8ee",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x85e7f72a9afd0e91f3ba92f22972ac7a3ae1e94869c5ab5715e4658789d102e2",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xb7a59a09d03055cc9f130ae8b513233ece91962e122839bef121ccbc9637d6d3",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216682,
+        "verifierGas": 20110,
+        "resolution": "0x5ef77b808f22910852d26901bee39cd076eb3ca58dfab22319516c33fbbd7949",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "mutated",
+      "requestId": "ec31bbd5-5f16-4749-892a-fe171308a8ee",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xc40c752657ae15b7c3f1177cb4a9aee13ed79b3f02e2813de1eb77fca660c03c",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1312.7744339872152,
+        "requestHash": "0xd201d789d8b7c8b2775f4e7fca24e192e90b5067c0e580909c4af60b1e545ba1",
+        "validationTx": "0xf22e3961226ac96cab453499b03c2bccd8de700ee001b2496f26eaf73ff46008",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176281,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x9c793c9a213ffffc8084a9cb5c73b4174e40470283b6e10a66c93b02e6cec10d"
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "unrelated",
+      "requestId": "caa4aace-3969-495b-b11e-ed57139d17b4",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x8908f4143d38060eb8a4f62b5e7afc18f6661b0ab414aa9d2985a45e47155fe5",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x88c0f9119679af7e43b97854660f2ab614aabb65e3ff88772f5efcd52d6c2af8",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150270,
+        "verifierGas": 0,
+        "resolution": "0xffce50b4dba8d17827e2e0c7f4d50051396ed8aa89411c6ace1c3105d180e2ff",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "unrelated",
+      "requestId": "caa4aace-3969-495b-b11e-ed57139d17b4",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xee52590359bea58756ba518bddfbc872061bfa10ada4c8ea069da692e2d3b16c",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1539.0554640325718,
+        "requestHash": "0x5ae57f2dfd4de8a2cb00a28384fe2be9e99c9200d6c8eb6822f004ff9cb98d25",
+        "validationTx": "0x30b2b175e78e49c8cb15876246334769142111a414e81811ad3c5b3df7942d3e",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636454,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x128dbe816e180cdea5633fa4a49c2049fb682c7ae5325be4671e5dd96d287f04"
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "timeout",
+      "requestId": "6bcc2193-9ab6-4d14-9e27-74246f329553",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0x754c86125893e092e5651932620e4a6f309b8075e9cb0ba5f10513f3e3f5cd89",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xb1a4f7e2045cca6a9aeef469f86188fc4b0751956d954ccbb59702b480ed3c41",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0xe5dc9e7dbdc94453ffee55ecd9754c9e73e583eeb4cf87ffdb92f555af09ab11",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 1,
+      "scenario": "timeout",
+      "requestId": "6bcc2193-9ab6-4d14-9e27-74246f329553",
+      "features": [
+        0.1171875,
+        0.18359375,
+        0.25,
+        0.31640625,
+        0.3828125,
+        0.44921875,
+        0.515625,
+        0.58203125,
+        0.6484375,
+        0.71484375,
+        0.78125,
+        0.84765625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x76a0b98710ee2aa8ba0a5346f4f61d9c18cca1a493ec01786dc11d29a6d26f4f",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "valid",
+      "requestId": "fa6dbfff-1884-456d-9db4-8e2b5e4107e2",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x69b9165c368b6229246d4dcd0a534fb8e0873a3897fa68e4709cc85e296f4eef",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1426.1959369760007,
+        "requestHash": "0x8a4d2f79abda194028d5347e4ad10bb1144d72b885bf243d60dd65cdef22f26e",
+        "validationTx": "0xac39b05345ff60a09968d2f3995fcaceb1b325daaf57ee2246ead218ded8a78f",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636526,
+        "feedbackGas": 101787,
+        "feedbackTx": "0xd4ad1a174dd74be7d2a6af97442ac38bf8e1e94525e9d72a04291ef133a4d23b"
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "valid",
+      "requestId": "fa6dbfff-1884-456d-9db4-8e2b5e4107e2",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0xcc88376ac0eef537366da20fafffd5bd0097f1245923d70270e8d80675153865",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x50394e02c5b90481a3b13265fc3fb43095913965c528c5040c53ddf8bc53ec44",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 693761,
+        "verifierGas": 480270,
+        "resolution": "0xfbb808004ced82040b82d51db02ced729c030e8e6c3970e0378aad1447f373f1",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "mutated",
+      "requestId": "2d7b5b14-d669-4a0c-8ebb-469279e4b930",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x81068984b7a420433977d2d403a5744c6875737289ceee6a72bafd6dbfc19149",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1354.9109419691376,
+        "requestHash": "0x95f0bcc341e26d3c96cc9bc16e12dc8607828393e133fcdd5e0110871cc84785",
+        "validationTx": "0x146b2f83c222dd5b8337d02c9f4141025c61ced6e858e3abe3d2db10c442f7c6",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176233,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xc984021f6bbe8c4f28545008232d01f9fc1ab555951ede57f45b954fb25c4e55"
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "mutated",
+      "requestId": "2d7b5b14-d669-4a0c-8ebb-469279e4b930",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x12093da257e22bc788a2b09ea05e161410ff4c9127b62b6f73f5059bf51a19c8",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xe591f05641fde2e70556ef297314f463b8c60be5d1ab6cb178c2a52653ea75bf",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 216526,
+        "verifierGas": 20110,
+        "resolution": "0x0dcc9465ddceb9b2640903c5d11c657943bdba1009522cd0192b4e9fe3fc1180",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "unrelated",
+      "requestId": "b2b09ba6-c0be-4045-b9e7-510af211f525",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x8f83440b084eebbeaa604659629ac0aafa9d6a3bcbbecd701e85c52b3099693a",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1320.8222139510326,
+        "requestHash": "0x33c8335160ead5b5bd06f7e9dd6b2b3d372a821c5647fb80997fcd1712f8372e",
+        "validationTx": "0xb5d862559c6128cb54d82c85003b32cd7fe355bc52f78f197c9f2e471c21d4fd",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636514,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xb7d4131f75cc2b6806ad64d6f68b2ae113ca7bd0e8eefd125f317ce230db6b0b"
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "unrelated",
+      "requestId": "b2b09ba6-c0be-4045-b9e7-510af211f525",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x8a605b47188bdd428405e351535ebe439e3d09a1e439932eb9313ab502cd577a",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x5796ab39ee80b7c05c16f96a7afc9b29aea33361d37a8bf415a05ba9c3378d62",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 150330,
+        "verifierGas": 0,
+        "resolution": "0x547a4ee2e3a84234a86b80393df7b583ed36dc244cb9926391bf1b5c3beaf5b7",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "timeout",
+      "requestId": "0c405794-5913-4889-ba95-fee4ac6d9807",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0xcdf297607a894960ff3dfe562e8686beefa1328a39611fdff68520132ab297f5",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526
+      }
+    },
+    {
+      "repeat": 2,
+      "scenario": "timeout",
+      "requestId": "0c405794-5913-4889-ba95-fee4ac6d9807",
+      "features": [
+        0.23046875,
+        0.296875,
+        0.36328125,
+        0.4296875,
+        0.49609375,
+        0.5625,
+        0.62890625,
+        0.6953125,
+        0.76171875,
+        0.828125,
+        0.89453125,
+        0.9609375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0xaf72e6bb8b1be2dcff57080658d28bfa7361b444beae4e9a5d1effa138a3b791",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x148b75ee9aa23b11aeebf041d6d1cc2b129f33c3ada16719889ac11ad2be9a15",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x885ce0c748d74ed3634b115f776d97d2ee77b11863c6e462910092d58979845e",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "valid",
+      "requestId": "a5771684-7f6a-4723-845d-0f8df751b78f",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x1828277ec1cc6f38f5cb870f7b848660ac5ad5da198ac2740603f4ddd76a51dc",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x4b34172759b509b02863af6068fd19ceeb87db8db7b65dc13f167b6387b39af0",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 693821,
+        "verifierGas": 480270,
+        "resolution": "0xd6b25e6c53451a9d05e05b38aa5d85a690757a1af86605fcb5ff282d7a20bafe",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "valid",
+      "requestId": "a5771684-7f6a-4723-845d-0f8df751b78f",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x97bb3c8d81560fa8e5dfa3a1a9e3def8e6c93405d13b43f82445b20779160ea6",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": true,
+        "reportedProveMs": 1316.3068820140325,
+        "requestHash": "0x1934afc6b7846b4c6dec86fb0bfe7f3673592c6b8ae4796a344dcd06ce7dfc4a",
+        "validationTx": "0x5a69e9bf31deecd7eebc56278d27fd9fd9bc89d9e3a20435611e23c1107fff96",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636526,
+        "feedbackGas": 101787,
+        "feedbackTx": "0x8dc88aab4b7b861be439b3a3c1f0a3904a8fcf53c23bc0b80a8d7a41de33d132"
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "mutated",
+      "requestId": "482002b2-bfcd-429f-85e5-02cbaac5cd57",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x87ee52ee3158fee8770903d513eb9dfa1a0d6f5bf1e4e20e83a95b2eda0fb224",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x96c24a03094e53294fd158c365f2e41bbae7147d663264a415b025a070a32630",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216682,
+        "verifierGas": 20110,
+        "resolution": "0x8471c2380dbb15b03a6d60c01f1698d3714784216a1980b97fb4089543b2e9ce",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "mutated",
+      "requestId": "482002b2-bfcd-429f-85e5-02cbaac5cd57",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xb69cb04e8653478f06d0e9f0aa87c55e486bfa4bba1530ac8ec8b62fe9bf9202",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1291.213070973754,
+        "requestHash": "0xda0f4cd3667c2fc68de6c75a4b96046810d18535b9261ffa641cf13e8db07c43",
+        "validationTx": "0x6ff8036281aa9a1ecc5f8f72524eba3d8c52e889ceb92fe902757f40b6a55ebb",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176161,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x38714b4e23431d31df7417fc154e25dab0f3fc921ee902ae0dec00ae7b62bcbb"
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "unrelated",
+      "requestId": "25624ca2-7206-40bd-86ff-290a536435b4",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0xefa9a4f5f9cb41feafca71d41d0fda1fcd0465f07e3e10a574d55ac725ba606c",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x387e7734dc9b0e6dde2fba39609da0ef1b51d8e2b1cd42d0491dad9bf0bab50d",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 150270,
+        "verifierGas": 0,
+        "resolution": "0x849624f7492cb0f2a0004cb5c0c99f1959da671966474196744faed746aa0ee2",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "unrelated",
+      "requestId": "25624ca2-7206-40bd-86ff-290a536435b4",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x50d3e548c40d3d57d41d62bac39ec20d7d1511d115ef9cc0b2b8897216c1c1d1",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1255.2973040146753,
+        "requestHash": "0x31e34fdda64f818ca23e9a71be4611a9f3cd2582cef22572ae39ec55d0c64011",
+        "validationTx": "0x4b74b8e1ec60a096f92c5153c57cd9435393ee5e6b4d9698dfc7eed9b40170ef",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636526,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x8b4c588dbef91a811b60e77b554a287aca7b03475157f14afbe5f53aca57376a"
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "timeout",
+      "requestId": "7b06ce27-c37e-48c7-bb16-58dc07587acf",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0xa1217ae00678d7bce120eff359484b9c944c40bb681d3bd5b1c43dda4080c05f",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xd1767a91db47edcb771490409a7827aea6fc684509f5e1ca5f35c3e8eb26dea5",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x27ff969b6e6c8ae3b8d18384644f255f0e8d8481c0f07dd7517a8bcb27c2e906",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "scenario": "timeout",
+      "requestId": "7b06ce27-c37e-48c7-bb16-58dc07587acf",
+      "features": [
+        0.34375,
+        0.41015625,
+        0.4765625,
+        0.54296875,
+        0.609375,
+        0.67578125,
+        0.7421875,
+        0.80859375,
+        0.875,
+        0.94140625,
+        0.0078125,
+        0.07421875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0xe635e82fb6692e620dd35a162c636e51d3c091dc1aa1691456cb3086955a9378",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "valid",
+      "requestId": "78d9262c-1899-4d4b-917a-bd9683d4e48d",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0xf06e22bc103869b3709a973cdcb77a404db35d6f2b610feea879024c36de6991",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1255.5399059783667,
+        "requestHash": "0x5550613d3879e71393a8ea02d89ddecfd90d657ae674248e1badebcd26a21d71",
+        "validationTx": "0x0012fd55164db47f674076448af719be18262d5c13fcaa25e458ef73527128a0",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636502,
+        "feedbackGas": 101787,
+        "feedbackTx": "0x7326f3b78c96634d3033fa3a96389cf9f59bed7bfb70d42bf8ca0a2a36f20cc3"
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "valid",
+      "requestId": "78d9262c-1899-4d4b-917a-bd9683d4e48d",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0xeae45a98fd61444d245e49a7e395216c9596287ea01a1a2143059f9b2865c034",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xc20ec71a43b62641ab42bcd8b3a23f1866501d122d7e1bc144516c213498d228",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693737,
+        "verifierGas": 480270,
+        "resolution": "0x88b6b3bfea5880c8410a11b5b58c561e110c8fb8d3a6cbe51ef9d006b406f17e",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "mutated",
+      "requestId": "b85c0f39-9980-487e-b8af-d647a750a7c3",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xb15691ced46f2b68d2c607c6d2b24ecadd23c5b5a84ad22a0c81c544e0bacba3",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1293.8320949906483,
+        "requestHash": "0xdacc7a03da4e026faefb6bea467272a0bf7cf268703b2cb4c5c5ac1947ee7a7c",
+        "validationTx": "0xb0b7432831c006e19b284881aeb214815d91deea512b1095914d72fa15c5b0cf",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176221,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xd9b512bd75bfb9ed1d6260412cb6a4e190d1133cfd4a9842c6bd627c978d2433"
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "mutated",
+      "requestId": "b85c0f39-9980-487e-b8af-d647a750a7c3",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x9d45e29d9422d3dccf1c53c802f96b0c8c16a22f28aa69fc620e07d8082d4bfa",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x80123f295c70fa363e870ae77fa2e4cfaa1fb7a1bfcf1dbaceaad748c0cd83a5",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216526,
+        "verifierGas": 20110,
+        "resolution": "0x78d8a9d6b68e5885f90005969c4463db65a44faad08b2a8766aec274bbb9f298",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "unrelated",
+      "requestId": "60d32af6-8bd9-484b-b9dd-3737d94ae11c",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x9bc1bc5e5f717bffc51dd7729047de3c2bbece0daeb902d9c61b15d1d8d48863",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1270.7305410294794,
+        "requestHash": "0x441bbdd9a72caae52f6c34a073e2ccb420451c53c93b72a2625a4d4815e1cb65",
+        "validationTx": "0x61db89747481881cb2508468d4b414ec3a7870448422c225fc495ee7c7262298",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636490,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xacb6d75c79e0f9008f619b8af408870007eb46668366e9337773823f922d8c9d"
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "unrelated",
+      "requestId": "60d32af6-8bd9-484b-b9dd-3737d94ae11c",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x8551b7a3427170cd38a798568b283165a8907ddbb71791f2ffa2c39deda18b0d",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x9c494ea8db064e32c5ab99297fd7f36727ca038799ce31f70ec1fc0ca89fe83c",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150450,
+        "verifierGas": 0,
+        "resolution": "0x3e4b7922bd11c32739c0cc2d5fa27047d04a1cc5e18d1c171a550c3c8551470f",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "timeout",
+      "requestId": "3811bca9-be48-4976-be0a-1a7c83602e12",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x4c7efb0074700bd599059073c02b86d4958e70d0500d17a710975b33605edd21",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 4,
+      "scenario": "timeout",
+      "requestId": "3811bca9-be48-4976-be0a-1a7c83602e12",
+      "features": [
+        0.45703125,
+        0.5234375,
+        0.58984375,
+        0.65625,
+        0.72265625,
+        0.7890625,
+        0.85546875,
+        0.921875,
+        0.98828125,
+        0.0546875,
+        0.12109375,
+        0.1875
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0xa83cf18354485d89115ee195b03bd3aa91cd477b54b38e53fcde0af0743d0370",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xab1f7127ffa30d470b01dbcb922d6276474ace105d984116f91ec7a9da6bf251",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0xfb83b94cfac3993425d17758a48359167ae198cd20d8236bf780c63a983d7fa3",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "valid",
+      "requestId": "21f9d940-5d78-40fa-b778-da6afd7157f1",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0xe28d7ce0668a0037095f14fe2ed18611ac53d33d7ce674bd0bc44d137dce49f0",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xd1a1fab9871a2be90f8f336725f72a7c233844b885a5ce4c0fdb73e52c7d2cb7",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693809,
+        "verifierGas": 480270,
+        "resolution": "0x254b090d13c3274fa3f56bb3b4633cf89c533a054a15e71a16ea0d1aacc76d35",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "valid",
+      "requestId": "21f9d940-5d78-40fa-b778-da6afd7157f1",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0xc601b50514b1fec52f612a499f0f011ff1d0e877b5b9c59b799e52c8b2d9dd2d",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1192.934171995148,
+        "requestHash": "0x0240b61b7b075ae4a27ce5cee70ed2e2e521ecbc92e2b3f29a836ec7d7bc751f",
+        "validationTx": "0x441df9c41aa0abf720e3ced1c49afe73e0be94d8b3795e52e4b77b043778ad49",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636610,
+        "feedbackGas": 101787,
+        "feedbackTx": "0xdc125ebd0835148dd883066246598252faee79a61bf4454fadc1f92367cdfbc9"
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "mutated",
+      "requestId": "ae0d54b5-7bc3-4a2e-820d-6219efde7698",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0xaf29f10e6f77b5c00c967d7bc16549c17a2336687ccd39584d9a7ed22760c8fd",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x9b254ba15f42cdae778dd9548fc89601bba29d83cabc1b46b132fafe9df9cf36",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216634,
+        "verifierGas": 20110,
+        "resolution": "0xfbac37573cbfd5c08f5e887676f6e25898fc8c9c61e46a678dab205095a9bbbc",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "mutated",
+      "requestId": "ae0d54b5-7bc3-4a2e-820d-6219efde7698",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xd3ebddcd8bc4bdbbc9448097240ae559f971d38db3a4a85edc3e61d97bbd63a9",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1206.9117090431973,
+        "requestHash": "0x9059e554bad6a731d606b5d442019a1fbbd09e979a5a96a6200646a18e8f2a1f",
+        "validationTx": "0xad8ef5989ec31591f99ba75756b0e85bb50011e0c3d5d1e773761ab533d5cfd7",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176173,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x035157ef75e97fe6c0e8b079ab48c27f0943a83337516d29378caa9b9401bd6a"
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "unrelated",
+      "requestId": "4638039e-9145-4cf7-afc2-fadf36027aa9",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0xe72e16c26682cf8825fd1b054ab35a5358dc2a6c1737362c91fd0b4427af6982",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xbd2e1b201a9aec66a43055bfe40e641decaf7bf734685bbccfba2dc4644bf6f6",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150210,
+        "verifierGas": 0,
+        "resolution": "0x4b108e92e5e625611f8723d4f5864ec3d3ded6b7219c703f8b2347b800ac011c",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "unrelated",
+      "requestId": "4638039e-9145-4cf7-afc2-fadf36027aa9",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xdc983123ad633e8df056d771cbbe1735419a13e44facb89a98b586580b21536a",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1203.934803023003,
+        "requestHash": "0x5853662e57adb29301a99818ee38bd6ca462974f6a478aca75ddff2fb4ab7c43",
+        "validationTx": "0xa78e02f422935dab4571f8036b934c6ece4759305f34ee571fce010016701eaf",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636502,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x4d51d87184b864f5a134a85a5b140cf996847d72c3579f12483483fd6a0ef885"
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "timeout",
+      "requestId": "c3249f84-75e5-4366-acbd-09ee2e37565f",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0x3505ead6c0bab1a9c21de8ec18950b6437c864a3b1ca80a8f5421ba10bddf59b",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xea48ea74963a709f27be865f6aa6817dfb364ce84e1025f8e0a7eebbeac7d67a",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x2cde3796ea59833a301bcd0b1a050f49c1a865d0d95f1a2ca8da2b03cef95414",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 5,
+      "scenario": "timeout",
+      "requestId": "c3249f84-75e5-4366-acbd-09ee2e37565f",
+      "features": [
+        0.5703125,
+        0.63671875,
+        0.703125,
+        0.76953125,
+        0.8359375,
+        0.90234375,
+        0.96875,
+        0.03515625,
+        0.1015625,
+        0.16796875,
+        0.234375,
+        0.30078125
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x854f960e888e95aecc6de761a68318ce931fc2fbfa338a611a33ef6a65d91084",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "valid",
+      "requestId": "039a773a-59fb-4702-bbbc-56b8254f7010",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0xc40b73fd30341d827ef6f2a78a91f5f336c8f0945f90cd0dd1e397eb728c2c7f",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1234.8160829860717,
+        "requestHash": "0x23deda479560266471e70040d183d551cf5646c3e40e0f0572b708604a9fc53f",
+        "validationTx": "0x0df6afa8f586f71c6bde55f439215d1860fdcf53d1568f0011789f09e6b0a06e",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636406,
+        "feedbackGas": 101787,
+        "feedbackTx": "0x2354b22e9d2e3c7919905b7866f11e7450962ef6d81b2f87d8671375dccd4e50"
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "valid",
+      "requestId": "039a773a-59fb-4702-bbbc-56b8254f7010",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0xeaeec9582e006c79caadcd9aa9e866d0c384b11d5c680f642dc629e41b34ee48",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x398726e42c596f707ef6817573f736658ec69df76e5eeec5d805e989746d3af9",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693701,
+        "verifierGas": 480270,
+        "resolution": "0x77575accce57968793f2016cdc3644c915b451a5457c07aed703c5974b4cab9a",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "mutated",
+      "requestId": "23c832f5-a24d-48ae-b17b-8eae0e24e23f",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xc261f2902ed4efb055546fa6858990c0a30ce9c71901b4967704c52f891a1f32",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1171.68568901252,
+        "requestHash": "0x0427492b198c968202140a24c88d3b6aea29ad0f6156fd997c75c220db841885",
+        "validationTx": "0x135c3c3abf046bddb70f97fca3b4368e106beb1084ebc7e31c5fd814a252b6e9",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176197,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x2f4cb91afdaf6e2615c6fcedaac961a2781012a9cd68f0a06b66e62014a04f7f"
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "mutated",
+      "requestId": "23c832f5-a24d-48ae-b17b-8eae0e24e23f",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0xcc19bfdd60f2539a528ee415b253699330717aefdaa52f755fd1bb12e8f9e7ae",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x584b9ecae82f92ec0aa98d45fdb519490e0665fe7389405e8bb38deb9759e2a7",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216622,
+        "verifierGas": 20110,
+        "resolution": "0x18988c6acf84ce0918d03c51726c1ad4a3635fe25753395c43f469fb4411739b",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "unrelated",
+      "requestId": "785aa84a-9ec3-4630-bec2-af632ca93bea",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x04a5a9e2c01f9aa8a713a31a7053a9bd48a79f6f9177353fd1a33b03d6f030e5",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1218.5013400157914,
+        "requestHash": "0x3f754b659f2af76fa085986a4dc7f9274bd52249578043b529219a365b59c4eb",
+        "validationTx": "0x9263eafeb0c290fd1f0fb8787c87cedca91998f1ad9f060d62a5bbbfe5a05f29",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636442,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x3cba2b5248187aa3bdbd055519ec7031f54dba9401facb147cafc3895888299c"
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "unrelated",
+      "requestId": "785aa84a-9ec3-4630-bec2-af632ca93bea",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x949d4c154cfbdd4218b2328d3d4146e3d6330309d9a944130739e2d1a34718e2",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x0d6aee539ba0d482103ac78536404e775956d87d88b8a34bac9cd0b4b142b546",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150240,
+        "verifierGas": 0,
+        "resolution": "0xe6cb743405e3b86152aeb724bcb6f57b2190e66123d875529eac7aada0d6b7b3",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "timeout",
+      "requestId": "7a09c9fb-c569-41d5-8331-84052667c351",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x4602ada71adc7cc321a5e3418eed5014bbb0def52b6408c47423b0b9812d5ff9",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 6,
+      "scenario": "timeout",
+      "requestId": "7a09c9fb-c569-41d5-8331-84052667c351",
+      "features": [
+        0.68359375,
+        0.75,
+        0.81640625,
+        0.8828125,
+        0.94921875,
+        0.015625,
+        0.08203125,
+        0.1484375,
+        0.21484375,
+        0.28125,
+        0.34765625,
+        0.4140625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0x67ffe253400e737203c2728fabb1d9b1da61f126cc493f68042e9368a8894715",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x2f33c265359f7fa5f52058ee7bb0df8fdb0aa624133839f19af062a5f9d7a97e",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x88d07e000390d8adc1a70f4359abfedd28c0a2dfee150088f2df369fdf0bbd4b",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "valid",
+      "requestId": "c1b2c2a8-9977-444b-8c25-b948f25ae09f",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x74ae029fc7f8b0c99adc5520cfeb8dcdfacc224cc1089733e32513c28ba8bd43",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x2d92f191063e4cb00c7136bd3dea22aa53bd815517a0b205807bb2c67399f3b2",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693785,
+        "verifierGas": 480270,
+        "resolution": "0xf8f3dbfbbe8438312c7e9eef5f35ccb4910571406ff9944942b469d86c35d096",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "valid",
+      "requestId": "c1b2c2a8-9977-444b-8c25-b948f25ae09f",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0xa6392337365634f15c942be05b5b14d3bb41ef4ccd00d5df2423029b1f446551",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1167.2183399787173,
+        "requestHash": "0x0a78443dd1597a51d9dc64cfe29ee3252bce8d8667ee9797350433bfa11a9402",
+        "validationTx": "0x3d06672237574ac289792bf7c2ecfb1ebb5a03f5263362f35df37d067c0455f5",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636502,
+        "feedbackGas": 101775,
+        "feedbackTx": "0x1fc3da4e67f3e5a66096c0c23f7ca80396894012b3bdf8c5defd3a2541fdf6e1"
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "mutated",
+      "requestId": "da1c7c46-5602-4ba8-b703-eb6657ac00e4",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0xae0757e035e06f6358eccce9df2fdfc0a5c95ead1ffb2ddc902cd236f8864674",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x8aaa7fbacb5cd8c73fea8ec65cdbc5cf674c431924b157b24b4648b858440d37",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216610,
+        "verifierGas": 20110,
+        "resolution": "0x6743dbcc07dc196d0bda6a355532a828a352690783a68e4e38e78299871afb57",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "mutated",
+      "requestId": "da1c7c46-5602-4ba8-b703-eb6657ac00e4",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xd69a108e984eceffe99734fddfe7935e78b7c4df6fd7d782ba531cfff75f3c84",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526,
+        "nativeValid": false,
+        "reportedProveMs": 1200.3609199891798,
+        "requestHash": "0x8cf9f966c5e18055931f5f70b4f5d7ec8102d81e9b4e117f9a8ddb318bec986c",
+        "validationTx": "0x57fef1032ffed782b2c0ae75d0e32d99903cdeb7011fbd132940fd711356a593",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176209,
+        "feedbackGas": 81935,
+        "feedbackTx": "0xa645cb927c2ac6adaf2559f31727fcf69b62653807572712d426cdc612a97afb"
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "unrelated",
+      "requestId": "20401da1-9211-4933-a0dd-50c86dda46f9",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x5dc459191fa257c586b28756243204aa417d8d573631e4f1035c33f4e889d30f",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x10b04c8c96a608837821866a9daaca594839b95c609221b0ba3dcd0a51987239",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150300,
+        "verifierGas": 0,
+        "resolution": "0xfa97194ccf6c27b27b35928c8eefe798750c477b7eea060218bef3cd70ec1e8b",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "unrelated",
+      "requestId": "20401da1-9211-4933-a0dd-50c86dda46f9",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xd4f3406de199265ab12fc0ae56cec8f3c9197f6e763f85d5cce2eac177f38b80",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1173.724444990512,
+        "requestHash": "0x16b217174d9017a0e536933238a7bbb98a33bffaa14c39fc6e2e33e5c4d79872",
+        "validationTx": "0xf43fbef6ba86e049d9d8cdcc6bfcda8ac98bf2c53b1b95e20a370ed085698d4e",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636538,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x96b5291d3d37e2421161ccbb66ff7f7658559a8e7682967ed4a2b9dd7fdab16c"
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "timeout",
+      "requestId": "c4e8a3c8-c3fc-4c1c-ab39-0e4fb1dc06de",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0x21d38c97c758d3355f941618f6a0df427f3e96312e812b2a754deff02283e3ac",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x533264ae874b5a78dba696fba5e0a90d6d974166d52451f94244c64367c63696",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x82c0c1869f3d8ad11213551caf9c16adfa49fed462733833acb46cb47a922b1b",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 7,
+      "scenario": "timeout",
+      "requestId": "c4e8a3c8-c3fc-4c1c-ab39-0e4fb1dc06de",
+      "features": [
+        0.796875,
+        0.86328125,
+        0.9296875,
+        0.99609375,
+        0.0625,
+        0.12890625,
+        0.1953125,
+        0.26171875,
+        0.328125,
+        0.39453125,
+        0.4609375,
+        0.52734375
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x9717ec9e7bd521452f2a43f852dd338814f8720c4fdd9f84ffaa6d027b46b3bd",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "valid",
+      "requestId": "83c20a64-fd14-4804-8049-97a0771fb95e",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x9dcc84141812e74eda3709a613f8ab9e5b240b84f9e9e80b643d0dd3c2e99bb0",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1201.562239031773,
+        "requestHash": "0xac1b6bae07d70868341196371ad2962b2f3189c5736e37be0e27bf386e903426",
+        "validationTx": "0xd7068ebcdfcb735ec32b069154f5d813a26b2827d0ce5ea0f83f8095f61b6f72",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636526,
+        "feedbackGas": 101787,
+        "feedbackTx": "0x545ecb2275f771a61c54ab02919273d06ebf0a7aba76d6077291fe0c1e761fe3"
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "valid",
+      "requestId": "83c20a64-fd14-4804-8049-97a0771fb95e",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x4e28cd0bacea62d71a56e57d5fd4eca6fcc6babe580142b243e8544d0a6f4ef0",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x5b675e24a00a057041783df9e27ef9177fd9dbb23c6f11cef4432f06bd0fa41e",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227328,
+        "resolutionGas": 693833,
+        "verifierGas": 480270,
+        "resolution": "0x186fa93cea9e12b38b75ae0410b0f8a383063e970c5c7b7e24909565939a4a1b",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "mutated",
+      "requestId": "20041dfc-d443-4129-b268-c6d5940b2db4",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x9653b46a887e153b5d9b99079bdb1abae4fd672972a58f4941aa60cbc8f197aa",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1186.7105690180324,
+        "requestHash": "0x13d240cc58f6f67e665f04cccabd3b8e700d62d3e5160c89e15daeeba7f7dd5c",
+        "validationTx": "0xf705468cbd5324a08105d899f41e93d7fa601ec1a2a36c1671ecdc0266232f6e",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176305,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x1abe02e83cf8ee2a91e6ea976466001f7952c2ab723be25b729d57ef2bc69dd0"
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "mutated",
+      "requestId": "20041dfc-d443-4129-b268-c6d5940b2db4",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x3d6816fe616c09d962d51277369aa83b1098375bb1f5d77adf8a779ef7249672",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xf72c12ce2c9a7258d827423e77ed6abd744f13e6734c7d1149d131348c5ba3cc",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216694,
+        "verifierGas": 20110,
+        "resolution": "0x9f1376c1005a15f7ca8e7aaa4a533f799d95f0b194183401a5dc97de9b462ba4",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "unrelated",
+      "requestId": "8d818801-e11a-41ff-b9eb-738ea64a0509",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0x4a80d73e2618accbe39637011fc0d9073e76c047d03112ff31c63445f21dabeb",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1208.8860149960965,
+        "requestHash": "0x1664b5dcd347d17a9cee234ce14111a10e2a5b6f029db4d1385d21962ee3725c",
+        "validationTx": "0x917975dc4f3eaffb02c3b110859622c3d041907fbcfbff79c2f3b8689298fe2e",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636514,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x5ea15c53260b0246a30dc304ae22c6d7867fc5fa17fcd806808d002e92760318"
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "unrelated",
+      "requestId": "8d818801-e11a-41ff-b9eb-738ea64a0509",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0xccbb6d410720819d8b1ac59d6db01ef8d2b8d9ab45f3da8dd32bc981bf6897c6",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xb2d1fec85468c0ad7312707cd6e7007e86126672d22520cdd5b403e25637dff5",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 150240,
+        "verifierGas": 0,
+        "resolution": "0x5d10aa6c2db4b78149893473619917fe5f7ba931d2c2ab766cd349a4d18313ba",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "timeout",
+      "requestId": "75b273ae-05af-48ee-9e68-663b2850df1c",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0x4835f96da5fa4d4015dd71f995869a52fd0fcaf9fd961cc6ac0c320eefa12962",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538
+      }
+    },
+    {
+      "repeat": 8,
+      "scenario": "timeout",
+      "requestId": "75b273ae-05af-48ee-9e68-663b2850df1c",
+      "features": [
+        0.91015625,
+        0.9765625,
+        0.04296875,
+        0.109375,
+        0.17578125,
+        0.2421875,
+        0.30859375,
+        0.375,
+        0.44140625,
+        0.5078125,
+        0.57421875,
+        0.640625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0xcb72f893c7276746c9a948e53a1c818870e619a8326a3e793e990aadc33b2954",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0xec1cb2da94fa1083102d32e7fca7fde2f63336abb3211ce4e9332201d450ff61",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0x22ceddc96d3722e2bc12ef6f00f21e3c648d218794762404dcb32e5921f0b6ef",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "valid",
+      "requestId": "cad49cb0-5115-44a5-93c0-85ab977e0c09",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "scenario": "valid",
+        "orderId": "0x79f5f50a1feafc12a0b0760f178f12a2fe997767e8f7243008545c2d15281438",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x803aa53b79089c7662de968fa70a45fcf8d97a430a0bee4fed2f83a78649173a",
+        "status": "released",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 693845,
+        "verifierGas": 480270,
+        "resolution": "0x6a4380a0d17a9e8a98cd78fc6553d7212e4de44f9a4ca2cd7745bc7e28b6ed9f",
+        "balanceDelta": [
+          "-10000",
+          "0",
+          "10000"
+        ]
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "valid",
+      "requestId": "cad49cb0-5115-44a5-93c0-85ab977e0c09",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "accepted",
+        "settlementTx": "0x183365caac73ddf8228963549a3178f2d3d6ce7ebf1c67a81cc2b8547f705c8e",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": true,
+        "reportedProveMs": 1179.386687988881,
+        "requestHash": "0xa0a9e48781ca98f0126cef8b5cb403790df45e1d91401cea07a86ab186aba954",
+        "validationTx": "0x9abba431b1e7612f4ee12a48e4c62c1e991b43991a47b0241da5fd1ea741a817",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636538,
+        "feedbackGas": 101787,
+        "feedbackTx": "0xc060baa6646aacd9a27d681f67b6fadb9192115ab89064edc498784ef28daaa0"
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "mutated",
+      "requestId": "52c85d3c-bbcc-42a3-b63d-d7f836a3d494",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "mutated",
+        "orderId": "0x8b2bc276cccbf2677d4abf126fd5802cc11b17575830266a0902ac808be31728",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x23fe374a07f6c9fa4cc0a21c6d3463fadb4cf12e53ebd4a4990dab66b4a02c02",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 216658,
+        "verifierGas": 20110,
+        "resolution": "0x75f4cf1ae5d63f54b1f716c595a86fe564a130f1eee3b8d8b6293244dc009c55",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "mutated",
+      "requestId": "52c85d3c-bbcc-42a3-b63d-d7f836a3d494",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xf5d6911ef9497b7126b325281807cffd24f1c7c84f23bfcd8258b205c51f9ce3",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1174.2397680063732,
+        "requestHash": "0xa57d523f97c7393f3bc4ae6b6e72cb7b35dbc017ccdd09d2bed8b70ab34490eb",
+        "validationTx": "0xe6e39b78fe9d39b74aac124eb079bc12b7721130119e653d8949a67c79abad64",
+        "onchainValid": false,
+        "verifierGas": 20110,
+        "validationGas": 176197,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x36d1f25f696c739c842b61078d5da85823678aa6271c5b28a935ed265f7158c9"
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "unrelated",
+      "requestId": "8756f25e-03b3-416f-a1b6-20d6e7de7ce2",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "unrelated",
+        "orderId": "0x4b9ad85e26ecc0a9bc93d5151ea63a4777264ca5969a4804ba5f85840fe56449",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x45f85b58a6f8bbe95e3a3a7afdbcfc84a49872fc0e81bcb4f8b744935c311f68",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 151110,
+        "verifierGas": 0,
+        "resolution": "0x8842d7aa75d336644b566fd83441362217b3a9d32dafb43f9f83ab78f57100d4",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "unrelated",
+      "requestId": "8756f25e-03b3-416f-a1b6-20d6e7de7ce2",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "rejected",
+        "settlementTx": "0xd0cddb931f96df9e05fb0d5e6f588b46307b8a7a0f45b242c79a7ebec37a5e8e",
+        "http": [
+          402,
+          200
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82538,
+        "nativeValid": false,
+        "reportedProveMs": 1167.4862180370837,
+        "requestHash": "0x445c9c6947faea732fbc175194f1693dc9f45c0f4e0fc8bb49639ae7d01d32e9",
+        "validationTx": "0x79977cb303ad0c80b73a5eba8dbc13e7762950466ab819a8e9eaa8a4d8ebb162",
+        "onchainValid": true,
+        "verifierGas": 480270,
+        "validationGas": 636862,
+        "feedbackGas": 81935,
+        "feedbackTx": "0x8435b93b4b45dee04b53eff7adfe47d115b532d225785771997ce5c603c4bbcf"
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "timeout",
+      "requestId": "09bd693a-9fbc-4411-8ba8-126b758e76e7",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "escrow",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "result": {
+        "scenario": "timeout",
+        "orderId": "0xfed92c38732887d11e4d294d5cef9bfb3e41d778c5bc51da3e4377a5a67bb423",
+        "approval": "0x97a8e4ea4ce52c475c0b77351205a0cb8fb437b6002687408647f2477c0ddb02",
+        "funding": "0x95788cc4c38b8dce478a40ab264362983e5fef8f1e05eb8ffb2d647ce2cec7e9",
+        "status": "refunded",
+        "approvalGas": 46341,
+        "fundingGas": 227340,
+        "resolutionGas": 49368,
+        "verifierGas": 0,
+        "resolution": "0xed8c4fd40ce56716966a7831d97bb44959479c80046d64b2707d95c024ce42e3",
+        "balanceDelta": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "repeat": 9,
+      "scenario": "timeout",
+      "requestId": "09bd693a-9fbc-4411-8ba8-126b758e76e7",
+      "features": [
+        0.0234375,
+        0.08984375,
+        0.15625,
+        0.22265625,
+        0.2890625,
+        0.35546875,
+        0.421875,
+        0.48828125,
+        0.5546875,
+        0.62109375,
+        0.6875,
+        0.75390625
+      ],
+      "arm": "upfront",
+      "before": [
+        "40000",
+        "0",
+        "0"
+      ],
+      "after": [
+        "30000",
+        "0",
+        "10000"
+      ],
+      "result": {
+        "status": "SETTLED_INCOMPLETE",
+        "settlementTx": "0xcbc1edd986a5fca5a9a20dea259bd0b6a5068d6f6e244d1c74c71ede73c0e7a4",
+        "http": [
+          402,
+          502
+        ],
+        "signatures": 1,
+        "reputationBefore": 0,
+        "settlementGas": 82526
+      }
+    }
+  ]
+}

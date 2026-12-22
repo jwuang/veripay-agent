@@ -288,6 +288,48 @@ test("proof-conditioned escrow releases on valid proof and refunds on invalid, u
   await exercise("normal", "accepted", "VERIFIED", 1, 0);
 });
 
+test("Phase 14 failure estimates track the slider without sending transactions", async () => {
+  const src = resolve(repoRoot, "benchmarks/results-phase14");
+  const before = await state();
+  const data = JSON.parse(await readFile(resolve(src, "summary.json"), "utf8"));
+  const table = page.getByRole("table", { name: "Payment load measurements" });
+  assert.equal(await table.locator("tbody tr").count(), data.load.length);
+  for (const [i, row] of data.load.entries()) {
+    const values = await table.locator("tbody tr").nth(i).locator("td").allTextContents();
+    assert.equal(values[0], String(row.concurrency));
+    assert.equal(values[1], row.purchasesPerSecond.toFixed(3));
+    assert.equal(values[4], (row.p99Ms / 1000).toFixed(2));
+  }
+  const slider = page.getByRole("slider", { name: "Assumed delivery failure rate" });
+  for (const [step, expected] of [["Home", 0], ["ArrowRight", 1], ["End", 100]] as const) {
+    await slider.press(step);
+    assert.equal(await slider.inputValue(), String(expected));
+    for (const [i, arm] of ["upfront", "escrow"].entries()) {
+      const cell = page.locator(".failure-outcomes > div").nth(i);
+      const point = data.costs[arm].curve[expected];
+      assert.equal(await cell.locator("strong").innerText(), (point.lossMicro / 1000).toFixed(2) + " MockUSDC");
+      assert.equal(await cell.locator("span").last().innerText(), Math.round(point.gas).toLocaleString("en-US") + " Gas / order");
+    }
+  }
+  for (const [label, file] of [["Phase 14 summary", "summary.json"], ["Purchase timings", "load.json"],
+    ["Order pairs", "economics.json"], ["Labeled messages", "../holdout14.json"], ["Control results", "controls.json"]]) {
+    const href = await page.getByRole("link", { name: label, exact: true }).getAttribute("href");
+    const response = await fetch(new URL(href!, inspector.url));
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(resolve(src, file)));
+  }
+  await page.getByText("Phase 14 figures", { exact: true }).click();
+  const panel = page.locator(".figures").filter({ hasText: "Phase 14 figures" });
+  for (const [label, file] of [["Language results", "fig_holdout.png"], ["Concurrent buyers", "fig_load.png"],
+    ["Failure costs", "fig_failure_cost.png"]]) {
+    await panel.getByRole("button", { name: label }).click();
+    await panel.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    const href = await panel.locator("img").getAttribute("src");
+    const response = await fetch(new URL(href!, inspector.url));
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(resolve(src, file)));
+  }
+  assert.equal((await state()).block, before.block);
+});
+
 test("published charts and downloads match the evidence on desktop and mobile", async () => {
   await page.getByRole("combobox").selectOption("receipt_gas");
   assert(await page.locator(".chart .recharts-surface").count() > 0);

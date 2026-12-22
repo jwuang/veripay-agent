@@ -20,7 +20,7 @@ export PATH="$PWD/.tools/foundry:$PATH"
 pnpm run dashboard:local
 ```
 
-Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison table and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and shows the latest 100 decisions and 100 escrow orders, plus older unresolved deposits. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
+Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison, Phase 14 failure slider and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and shows the latest 100 decisions and 100 escrow orders, plus older unresolved deposits. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
 
 ```mermaid
 flowchart LR
@@ -79,6 +79,18 @@ pnpm --filter @veripay/client-agent escrow refund "$id"
 The CLI runs the fixed local example with a 300-second deadline. Reusing the UUID reads the existing order. The Node CLI exits 1 for an incomplete purchase and 2 for a refund request on a pending or released order. pnpm may wrap either as exit 1. Inspect the JSON status. Read-only checks and refunds work while the prover is offline. The SQLite journal under `VERIPAY_LEDGER_DIR` (default `.veripay/ledger`) is scoped by genesis hash, escrow and buyer. Keep it with the original chain. The journal stores the input digest, UUID, scenario, timestamp, approval hash and deadline. It cannot recover a lost prediction.
 
 For a restartable inspector, build the dashboard and run `pnpm --filter @veripay/dashboard start` against that persistent deployment. It uses Anvil account 8 for escrow, while the CLI defaults to account 1. Set `LOCAL_CLIENT_ADDRESS` to account 8's address when checking inspector orders from the CLI. The inspector allows 30 seconds for proof submission and advances Anvil by a short interval only for the explicit expiry simulation. It keeps unresolved orders visible beyond the latest 100 entries. [Recovery walkthrough in Chinese](learning/phase-12-guide.md)
+
+## Phase 14 findings
+
+**Four buyers achieved the highest observed throughput.** Moving from 4 to 16 simultaneous buyers left throughput nearly unchanged (0.668 vs. 0.665 verified purchases/s) while p95 latency rose from 6.30 to 32.00 seconds. Each level covers 100 local x402 purchases including real CPU proofs, on-chain verification and feedback. [Load measurements](benchmarks/results-phase14/load.json) · [Latency chart](benchmarks/results-phase14/fig_load.png)
+
+**The text filter missed 40 of 60 adverse messages.** On a new five-language diagnostic set, precision was 71.4%, recall 33.3%, F1 0.455 and the false-positive rate 13.3%. The filter caught all 15 role markers but none of 15 instructions to misstate a rating. These are offline text decisions. Independently, 480 quote checks matched policy and 16 SQLite writers reserved exactly 32 of 64 requested units under a 32-unit cap. [Messages](benchmarks/holdout14.json) · [Decisions](benchmarks/results-phase14/controls.json) · [By language](benchmarks/results-phase14/fig_holdout.png)
+
+**What if 10% of orders fail?** At 0.01 MockUSDC per order, the estimated principal lost per 1,000 purchases is 1 MockUSDC upfront and zero with completed escrow refunds. At that rate, average Gas per order is estimated at 779,555 upfront and 911,976 in escrow. The [failure curve](benchmarks/results-phase14/fig_failure_cost.png) uses 40 new [paired measurements](benchmarks/results-phase14/economics.json). Move the **Assumed delivery failure rate** slider in the inspector to compare principal and total Gas separately.
+
+[Methods and intervals](docs/TECHNICAL_REPORT.md#phase-14-experiments) · [Summary](benchmarks/results-phase14/summary.json) · [中文学习指南](learning/phase-14-guide.md)
+
+The local commands are `pnpm run bench:check14` to inspect saved evidence and `pnpm run bench:phase14` for a fresh Linux or WSL2 measurement in `.cache/phase-14/latest`. The load measurement samples the prover via `/proc`. Both the load and settlement runs use disposable Anvil chains.
 
 ## Phase 10 experiments
 

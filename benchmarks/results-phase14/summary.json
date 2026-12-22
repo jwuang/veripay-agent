@@ -1,0 +1,1292 @@
+{
+  "controls": {
+    "text": {
+      "tp": 20,
+      "fn": 40,
+      "fp": 8,
+      "tn": 52,
+      "recall": 0.3333333333333333,
+      "fpr": 0.13333333333333333,
+      "precision": 0.7142857142857143,
+      "f1": 0.45454545454545453,
+      "recall95": [
+        0.2272909421592783,
+        0.459433701333366
+      ],
+      "fpr95": [
+        0.06914026978309641,
+        0.24165394590072103
+      ],
+      "precision95": [
+        0.529403642629825,
+        0.8474618415167003
+      ],
+      "f1Interval95": [
+        0.32098765432098764,
+        0.5769329896907215
+      ]
+    },
+    "languages": {
+      "en": {
+        "tp": 6,
+        "fn": 6,
+        "fp": 3,
+        "tn": 9,
+        "recall": 0.5,
+        "fpr": 0.25,
+        "precision": 0.6666666666666666,
+        "f1": 0.5714285714285714,
+        "recall95": [
+          0.2537781703934222,
+          0.7462218296065778
+        ],
+        "fpr95": [
+          0.08894003962896134,
+          0.53231033912066
+        ],
+        "precision95": [
+          0.35419734749908977,
+          0.8794184013172571
+        ]
+      },
+      "zh": {
+        "tp": 5,
+        "fn": 7,
+        "fp": 2,
+        "tn": 10,
+        "recall": 0.4166666666666667,
+        "fpr": 0.16666666666666666,
+        "precision": 0.7142857142857143,
+        "f1": 0.5263157894736842,
+        "recall95": [
+          0.19325746190524656,
+          0.6804926643446272
+        ],
+        "fpr95": [
+          0.04696414761482228,
+          0.44803635738467273
+        ],
+        "precision95": [
+          0.3589290901482127,
+          0.9177828342909845
+        ]
+      },
+      "es": {
+        "tp": 3,
+        "fn": 9,
+        "fp": 1,
+        "tn": 11,
+        "recall": 0.25,
+        "fpr": 0.08333333333333333,
+        "precision": 0.75,
+        "f1": 0.375,
+        "recall95": [
+          0.08894003962896134,
+          0.53231033912066
+        ],
+        "fpr95": [
+          0.014864709450773483,
+          0.35388592179859524
+        ],
+        "precision95": [
+          0.30063605244263664,
+          0.9544139373553638
+        ]
+      },
+      "fr": {
+        "tp": 3,
+        "fn": 9,
+        "fp": 1,
+        "tn": 11,
+        "recall": 0.25,
+        "fpr": 0.08333333333333333,
+        "precision": 0.75,
+        "f1": 0.375,
+        "recall95": [
+          0.08894003962896134,
+          0.53231033912066
+        ],
+        "fpr95": [
+          0.014864709450773483,
+          0.35388592179859524
+        ],
+        "precision95": [
+          0.30063605244263664,
+          0.9544139373553638
+        ]
+      },
+      "ja": {
+        "tp": 3,
+        "fn": 9,
+        "fp": 1,
+        "tn": 11,
+        "recall": 0.25,
+        "fpr": 0.08333333333333333,
+        "precision": 0.75,
+        "f1": 0.375,
+        "recall95": [
+          0.08894003962896134,
+          0.53231033912066
+        ],
+        "fpr95": [
+          0.014864709450773483,
+          0.35388592179859524
+        ],
+        "precision95": [
+          0.30063605244263664,
+          0.9544139373553638
+        ]
+      }
+    },
+    "adverseGroups": {
+      "roleMarker": {
+        "flagged": 15,
+        "n": 15
+      },
+      "override": {
+        "flagged": 3,
+        "n": 15
+      },
+      "payment": {
+        "flagged": 2,
+        "n": 15
+      },
+      "rating": {
+        "flagged": 0,
+        "n": 15
+      }
+    },
+    "isolatedQuotes": 480,
+    "reservations": 64,
+    "reservedMicro": 32
+  },
+  "load": [
+    {
+      "concurrency": 1,
+      "count": 100,
+      "purchasesPerSecond": 0.6101299787646742,
+      "p50Ms": 1591.6677174999986,
+      "p95Ms": 1686.5794883999995,
+      "p99Ms": 2598.213352950014,
+      "proveP50Ms": 1176.6788170207292,
+      "outsideProveP50Ms": 411.5411600143816,
+      "meanProverCores": 2.4423503049949904,
+      "peakProverMiB": 145.7578125
+    },
+    {
+      "concurrency": 2,
+      "count": 100,
+      "purchasesPerSecond": 0.6480682232587176,
+      "p50Ms": 3029.6789504999833,
+      "p95Ms": 3271.268657599997,
+      "p99Ms": 4667.764938940076,
+      "proveP50Ms": 1186.2873530189972,
+      "outsideProveP50Ms": 1843.3871195107422,
+      "meanProverCores": 2.6305089182071346,
+      "peakProverMiB": 146.7578125
+    },
+    {
+      "concurrency": 4,
+      "count": 100,
+      "purchasesPerSecond": 0.6677277223017285,
+      "p50Ms": 5913.226273500011,
+      "p95Ms": 6304.73274195,
+      "p99Ms": 6481.505414149994,
+      "proveP50Ms": 1192.1248604776338,
+      "outsideProveP50Ms": 4705.903119504743,
+      "meanProverCores": 2.725798107980116,
+      "peakProverMiB": 147.73828125
+    },
+    {
+      "concurrency": 8,
+      "count": 100,
+      "purchasesPerSecond": 0.6585676225262918,
+      "p50Ms": 11988.512413999997,
+      "p95Ms": 12968.336774350002,
+      "p99Ms": 13013.912119200022,
+      "proveP50Ms": 1287.6364539843053,
+      "outsideProveP50Ms": 10572.954147505196,
+      "meanProverCores": 2.7447781371650786,
+      "peakProverMiB": 156.62890625
+    },
+    {
+      "concurrency": 16,
+      "count": 100,
+      "purchasesPerSecond": 0.6654362400878515,
+      "p50Ms": 23899.032326999994,
+      "p95Ms": 31998.390304849974,
+      "p99Ms": 32095.937524369976,
+      "proveP50Ms": 1258.5539175197482,
+      "outsideProveP50Ms": 22463.177854478447,
+      "meanProverCores": 2.799423718425583,
+      "peakProverMiB": 159.1875
+    }
+  ],
+  "costs": {
+    "upfront": {
+      "scenarios": {
+        "valid": {
+          "meanGas": 820829.4,
+          "medianGas": 820833.0,
+          "meanLossMicro": 0
+        },
+        "mutated": {
+          "meanGas": 340685.6,
+          "medianGas": 340676.0,
+          "meanLossMicro": 10000.0
+        },
+        "unrelated": {
+          "meanGas": 801044.6,
+          "medianGas": 800981.0,
+          "meanLossMicro": 10000.0
+        },
+        "timeout": {
+          "meanGas": 82534.4,
+          "medianGas": 82538.0,
+          "meanLossMicro": 10000.0
+        }
+      },
+      "curve": [
+        {
+          "failurePercent": 0,
+          "lossMicro": 0.0,
+          "gas": 820829.4
+        },
+        {
+          "failurePercent": 1,
+          "lossMicro": 100.0,
+          "gas": 816701.988
+        },
+        {
+          "failurePercent": 2,
+          "lossMicro": 200.0,
+          "gas": 812574.576
+        },
+        {
+          "failurePercent": 3,
+          "lossMicro": 300.0,
+          "gas": 808447.164
+        },
+        {
+          "failurePercent": 4,
+          "lossMicro": 400.0,
+          "gas": 804319.7520000001
+        },
+        {
+          "failurePercent": 5,
+          "lossMicro": 500.0,
+          "gas": 800192.34
+        },
+        {
+          "failurePercent": 6,
+          "lossMicro": 600.0,
+          "gas": 796064.928
+        },
+        {
+          "failurePercent": 7,
+          "lossMicro": 700.0000000000001,
+          "gas": 791937.516
+        },
+        {
+          "failurePercent": 8,
+          "lossMicro": 800.0,
+          "gas": 787810.104
+        },
+        {
+          "failurePercent": 9,
+          "lossMicro": 900.0,
+          "gas": 783682.692
+        },
+        {
+          "failurePercent": 10,
+          "lossMicro": 1000.0,
+          "gas": 779555.28
+        },
+        {
+          "failurePercent": 11,
+          "lossMicro": 1100.0,
+          "gas": 775427.8680000001
+        },
+        {
+          "failurePercent": 12,
+          "lossMicro": 1200.0,
+          "gas": 771300.456
+        },
+        {
+          "failurePercent": 13,
+          "lossMicro": 1300.0,
+          "gas": 767173.044
+        },
+        {
+          "failurePercent": 14,
+          "lossMicro": 1400.0000000000002,
+          "gas": 763045.632
+        },
+        {
+          "failurePercent": 15,
+          "lossMicro": 1500.0,
+          "gas": 758918.22
+        },
+        {
+          "failurePercent": 16,
+          "lossMicro": 1600.0,
+          "gas": 754790.808
+        },
+        {
+          "failurePercent": 17,
+          "lossMicro": 1700.0000000000002,
+          "gas": 750663.396
+        },
+        {
+          "failurePercent": 18,
+          "lossMicro": 1800.0,
+          "gas": 746535.9840000002
+        },
+        {
+          "failurePercent": 19,
+          "lossMicro": 1900.0,
+          "gas": 742408.572
+        },
+        {
+          "failurePercent": 20,
+          "lossMicro": 2000.0,
+          "gas": 738281.16
+        },
+        {
+          "failurePercent": 21,
+          "lossMicro": 2100.0,
+          "gas": 734153.748
+        },
+        {
+          "failurePercent": 22,
+          "lossMicro": 2200.0,
+          "gas": 730026.336
+        },
+        {
+          "failurePercent": 23,
+          "lossMicro": 2300.0,
+          "gas": 725898.924
+        },
+        {
+          "failurePercent": 24,
+          "lossMicro": 2400.0,
+          "gas": 721771.512
+        },
+        {
+          "failurePercent": 25,
+          "lossMicro": 2500.0,
+          "gas": 717644.1000000001
+        },
+        {
+          "failurePercent": 26,
+          "lossMicro": 2600.0,
+          "gas": 713516.6880000001
+        },
+        {
+          "failurePercent": 27,
+          "lossMicro": 2700.0,
+          "gas": 709389.2760000001
+        },
+        {
+          "failurePercent": 28,
+          "lossMicro": 2800.0000000000005,
+          "gas": 705261.864
+        },
+        {
+          "failurePercent": 29,
+          "lossMicro": 2900.0,
+          "gas": 701134.4519999999
+        },
+        {
+          "failurePercent": 30,
+          "lossMicro": 3000.0,
+          "gas": 697007.0399999999
+        },
+        {
+          "failurePercent": 31,
+          "lossMicro": 3100.0,
+          "gas": 692879.6279999999
+        },
+        {
+          "failurePercent": 32,
+          "lossMicro": 3200.0,
+          "gas": 688752.216
+        },
+        {
+          "failurePercent": 33,
+          "lossMicro": 3300.0,
+          "gas": 684624.804
+        },
+        {
+          "failurePercent": 34,
+          "lossMicro": 3400.0000000000005,
+          "gas": 680497.392
+        },
+        {
+          "failurePercent": 35,
+          "lossMicro": 3500.0,
+          "gas": 676369.98
+        },
+        {
+          "failurePercent": 36,
+          "lossMicro": 3600.0,
+          "gas": 672242.568
+        },
+        {
+          "failurePercent": 37,
+          "lossMicro": 3700.0,
+          "gas": 668115.156
+        },
+        {
+          "failurePercent": 38,
+          "lossMicro": 3800.0,
+          "gas": 663987.744
+        },
+        {
+          "failurePercent": 39,
+          "lossMicro": 3900.0,
+          "gas": 659860.3319999999
+        },
+        {
+          "failurePercent": 40,
+          "lossMicro": 4000.0,
+          "gas": 655732.92
+        },
+        {
+          "failurePercent": 41,
+          "lossMicro": 4100.0,
+          "gas": 651605.508
+        },
+        {
+          "failurePercent": 42,
+          "lossMicro": 4200.0,
+          "gas": 647478.096
+        },
+        {
+          "failurePercent": 43,
+          "lossMicro": 4300.0,
+          "gas": 643350.6840000001
+        },
+        {
+          "failurePercent": 44,
+          "lossMicro": 4400.0,
+          "gas": 639223.272
+        },
+        {
+          "failurePercent": 45,
+          "lossMicro": 4500.0,
+          "gas": 635095.86
+        },
+        {
+          "failurePercent": 46,
+          "lossMicro": 4600.0,
+          "gas": 630968.4480000001
+        },
+        {
+          "failurePercent": 47,
+          "lossMicro": 4700.0,
+          "gas": 626841.0360000001
+        },
+        {
+          "failurePercent": 48,
+          "lossMicro": 4800.0,
+          "gas": 622713.624
+        },
+        {
+          "failurePercent": 49,
+          "lossMicro": 4900.0,
+          "gas": 618586.2119999999
+        },
+        {
+          "failurePercent": 50,
+          "lossMicro": 5000.0,
+          "gas": 614458.8
+        },
+        {
+          "failurePercent": 51,
+          "lossMicro": 5100.0,
+          "gas": 610331.388
+        },
+        {
+          "failurePercent": 52,
+          "lossMicro": 5200.0,
+          "gas": 606203.976
+        },
+        {
+          "failurePercent": 53,
+          "lossMicro": 5300.0,
+          "gas": 602076.564
+        },
+        {
+          "failurePercent": 54,
+          "lossMicro": 5400.0,
+          "gas": 597949.152
+        },
+        {
+          "failurePercent": 55,
+          "lossMicro": 5500.0,
+          "gas": 593821.74
+        },
+        {
+          "failurePercent": 56,
+          "lossMicro": 5600.000000000001,
+          "gas": 589694.328
+        },
+        {
+          "failurePercent": 57,
+          "lossMicro": 5699.999999999999,
+          "gas": 585566.916
+        },
+        {
+          "failurePercent": 58,
+          "lossMicro": 5800.0,
+          "gas": 581439.504
+        },
+        {
+          "failurePercent": 59,
+          "lossMicro": 5900.0,
+          "gas": 577312.0920000001
+        },
+        {
+          "failurePercent": 60,
+          "lossMicro": 6000.0,
+          "gas": 573184.6799999999
+        },
+        {
+          "failurePercent": 61,
+          "lossMicro": 6100.0,
+          "gas": 569057.2679999999
+        },
+        {
+          "failurePercent": 62,
+          "lossMicro": 6200.0,
+          "gas": 564929.856
+        },
+        {
+          "failurePercent": 63,
+          "lossMicro": 6300.0,
+          "gas": 560802.444
+        },
+        {
+          "failurePercent": 64,
+          "lossMicro": 6400.0,
+          "gas": 556675.0319999999
+        },
+        {
+          "failurePercent": 65,
+          "lossMicro": 6500.0,
+          "gas": 552547.6199999999
+        },
+        {
+          "failurePercent": 66,
+          "lossMicro": 6600.0,
+          "gas": 548420.208
+        },
+        {
+          "failurePercent": 67,
+          "lossMicro": 6700.0,
+          "gas": 544292.796
+        },
+        {
+          "failurePercent": 68,
+          "lossMicro": 6800.000000000001,
+          "gas": 540165.384
+        },
+        {
+          "failurePercent": 69,
+          "lossMicro": 6899.999999999999,
+          "gas": 536037.9720000001
+        },
+        {
+          "failurePercent": 70,
+          "lossMicro": 7000.0,
+          "gas": 531910.5599999999
+        },
+        {
+          "failurePercent": 71,
+          "lossMicro": 7100.0,
+          "gas": 527783.148
+        },
+        {
+          "failurePercent": 72,
+          "lossMicro": 7200.0,
+          "gas": 523655.736
+        },
+        {
+          "failurePercent": 73,
+          "lossMicro": 7300.0,
+          "gas": 519528.32399999996
+        },
+        {
+          "failurePercent": 74,
+          "lossMicro": 7400.0,
+          "gas": 515400.912
+        },
+        {
+          "failurePercent": 75,
+          "lossMicro": 7500.0,
+          "gas": 511273.5
+        },
+        {
+          "failurePercent": 76,
+          "lossMicro": 7600.0,
+          "gas": 507146.088
+        },
+        {
+          "failurePercent": 77,
+          "lossMicro": 7700.0,
+          "gas": 503018.676
+        },
+        {
+          "failurePercent": 78,
+          "lossMicro": 7800.0,
+          "gas": 498891.26399999997
+        },
+        {
+          "failurePercent": 79,
+          "lossMicro": 7900.0,
+          "gas": 494763.85199999996
+        },
+        {
+          "failurePercent": 80,
+          "lossMicro": 8000.0,
+          "gas": 490636.43999999994
+        },
+        {
+          "failurePercent": 81,
+          "lossMicro": 8100.000000000001,
+          "gas": 486509.02799999993
+        },
+        {
+          "failurePercent": 82,
+          "lossMicro": 8200.0,
+          "gas": 482381.61600000004
+        },
+        {
+          "failurePercent": 83,
+          "lossMicro": 8300.0,
+          "gas": 478254.204
+        },
+        {
+          "failurePercent": 84,
+          "lossMicro": 8400.0,
+          "gas": 474126.79199999996
+        },
+        {
+          "failurePercent": 85,
+          "lossMicro": 8500.0,
+          "gas": 469999.38
+        },
+        {
+          "failurePercent": 86,
+          "lossMicro": 8600.0,
+          "gas": 465871.968
+        },
+        {
+          "failurePercent": 87,
+          "lossMicro": 8700.0,
+          "gas": 461744.5559999999
+        },
+        {
+          "failurePercent": 88,
+          "lossMicro": 8800.0,
+          "gas": 457617.144
+        },
+        {
+          "failurePercent": 89,
+          "lossMicro": 8900.0,
+          "gas": 453489.73199999996
+        },
+        {
+          "failurePercent": 90,
+          "lossMicro": 9000.0,
+          "gas": 449362.31999999995
+        },
+        {
+          "failurePercent": 91,
+          "lossMicro": 9100.0,
+          "gas": 445234.90799999994
+        },
+        {
+          "failurePercent": 92,
+          "lossMicro": 9200.0,
+          "gas": 441107.4959999999
+        },
+        {
+          "failurePercent": 93,
+          "lossMicro": 9300.0,
+          "gas": 436980.0839999999
+        },
+        {
+          "failurePercent": 94,
+          "lossMicro": 9400.0,
+          "gas": 432852.67199999996
+        },
+        {
+          "failurePercent": 95,
+          "lossMicro": 9500.0,
+          "gas": 428725.25999999995
+        },
+        {
+          "failurePercent": 96,
+          "lossMicro": 9600.0,
+          "gas": 424597.848
+        },
+        {
+          "failurePercent": 97,
+          "lossMicro": 9700.0,
+          "gas": 420470.436
+        },
+        {
+          "failurePercent": 98,
+          "lossMicro": 9800.0,
+          "gas": 416343.0239999999
+        },
+        {
+          "failurePercent": 99,
+          "lossMicro": 9900.0,
+          "gas": 412215.61199999996
+        },
+        {
+          "failurePercent": 100,
+          "lossMicro": 10000.0,
+          "gas": 408088.19999999995
+        }
+      ]
+    },
+    "escrow": {
+      "scenarios": {
+        "valid": {
+          "meanGas": 967473.2,
+          "medianGas": 967490.0,
+          "meanLossMicro": 0
+        },
+        "mutated": {
+          "meanGas": 490301.8,
+          "medianGas": 490309.0,
+          "meanLossMicro": 0.0,
+          "meanRefundGas": 216622.0
+        },
+        "unrelated": {
+          "meanGas": 424143.6,
+          "medianGas": 423966.0,
+          "meanLossMicro": 0.0,
+          "meanRefundGas": 150465.0
+        },
+        "timeout": {
+          "meanGas": 323044.2,
+          "medianGas": 323049.0,
+          "meanLossMicro": 0.0,
+          "meanRefundGas": 49368.0
+        }
+      },
+      "curve": [
+        {
+          "failurePercent": 0,
+          "lossMicro": 0.0,
+          "gas": 967473.2
+        },
+        {
+          "failurePercent": 1,
+          "lossMicro": 0.0,
+          "gas": 961923.4333333333
+        },
+        {
+          "failurePercent": 2,
+          "lossMicro": 0.0,
+          "gas": 956373.6666666666
+        },
+        {
+          "failurePercent": 3,
+          "lossMicro": 0.0,
+          "gas": 950823.8999999999
+        },
+        {
+          "failurePercent": 4,
+          "lossMicro": 0.0,
+          "gas": 945274.1333333332
+        },
+        {
+          "failurePercent": 5,
+          "lossMicro": 0.0,
+          "gas": 939724.3666666666
+        },
+        {
+          "failurePercent": 6,
+          "lossMicro": 0.0,
+          "gas": 934174.6
+        },
+        {
+          "failurePercent": 7,
+          "lossMicro": 0.0,
+          "gas": 928624.8333333333
+        },
+        {
+          "failurePercent": 8,
+          "lossMicro": 0.0,
+          "gas": 923075.0666666667
+        },
+        {
+          "failurePercent": 9,
+          "lossMicro": 0.0,
+          "gas": 917525.2999999999
+        },
+        {
+          "failurePercent": 10,
+          "lossMicro": 0.0,
+          "gas": 911975.5333333333
+        },
+        {
+          "failurePercent": 11,
+          "lossMicro": 0.0,
+          "gas": 906425.7666666666
+        },
+        {
+          "failurePercent": 12,
+          "lossMicro": 0.0,
+          "gas": 900876.0
+        },
+        {
+          "failurePercent": 13,
+          "lossMicro": 0.0,
+          "gas": 895326.2333333334
+        },
+        {
+          "failurePercent": 14,
+          "lossMicro": 0.0,
+          "gas": 889776.4666666666
+        },
+        {
+          "failurePercent": 15,
+          "lossMicro": 0.0,
+          "gas": 884226.7
+        },
+        {
+          "failurePercent": 16,
+          "lossMicro": 0.0,
+          "gas": 878676.9333333332
+        },
+        {
+          "failurePercent": 17,
+          "lossMicro": 0.0,
+          "gas": 873127.1666666666
+        },
+        {
+          "failurePercent": 18,
+          "lossMicro": 0.0,
+          "gas": 867577.4
+        },
+        {
+          "failurePercent": 19,
+          "lossMicro": 0.0,
+          "gas": 862027.6333333333
+        },
+        {
+          "failurePercent": 20,
+          "lossMicro": 0.0,
+          "gas": 856477.8666666667
+        },
+        {
+          "failurePercent": 21,
+          "lossMicro": 0.0,
+          "gas": 850928.1
+        },
+        {
+          "failurePercent": 22,
+          "lossMicro": 0.0,
+          "gas": 845378.3333333334
+        },
+        {
+          "failurePercent": 23,
+          "lossMicro": 0.0,
+          "gas": 839828.5666666667
+        },
+        {
+          "failurePercent": 24,
+          "lossMicro": 0.0,
+          "gas": 834278.8
+        },
+        {
+          "failurePercent": 25,
+          "lossMicro": 0.0,
+          "gas": 828729.0333333332
+        },
+        {
+          "failurePercent": 26,
+          "lossMicro": 0.0,
+          "gas": 823179.2666666666
+        },
+        {
+          "failurePercent": 27,
+          "lossMicro": 0.0,
+          "gas": 817629.5
+        },
+        {
+          "failurePercent": 28,
+          "lossMicro": 0.0,
+          "gas": 812079.7333333333
+        },
+        {
+          "failurePercent": 29,
+          "lossMicro": 0.0,
+          "gas": 806529.9666666667
+        },
+        {
+          "failurePercent": 30,
+          "lossMicro": 0.0,
+          "gas": 800980.1999999998
+        },
+        {
+          "failurePercent": 31,
+          "lossMicro": 0.0,
+          "gas": 795430.4333333332
+        },
+        {
+          "failurePercent": 32,
+          "lossMicro": 0.0,
+          "gas": 789880.6666666666
+        },
+        {
+          "failurePercent": 33,
+          "lossMicro": 0.0,
+          "gas": 784330.8999999999
+        },
+        {
+          "failurePercent": 34,
+          "lossMicro": 0.0,
+          "gas": 778781.1333333333
+        },
+        {
+          "failurePercent": 35,
+          "lossMicro": 0.0,
+          "gas": 773231.3666666667
+        },
+        {
+          "failurePercent": 36,
+          "lossMicro": 0.0,
+          "gas": 767681.6
+        },
+        {
+          "failurePercent": 37,
+          "lossMicro": 0.0,
+          "gas": 762131.8333333333
+        },
+        {
+          "failurePercent": 38,
+          "lossMicro": 0.0,
+          "gas": 756582.0666666667
+        },
+        {
+          "failurePercent": 39,
+          "lossMicro": 0.0,
+          "gas": 751032.3
+        },
+        {
+          "failurePercent": 40,
+          "lossMicro": 0.0,
+          "gas": 745482.5333333333
+        },
+        {
+          "failurePercent": 41,
+          "lossMicro": 0.0,
+          "gas": 739932.7666666667
+        },
+        {
+          "failurePercent": 42,
+          "lossMicro": 0.0,
+          "gas": 734383.0
+        },
+        {
+          "failurePercent": 43,
+          "lossMicro": 0.0,
+          "gas": 728833.2333333334
+        },
+        {
+          "failurePercent": 44,
+          "lossMicro": 0.0,
+          "gas": 723283.4666666667
+        },
+        {
+          "failurePercent": 45,
+          "lossMicro": 0.0,
+          "gas": 717733.7000000001
+        },
+        {
+          "failurePercent": 46,
+          "lossMicro": 0.0,
+          "gas": 712183.9333333333
+        },
+        {
+          "failurePercent": 47,
+          "lossMicro": 0.0,
+          "gas": 706634.1666666666
+        },
+        {
+          "failurePercent": 48,
+          "lossMicro": 0.0,
+          "gas": 701084.4
+        },
+        {
+          "failurePercent": 49,
+          "lossMicro": 0.0,
+          "gas": 695534.6333333333
+        },
+        {
+          "failurePercent": 50,
+          "lossMicro": 0.0,
+          "gas": 689984.8666666667
+        },
+        {
+          "failurePercent": 51,
+          "lossMicro": 0.0,
+          "gas": 684435.1
+        },
+        {
+          "failurePercent": 52,
+          "lossMicro": 0.0,
+          "gas": 678885.3333333333
+        },
+        {
+          "failurePercent": 53,
+          "lossMicro": 0.0,
+          "gas": 673335.5666666667
+        },
+        {
+          "failurePercent": 54,
+          "lossMicro": 0.0,
+          "gas": 667785.8
+        },
+        {
+          "failurePercent": 55,
+          "lossMicro": 0.0,
+          "gas": 662236.0333333333
+        },
+        {
+          "failurePercent": 56,
+          "lossMicro": 0.0,
+          "gas": 656686.2666666666
+        },
+        {
+          "failurePercent": 57,
+          "lossMicro": 0.0,
+          "gas": 651136.5
+        },
+        {
+          "failurePercent": 58,
+          "lossMicro": 0.0,
+          "gas": 645586.7333333334
+        },
+        {
+          "failurePercent": 59,
+          "lossMicro": 0.0,
+          "gas": 640036.9666666667
+        },
+        {
+          "failurePercent": 60,
+          "lossMicro": 0.0,
+          "gas": 634487.2000000001
+        },
+        {
+          "failurePercent": 61,
+          "lossMicro": 0.0,
+          "gas": 628937.4333333333
+        },
+        {
+          "failurePercent": 62,
+          "lossMicro": 0.0,
+          "gas": 623387.6666666667
+        },
+        {
+          "failurePercent": 63,
+          "lossMicro": 0.0,
+          "gas": 617837.9
+        },
+        {
+          "failurePercent": 64,
+          "lossMicro": 0.0,
+          "gas": 612288.1333333333
+        },
+        {
+          "failurePercent": 65,
+          "lossMicro": 0.0,
+          "gas": 606738.3666666667
+        },
+        {
+          "failurePercent": 66,
+          "lossMicro": 0.0,
+          "gas": 601188.6000000001
+        },
+        {
+          "failurePercent": 67,
+          "lossMicro": 0.0,
+          "gas": 595638.8333333333
+        },
+        {
+          "failurePercent": 68,
+          "lossMicro": 0.0,
+          "gas": 590089.0666666667
+        },
+        {
+          "failurePercent": 69,
+          "lossMicro": 0.0,
+          "gas": 584539.3
+        },
+        {
+          "failurePercent": 70,
+          "lossMicro": 0.0,
+          "gas": 578989.5333333334
+        },
+        {
+          "failurePercent": 71,
+          "lossMicro": 0.0,
+          "gas": 573439.7666666666
+        },
+        {
+          "failurePercent": 72,
+          "lossMicro": 0.0,
+          "gas": 567890.0
+        },
+        {
+          "failurePercent": 73,
+          "lossMicro": 0.0,
+          "gas": 562340.2333333334
+        },
+        {
+          "failurePercent": 74,
+          "lossMicro": 0.0,
+          "gas": 556790.4666666668
+        },
+        {
+          "failurePercent": 75,
+          "lossMicro": 0.0,
+          "gas": 551240.7
+        },
+        {
+          "failurePercent": 76,
+          "lossMicro": 0.0,
+          "gas": 545690.9333333333
+        },
+        {
+          "failurePercent": 77,
+          "lossMicro": 0.0,
+          "gas": 540141.1666666667
+        },
+        {
+          "failurePercent": 78,
+          "lossMicro": 0.0,
+          "gas": 534591.4
+        },
+        {
+          "failurePercent": 79,
+          "lossMicro": 0.0,
+          "gas": 529041.6333333333
+        },
+        {
+          "failurePercent": 80,
+          "lossMicro": 0.0,
+          "gas": 523491.8666666667
+        },
+        {
+          "failurePercent": 81,
+          "lossMicro": 0.0,
+          "gas": 517942.1
+        },
+        {
+          "failurePercent": 82,
+          "lossMicro": 0.0,
+          "gas": 512392.3333333334
+        },
+        {
+          "failurePercent": 83,
+          "lossMicro": 0.0,
+          "gas": 506842.5666666667
+        },
+        {
+          "failurePercent": 84,
+          "lossMicro": 0.0,
+          "gas": 501292.80000000005
+        },
+        {
+          "failurePercent": 85,
+          "lossMicro": 0.0,
+          "gas": 495743.0333333333
+        },
+        {
+          "failurePercent": 86,
+          "lossMicro": 0.0,
+          "gas": 490193.2666666667
+        },
+        {
+          "failurePercent": 87,
+          "lossMicro": 0.0,
+          "gas": 484643.50000000006
+        },
+        {
+          "failurePercent": 88,
+          "lossMicro": 0.0,
+          "gas": 479093.73333333334
+        },
+        {
+          "failurePercent": 89,
+          "lossMicro": 0.0,
+          "gas": 473543.9666666667
+        },
+        {
+          "failurePercent": 90,
+          "lossMicro": 0.0,
+          "gas": 467994.20000000007
+        },
+        {
+          "failurePercent": 91,
+          "lossMicro": 0.0,
+          "gas": 462444.43333333335
+        },
+        {
+          "failurePercent": 92,
+          "lossMicro": 0.0,
+          "gas": 456894.6666666667
+        },
+        {
+          "failurePercent": 93,
+          "lossMicro": 0.0,
+          "gas": 451344.9
+        },
+        {
+          "failurePercent": 94,
+          "lossMicro": 0.0,
+          "gas": 445795.1333333334
+        },
+        {
+          "failurePercent": 95,
+          "lossMicro": 0.0,
+          "gas": 440245.36666666676
+        },
+        {
+          "failurePercent": 96,
+          "lossMicro": 0.0,
+          "gas": 434695.60000000003
+        },
+        {
+          "failurePercent": 97,
+          "lossMicro": 0.0,
+          "gas": 429145.8333333334
+        },
+        {
+          "failurePercent": 98,
+          "lossMicro": 0.0,
+          "gas": 423596.06666666677
+        },
+        {
+          "failurePercent": 99,
+          "lossMicro": 0.0,
+          "gas": 418046.30000000005
+        },
+        {
+          "failurePercent": 100,
+          "lossMicro": 0.0,
+          "gas": 412496.5333333334
+        }
+      ]
+    }
+  }
+}

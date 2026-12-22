@@ -1,3 +1,4 @@
+import Phase14 from "./Phase14";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import csv from "../../benchmarks/results/zkml_bench.csv?raw";
@@ -89,5 +90,6 @@ export default function Benchmarks() {
         {phase10Figures.map((f, i) => <button key={f.title} aria-pressed={i === phase10Figure} onClick={() => setPhase10Figure(i)}>{f.title}</button>)}</div>
         <img src={phase10Figures[phase10Figure].src} alt={phase10Figures[phase10Figure].alt}/></details>
     </div>
+    <Phase14/>
   </div>;
 }

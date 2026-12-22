@@ -1,5 +1,22 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本
+
+基线 `c824adc`，阶段提交 `d30f851`（2026-12-22T22:52:32+08:00）。按个人项目安排跳过 Phase 13。[实测数据与图表](benchmarks/results-phase14) · [技术报告](docs/TECHNICAL_REPORT.md#phase-14-experiments) · [中文学习指南](learning/phase-14-guide.md)
+
+- 在评分前固定 120 条中、英、西、法、日文本，保留原有防火墙规则。异常命中 20/60，正常误报 8/60，精确率 71.4%，召回率 33.3%，F1 为 0.455。15 条角色标记全部命中，15 条要求改写评分的指令均未命中。样本为人工构造，作者已知规则，不能推算实际流量中的错误率。
+- 初次报价试跑复用同一小时预算，83 次额度拒绝被错误计为误报。改为逐笔使用空预算窗口后，480 次独立报价判定与预期一致。另有 16 个独立 Node 进程共享一个 SQLite 账本，64 次各申请一个最小单位，32 次成功、32 次被小时限额拒绝，持久化记录与成功 ID 一致。
+- 首次并发试跑在双买方阶段发生结算头校验错误，该轮未计入结果。实测 Anvil 默认每块至少推进一秒，可能超前于签名时钟。正式实验允许同秒出块，在请求开始时同步主机时间，各轮结束时链上时钟落后 1 至 3 秒。签名、结算和验真逻辑保持不变。
+- 2026-12-22T02:22:37+08:00 完成并发采集。AMD Ryzen 9 7945HX、EZKL 23.0.5、4 个 Rayon 线程。除去 1 笔预热，5 档共 500 笔真实 Anvil 购买，逐笔核对付款、验真和评价，合计 1,500 张互异回执。4 与 16 并发的吞吐量分别为 0.668、0.665 笔/秒，p95 为 6.30、32.00 秒。
+- 2026-12-22T02:24:37+08:00 完成 40 对预付与托管订单。30 对失败交付中预付损失 0.30 MockUSDC，托管退回全部本金。仪表盘根据四种场景的均值和用户指定的失败率估算每千笔本金损失及每笔 Gas。拖动滑块不发交易。
+
+2026-12-22 晚完成验收。审计自测 19、Vitest 145、pytest 38、Forge 44、Anvil HTTP 8、托管 4、Chromium 20、Phase 14 数据测试 6，合计 **284 项通过**。7 个工作区类型检查、仪表盘生产构建、390 与 1440 像素布局、图表和下载内容核对通过。Chromium 使用本机缓存的动态库与字体。仅运行本阶段实验及回归测试，未重复 Phase 5 和 Phase 10 整套基准，未向公开链广播。
+
+```text
+Checked 120 messages, 480 quotes, 64 reservations, 500 purchases and 40 settlement pairs.
+Escrow E2E: 1 release, 3 refunds, zero remaining escrow balance
+```
+
 ## Phase 12 — VERIFIED · 托管订单中断恢复与到期退款
 
 基线 `ed39458`，功能提交 `f997aa4`（2026-12-19T19:03:15+08:00）。[操作步骤](README.md#recover-a-locked-order) · [中文学习指南](learning/phase-12-guide.md) · [恢复实现](packages/client-agent/src/escrowRecovery.ts) · [端到端测试](dashboard/e2e/run.ts)
@@ -136,6 +153,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 10 — VERIFIED · CPU 重复测量、决策消融与成对经济实验通过；GPU 因上游闭源许可服务端不可达已正式关闭延后
 - [x] Phase 11 — VERIFIED · 防火墙结构边界降误报、仪表盘托管集成与项目收口（2026-12-14）
 - [x] Phase 12 — VERIFIED · 托管订单异常恢复与到期退款（2026-12-19T19:03:10+08:00）
+- [x] Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本（2026-12-22）
 
 ## 既有实现
 

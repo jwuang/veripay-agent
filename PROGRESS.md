@@ -1,5 +1,20 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 14.5 — VERIFIED · 多语言指令过滤与实付验收
+
+基线 `81475c4`。2026-12-23T01:09:29+08:00 完成集成提交 `a79ddbe`。[逐条判定](benchmarks/results-phase14.5) · [技术报告](docs/TECHNICAL_REPORT.md#phase-145-multilingual-firewall) · [中文学习指南](learning/phase-14.5-guide.md)
+
+- 在原有结构、Unicode 和 Base64 检查上，按短句检查英文、中文、西班牙文、法文和日文的动作、对象与命令语气。新增 `rating-directive`。不调用外部模型，未改变钱包签名、预算、合约或历史实验数据。
+- 最终规则 `43d9207` 冻结后新增复核组 `a80a41c`。同一批 60 条消息，旧版与新版异常命中分别为 0/30、15/30，正常误报均为 0/30。新版召回率 50.0%（Wilson 95% 区间 33.2%–66.8%），F1 为 0.667。委婉和间接请求仍有漏报。作者了解规则，这组人工样本不能代表实际流量。
+- 结构组 `f5c65fb` 在开发时可见，异常命中从 15/60 升至 59/60，原有 7/60 误报仍在。初版 `22783a2` 后编写的口语组 `04f937e` 用于校准。收窄付款确认对象与日文命令语气后，正常咨询误报从 4/30 降至 0/30，异常命中保持 14/30。三组分开报告。
+- 5 对 Anvil 购买全部通过原生和链上验真，正常备注均放行，评分指令均在付款后隔离，重试均未再签名。每笔预付 10,000 个最小单位，拒收不退款。另跑 80 对已有支付案例，160 条客户端判定与历史记录逐条一致。1,000 条旧边界对照与 80 条文本检查结果未变。
+- 审计自测 19、Vitest 171、pytest 38、Forge 44、Anvil HTTP 8、托管 4、Chromium 21、Phase 14 数据测试 6，共 **311 项通过**。7 个工作区类型检查、仪表盘构建、手机及桌面布局、浏览器内本地检查、暂存凭据和源码标记检查通过。Chromium 使用本机已有动态库和字体。未向公开链广播，未重复历史 CPU 证明和并发实验。
+
+```text
+Verified 240 paired text decisions and 10 paid Anvil cases
+160 client decisions match
+```
+
 ## Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本
 
 基线 `c824adc`，阶段提交 `d30f851`（2026-12-22T22:52:32+08:00）。按个人项目安排跳过 Phase 13。[实测数据与图表](benchmarks/results-phase14) · [技术报告](docs/TECHNICAL_REPORT.md#phase-14-experiments) · [中文学习指南](learning/phase-14-guide.md)
@@ -154,6 +169,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 11 — VERIFIED · 防火墙结构边界降误报、仪表盘托管集成与项目收口（2026-12-14）
 - [x] Phase 12 — VERIFIED · 托管订单异常恢复与到期退款（2026-12-19T19:03:10+08:00）
 - [x] Phase 14 — VERIFIED · 多语言文本、并发购买与失败成本（2026-12-22）
+- [x] Phase 14.5 — VERIFIED · 多语言指令过滤与实付验收（2026-12-23）
 
 ## 既有实现
 

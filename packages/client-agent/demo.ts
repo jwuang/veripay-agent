@@ -47,6 +47,13 @@ try {
   const a = await createAgent(runtime, buyer);
   const b = await createAgent(runtime, otherBuyer);
   const independent = await createAgent(runtime, independentBuyer);
+  const wrongToken = await createAgent({ ...runtime, asset: runtime.manifest.identityRegistry }, buyer);
+  const head = await reader.getBlockNumber({ cacheTime: 0 });
+  await assert.rejects(wrongToken.run({ walletAddress: buyer, features: exampleFeatures, requireZkProof: true }),
+    /Reputation registry does not match the payment deployment/);
+  assert.equal(await reader.getBlockNumber({ cacheTime: 0 }), head);
+  assert.deepEqual(calls, { verify: 0, settle: 0 });
+  console.log("Paid reviews: mismatched deployment rejected before payment");
   let ratings = 0n;
   let totalScore = 0n;
   const price = 10_000n;
@@ -60,6 +67,7 @@ try {
     const elapsedMs = Number((performance.now() - clock).toFixed(3));
     const after = await Promise.all([balance(agent.payer), balance(owner)]);
     const deltas = after.map((v, i) => v - before[i]);
+    let review: { agentId: string; payer: Address; payee: Address; amount: string; score: number; tag: string } | undefined;
     const charged = scenario !== "overcharge";
     const facilitatorCalls = { verify: calls.verify - previous.verify, settle: calls.settle - previous.settle };
     assert.deepEqual(deltas, charged ? [-price, price] : [0n, 0n]);
@@ -68,6 +76,8 @@ try {
     assert.deepEqual(facilitatorCalls, charged ? { verify: 1, settle: 1 } : { verify: 0, settle: 0 });
     if (scenario === "overcharge") {
       assert(result.status === "blocked" && result.reason === "SINGLE_REQUEST_BUDGET_EXCEEDED");
+      assert.equal(evidence.paymentRef, undefined);
+      assert.equal(evidence.feedbackTx, undefined);
     } else {
       assert(result.status !== "blocked");
       assert.equal(result.payment.quote.amount, price.toString());
@@ -85,9 +95,19 @@ try {
       const { agentId, reviewer, score, paymentRef, tag } = events[0].args;
       assert.equal(agentId, BigInt(runtime.manifest.providerAgentId));
       assert.equal(reviewer.toLowerCase(), agent.payer.toLowerCase());
-      assert.equal(paymentRef, result.payment.txHash);
+      assert.equal(paymentRef, evidence.paymentRef);
+      assert.notEqual(paymentRef, result.payment.txHash);
+      const [paidBy, paidTo, paidAgent, paidAmount] = await reader.readContract({
+        address: runtime.asset, abi: tokenAbi, functionName: "payments", args: [paymentRef] });
+      assert.equal(paidBy.toLowerCase(), agent.payer.toLowerCase());
+      assert.equal(paidTo.toLowerCase(), result.payment.quote.payTo);
+      assert.equal(paidAgent, agentId);
+      assert.equal(paidAmount, price);
+      assert(await reader.readContract({ address: runtime.manifest.reputationRegistry, abi: reputationAbi,
+        functionName: "feedbackUsed", args: [paymentRef] }));
       assert.equal(score, scenario ? 0 : 100);
       assert.equal(tag, result.status === "accepted" ? "verified" : result.reason);
+      review = { agentId: String(paidAgent), payer: paidBy, payee: paidTo, amount: String(paidAmount), score, tag };
       ratings++;
       totalScore += BigInt(score);
     }
@@ -112,7 +132,7 @@ try {
     console.log(JSON.stringify({ scenario: label, status: result.status,
       reason: result.status === "accepted" ? "verified" : result.reason, ...evidence, facilitatorCalls, elapsedMs,
       buyerBefore: String(before[0]), buyerAfter: String(after[0]), providerBefore: String(before[1]), providerAfter: String(after[1]),
-      balanceDelta: deltas.map(String), reputation: summary.map(String),
+      balanceDelta: deltas.map(String), reputation: summary.map(String), review,
       settlementTx: result.status !== "blocked" ? result.payment.txHash : undefined }));
     if (result.status === "rejected") {
       const callsBeforeRetry = { ...calls };

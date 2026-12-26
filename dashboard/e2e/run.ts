@@ -92,20 +92,52 @@ async function exercise(scenario: ScenarioName, expected: Decision["status"], ru
     const feedback = await reader.getTransactionReceipt({ hash: row.feedbackTx as Hash });
     const [rating] = parseEventLogs({ abi: reputationAbi, eventName: "FeedbackSubmitted",
       logs: feedback.logs.filter(l => l.address.toLowerCase() === runtime.manifest.reputationRegistry) });
-    assert.equal(rating.args.paymentRef, row.settlementTx);
+    const [paidEvent] = parseEventLogs({ abi: tokenAbi, eventName: "PaymentRecorded",
+      logs: receipt.logs.filter(l => l.address.toLowerCase() === runtime.asset) });
+    assert.equal(paidEvent.args.payer.toLowerCase(), accounts[buyer].toLowerCase());
+    assert.equal(paidEvent.args.payee.toLowerCase(), accounts[provider].toLowerCase());
+    assert.equal(paidEvent.args.amount, amount);
+    assert.equal(paidEvent.args.agentId, BigInt(row.agentId));
+    assert.equal(paidEvent.args.paymentRef, row.paymentRef);
+    assert.notEqual(row.paymentRef, row.settlementTx);
+    assert.equal(rating.args.paymentRef, row.paymentRef);
+    assert.equal(rating.args.reviewer.toLowerCase(), paidEvent.args.payer.toLowerCase());
+    assert.equal(rating.args.agentId, paidEvent.args.agentId);
+    assert.equal(await reader.readContract({ address: runtime.manifest.reputationRegistry,
+      abi: reputationAbi, functionName: "feedbackUsed", args: [rating.args.paymentRef] }), true);
     assert.equal(rating.args.tag, expected === "accepted" ? "verified" : rule);
     const registered = (await state()).agents.find(a => a.id === row.agentId)!;
     assert.equal(registered.score, expected === "accepted" ? 100 : 0);
-  } else { assert.equal(row.validationTx, undefined); assert.equal(row.feedbackTx, undefined); }
+  } else {
+    assert.equal(row.validationTx, undefined);
+    assert.equal(row.feedbackTx, undefined);
+    assert.equal(row.paymentRef, undefined);
+  }
   const entry = page.locator(".receipt").filter({ has: page.getByText(rule, { exact: true }) }).first();
   await entry.locator("summary").click();
   await entry.getByText(row.id, { exact: true }).waitFor();
   if (row.settlementTx) await entry.getByText(row.settlementTx, { exact: true }).waitFor();
+  if (row.paymentRef) await entry.getByText(row.paymentRef, { exact: true }).waitFor({ timeout: 5000 });
   console.log("Inspector observation " + JSON.stringify({ scenario, status: row.status, rule, http: row.http,
     delta: after.map((v,i) => String(v - before[i])), elapsedMs: row.elapsedMs, settlementGas: row.settlementGas,
     validationGas: row.validationGas, verifierGas: row.verifierGas }));
 }
 test("control purchase settles and verifies", () => exercise("normal", "accepted", "VERIFIED", 1, 0));
+test("the registry rejects a transaction hash, a foreign reviewer and a second rating", async () => {
+  const before = await state();
+  const [decision] = before.decisions;
+  assert(decision.paymentRef && decision.settlementTx);
+  const submit = (account: Address, reference: string) => reader.simulateContract({
+    account, address: runtime.manifest.reputationRegistry, abi: reputationAbi, functionName: "submitFeedback",
+    args: [BigInt(decision.agentId), 100, "verified", reference as Hash],
+  });
+  await assert.rejects(submit(accounts[1], decision.settlementTx), /InvalidPaymentRef/);
+  await assert.rejects(submit(accounts[7], decision.paymentRef), /InvalidPaymentRef/);
+  await assert.rejects(submit(accounts[1], decision.paymentRef), /DuplicateFeedback/);
+  assert.deepEqual((await state()).agents, before.agents);
+  assert.equal((await state()).block, before.block);
+});
+
 test("repeated request IDs return the existing decision without a second charge", async () => {
   const before = await state();
   const [original] = before.decisions;

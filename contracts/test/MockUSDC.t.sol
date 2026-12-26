@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
+import {IdentityRegistry} from "../src/erc8004/IdentityRegistry.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 
 contract MockUSDCTest is Test {
@@ -28,6 +29,7 @@ contract MockUSDCTest is Test {
     uint256 private constant VALID_BEFORE = VALID_AFTER + 60;
     bytes32 private constant NONCE = keccak256("phase3-authorization-test");
 
+    IdentityRegistry private identity;
     MockUSDC private token;
     address private client;
     address private server;
@@ -38,7 +40,8 @@ contract MockUSDCTest is Test {
         (client, clientKey) = makeAddrAndKey("test-client");
         server = makeAddr("test-server");
         relayer = makeAddr("test-relayer");
-        token = new MockUSDC();
+        identity = new IdentityRegistry();
+        token = new MockUSDC(identity);
         token.mint(client, CLIENT_BALANCE);
         vm.warp(VALID_AFTER + 1);
     }
@@ -117,7 +120,7 @@ contract MockUSDCTest is Test {
 
     function testWrongTokenDomainReverts() public {
         Authorization memory a = _authorization();
-        Signature memory sig = _sign(a, clientKey, block.chainid, address(new MockUSDC()));
+        Signature memory sig = _sign(a, clientKey, block.chainid, address(new MockUSDC(identity)));
         vm.expectRevert(MockUSDC.InvalidAuthorizationSigner.selector);
         _relay(a, sig);
         _assertNoTransfer();
@@ -164,7 +167,7 @@ contract MockUSDCTest is Test {
     function testLocalAssetCannotDeployOnAnotherChain() public {
         vm.chainId(84532);
         vm.expectRevert(abi.encodeWithSelector(MockUSDC.LocalChainOnly.selector, 84532));
-        new MockUSDC();
+        new MockUSDC(identity);
     }
 
     function _authorization() private view returns (Authorization memory) {

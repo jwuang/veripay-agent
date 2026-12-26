@@ -17,11 +17,13 @@ const recordFields = "requestId, atMs, payTo, amount, nonce, fromBlock, settleme
 export class SqliteLedger {
   private readonly path: string;
   private readonly payTo: Address;
+  private readonly proofOnly: boolean;
 
   constructor(directory: string, scope: { network: string; asset: Address; payer: Address; payTo: Address },
     private readonly clock: () => number = Date.now) {
     if (!/^eip155:[1-9][0-9]*$/.test(scope.network)) throw new Error("Invalid ledger network");
     this.payTo = AddressSchema.parse(scope.payTo);
+    this.proofOnly = scope.network === "eip155:84532";
     const asset = AddressSchema.parse(scope.asset);
     const payer = AddressSchema.parse(scope.payer);
     mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -121,10 +123,11 @@ export class SqliteLedger {
     });
   }
 
-  finish(requestId: string, tx: Bytes32, status: "ACCEPTED" | "REJECTED", reason: string, feedback: Bytes32) {
+  finish(requestId: string, tx: Bytes32, status: "ACCEPTED" | "REJECTED", reason: string, feedback: Bytes32 | null) {
+    if (feedback === null && !this.proofOnly) throw new Error("Local decisions require a feedback receipt");
     const update = this.write(db => db.prepare(`UPDATE payments SET status=?, reason=?, feedbackTx=?
       WHERE requestId=? AND settlementTx=? AND status='SETTLED_INCOMPLETE'`)
-      .run(status, reason, Bytes32Schema.parse(feedback), RequestIdSchema.parse(requestId).toLowerCase(), Bytes32Schema.parse(tx)));
+      .run(status, reason, feedback === null ? null : Bytes32Schema.parse(feedback), RequestIdSchema.parse(requestId).toLowerCase(), Bytes32Schema.parse(tx)));
     if (!update.changes) throw new Error("Expected a confirmed payment");
   }
 

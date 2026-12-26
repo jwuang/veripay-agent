@@ -4,7 +4,7 @@
 
 1. **EIP-712、EIP-3009 与 relayer**。把授权想成一条签过名的 RPC 请求。付款方签下收款人、金额、时间窗口和 nonce，签名域还包含链 ID 与代币合约地址。这个项目由普通钱包签名，另一个账户充当 relayer，广播交易并支付 ETH Gas。`MockUSDC` 有六位小数，本次收款 `10_000` 个最小单位等于 0.01 个代币。
 2. **Authorization nonce**。把 `(付款方, nonce)` 当成数据库里的唯一键。合约在同一笔交易内消费 nonce 并改动余额。成功后重交同一签名会触发 `AuthorizationAlreadyUsed`。余额不足时，EVM 会把消费标记与余额变动一起回滚。
-3. **ERC-8004 风格的三个注册表**。Identity 把 ERC-721 身份和已确认的收款地址关联起来。Reputation 汇总独立地址提交的评分，当前 owner 和已绑定的 payee 都不能自评。Validation 的存储键为 `(agentId, validator, requestHash)`，允许两名验证者为同一请求留下各自不可覆盖的记录。这三个合约实现了项目所需的接口子集。
+3. **ERC-8004 风格的三个注册表**。Identity 把 ERC-721 身份和已确认的收款地址关联起来。本地 Reputation 汇总实际付款方提交的评分，当前 owner 和已绑定的 payee 都不能自评。Validation 的存储键为 `(agentId, validator, requestHash)`，允许两名验证者为同一请求留下各自不可覆盖的记录。这三个合约实现了项目所需的接口子集。
 4. **Halo2 的公开实例与 calldata**。可以把公开实例想成待验证函数的一组参数和结果。这里前 12 个数是量化输入，后两个是输出 logits。EZKL 把 proof 和公开实例编码成一个二进制调用包。Hook 用 `staticcall` 将原包交给固定验证器，子调用只能读状态。把第一个公开输入由 72 改成 73 后，原来的 3,072 字节证明就无法为这组参数作证。
 5. **Gas 与交易回执**。`gasleft()` 的两次读数给出一个代码段的执行成本。本次 Forge 测得有效证明的验证段为 **472,173 Gas**。本地 Anvil 上包含输入、验证、写记录和发事件的完整交易用 **636,466 Gas**，从提交到读到回执用 **35.771 ms**。这些数字各来自一次观测。回执 `status=1` 表示交易执行成功，证明是否通过要读 `valid`。
 
@@ -76,7 +76,7 @@ forge test -vv --match-test testDirectVerifierAcceptsRealEzklCalldata
 ## 4. 港大 AIDT 面试模拟 3 问 + 扩展资料
 
 1. **relayer 能改收款人、提高金额，或用同一签名多扣一次吗？** 收款人和金额参与签名摘要。改动后无法恢复出原付款地址。成功结算会原子地消费 `(付款方, nonce)`。签名域里的链 ID 和代币地址还约束签名的适用范围。
-2. **看到 agent 有 100 分，或看到一条成功上链的验证交易，分别可以推断什么？** 100 分是当前评分聚合，owner 和当前收款钱包受到自评限制，其他地址仍可能由同一人控制。`paymentRef` 是标签，付款需要另查结算回执。验证交易成功只说明写入已完成，还要按验证者找到记录并读取 `valid`。
+2. **看到 agent 有 100 分，或看到一条成功上链的验证交易，分别可以推断什么？** 100 分是当前评分聚合，owner 和当前收款钱包受到自评限制，其他地址仍可能由同一人控制。Phase 15 起，本地 `paymentRef` 对应代币合约已记录的付款授权摘要，详见[付款评价指南](phase-15-guide.md)。验证交易成功只说明写入已完成，还要按验证者找到记录并读取 `valid`。
 3. **一条 `valid=true` 记录能把模型输出绑定到某次 HTTP 请求吗？** 固定 verifier 验证了 proof 对公开输入输出的声明。`requestHash` 由调用方给出，客户端还要按电路精度核对原请求、预测和付款上下文。`ValidationEvidence` 让观察者核对具体由谁提交了哪一包字节。
 
 可对照官方草案里的签名字段、时间窗口，以及三类注册表的职责。[ERC-3009](https://eips.ethereum.org/EIPS/eip-3009) · [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004)

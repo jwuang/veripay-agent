@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { keccak256, parseEventLogs, stringToHex, toFunctionSelector, type Address, type Hash } from "viem";
+import { hashTypedData, keccak256, parseEventLogs, stringToHex, toFunctionSelector, type Address, type Hash } from "viem";
 import { guardedX402Fetch, PolicyEngine, SqliteLedger, type PaidContext } from "@veripay/guardrail";
 import { Bytes32Schema, type RiskRequest, type RiskResponse } from "@veripay/shared";
 import { hookAbi, identityAbi, reputationAbi, tokenAbi, validationAbi } from "@veripay/shared/chain";
@@ -12,7 +12,7 @@ export type Scenario = "overcharge" | "fake_proof" | "prompt_injection";
 export type Evidence = {
   http: number[]; signatures: number; reputationBefore?: number; settlementGas?: number; validationGas?: number;
   verifierGas?: number; feedbackGas?: number; nativeValid?: boolean; onchainValid?: boolean; reportedProveMs?: number;
-  requestHash?: Hash; validationTx?: Hash; feedbackTx?: Hash;
+  requestHash?: Hash; paymentRef?: Hash; validationTx?: Hash; feedbackTx?: Hash;
   firewallRules?: string[];
 };
 
@@ -79,7 +79,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
       throw new Error("Settlement did not consume this authorized transfer");
     }
     ledger.confirm(requestId, record.nonce, hash, Number(receipt.gasUsed));
-    return Number(receipt.gasUsed);
+    return receipt;
   }
   return {
     payer,
@@ -110,6 +110,16 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
     async run(request: RiskRequest, scenario?: Scenario, requestId: string = randomUUID()) {
       const evidence: Evidence = { http: [], signatures: 0 };
       const discoveryStart = performance.now();
+      if (runtime.mode === "local") {
+        const registry = { address: provider.reputationRegistry, abi: reputationAbi };
+        const [token, identity] = await Promise.all([
+          reader.readContract({ ...registry, functionName: "paymentToken" }),
+          reader.readContract({ ...registry, functionName: "identity" }),
+        ]);
+        if (token.toLowerCase() !== runtime.asset || identity.toLowerCase() !== provider.identityRegistry) {
+          throw new Error("Reputation registry does not match the payment deployment");
+        }
+      }
       const found = await discover(provider.providerWallet);
       options.observe?.("discovery", performance.now() - discoveryStart);
       if (!found.registered) throw new Error("Provider identity does not match the deployment");
@@ -122,9 +132,21 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
       }
 
       let charge: ConfirmedCharge | undefined;
+      let authorizationDigest: Hash | undefined;
       async function confirmSettlement(payment: PaidContext) {
-        evidence.settlementGas = await reconcile(payment.requestId, payment.txHash);
+        const receipt = await reconcile(payment.requestId, payment.txHash);
+        evidence.settlementGas = Number(receipt.gasUsed);
         charge = { requestId: payment.requestId, amount: payment.quote.amount, settlementTx: payment.txHash };
+        if (runtime.mode !== "local") return;
+        const records = parseEventLogs({ abi: tokenAbi, eventName: "PaymentRecorded",
+          logs: receipt.logs.filter(log => log.address.toLowerCase() === runtime.asset) });
+        const record = records[0]?.args;
+        if (records.length !== 1 || !record || record.paymentRef !== authorizationDigest || record.agentId !== id ||
+            record.payer.toLowerCase() !== payer.toLowerCase() || record.payee.toLowerCase() !== payment.quote.payTo ||
+            record.amount !== BigInt(payment.quote.amount) || record.nonce !== payment.nonce) {
+          throw new Error("Missing or mismatched agent payment evidence");
+        }
+        evidence.paymentRef = record.paymentRef;
       }
 
       async function verifyProof(payment: PaidContext, data: RiskResponse) {
@@ -167,6 +189,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
         const result = await guardedX402Fetch(url.href, request, {
           policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
           signer: { address: payer, signTypedData: async (message) => {
+            authorizationDigest = hashTypedData(message as Parameters<typeof hashTypedData>[0]);
             ledger.startSigning(requestId, await reader.getBlockNumber({ cacheTime: 0 }));
             const signed = await wallet.signTypedData(message as Parameters<typeof wallet.signTypedData>[0]);
             evidence.signatures++;
@@ -184,13 +207,26 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
             mkdirSync(denied, { recursive: true });
           }
           const positive = result.status === "accepted";
-          const feedback = await wallet.writeContract({ address: provider.reputationRegistry, abi: reputationAbi,
-            functionName: "submitFeedback", args: [id, positive ? 100 : 0, positive ? "verified" : result.reason, result.payment.txHash] });
-          const receipt = await mined(feedback);
-          evidence.feedbackGas = Number(receipt.gasUsed);
-          evidence.feedbackTx = feedback;
+          const score = positive ? 100 : 0;
+          const tag = result.status === "accepted" ? "verified" : result.reason;
+          if (runtime.mode === "local") {
+            const ref = evidence.paymentRef;
+            if (!ref) throw new Error("Cannot rate without a verified payment");
+            const feedback = await wallet.writeContract({ address: provider.reputationRegistry, abi: reputationAbi,
+              functionName: "submitFeedback", args: [id, score, tag, ref] });
+            const receipt = await mined(feedback);
+            const events = parseEventLogs({ abi: reputationAbi, eventName: "FeedbackSubmitted",
+              logs: receipt.logs.filter(log => log.address.toLowerCase() === provider.reputationRegistry) });
+            const rating = events[0]?.args;
+            if (events.length !== 1 || !rating || rating.agentId !== id || rating.paymentRef !== ref ||
+                rating.reviewer.toLowerCase() !== payer.toLowerCase() || rating.score !== score || rating.tag !== tag) {
+              throw new Error("Feedback receipt does not match the paid decision");
+            }
+            evidence.feedbackGas = Number(receipt.gasUsed);
+            evidence.feedbackTx = feedback;
+          }
           ledger.finish(requestId, result.payment.txHash, positive ? "ACCEPTED" : "REJECTED",
-            result.status === "accepted" ? "VERIFIED" : result.reason, feedback);
+            result.status === "accepted" ? "VERIFIED" : result.reason, evidence.feedbackTx ?? null);
         }
         return { result, evidence };
       } catch (error) {

@@ -118,6 +118,25 @@ describe("persistent payment reservations", () => {
     expect(open().get(requestId)).toMatchObject({ status, feedbackTx: feedback, settlementTx: tx, settlementGas: 123 });
   });
 
+  it("requires feedback for local decisions and records proof-only decisions without a review", () => {
+    for (const network of ["eip155:31337", "eip155:84532"]) {
+      const ledger = new SqliteLedger(directory, { ...scope, network });
+      const requestId = randomUUID();
+      expect(ledger.reserve({ requestId }, 1n, 1n, 1n)).toBeNull();
+      expect(ledger.bindNonce({ requestId, nonce })).toBeNull();
+      ledger.startSigning(requestId, 5n);
+      ledger.confirm(requestId, nonce, tx, 123);
+      const finish = () => ledger.finish(requestId, tx, "ACCEPTED", "VERIFIED", null);
+      if (network === "eip155:31337") {
+        expect(finish).toThrow("feedback receipt");
+        expect(ledger.get(requestId)?.status).toBe("SETTLED_INCOMPLETE");
+      } else {
+        finish();
+        expect(ledger.get(requestId)).toMatchObject({ status: "ACCEPTED", feedbackTx: null });
+      }
+    }
+  });
+
   it("serializes reservations by separate Node processes competing for one budget", async () => {
     const child = `
       import { SqliteLedger } from "./src/sqliteLedger.ts";

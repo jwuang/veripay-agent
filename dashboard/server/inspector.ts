@@ -193,7 +193,7 @@ export async function startInspector(port: number) {
         if (evidence) Object.assign(row, {
           signatures: evidence.signatures, settlementGas: evidence.settlementGas, validationTx: evidence.validationTx,
           validationGas: evidence.validationGas, verifierGas: evidence.verifierGas, nativeValid: evidence.nativeValid,
-          onchainValid: evidence.onchainValid, feedbackTx: evidence.feedbackTx, firewallRules: evidence.firewallRules });
+          onchainValid: evidence.onchainValid, feedbackTx: evidence.feedbackTx, paymentRef: evidence.paymentRef, firewallRules: evidence.firewallRules });
         row.elapsedMs = performance.now() - started;
         decisions.unshift(row);
         if (decisions.length > 100) decisions.pop();

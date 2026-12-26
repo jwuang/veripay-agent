@@ -3,7 +3,9 @@ pragma solidity ^0.8.24;
 
 import {IdentityRegistry} from "./IdentityRegistry.sol";
 
-/// @notice Local reputation signals. A paymentRef is a label, not evidence of payment.
+import {MockUSDC} from "../MockUSDC.sol";
+
+/// @notice One rating per settled authorization in the configured payment token.
 contract ReputationRegistry {
     struct Summary {
         uint256 count;
@@ -12,8 +14,11 @@ contract ReputationRegistry {
 
     IdentityRegistry public immutable identity;
     mapping(uint256 => Summary) private _summaries;
-    mapping(uint256 => mapping(address => mapping(bytes32 => bool))) private _feedbackUsed;
+    MockUSDC public immutable paymentToken;
+    mapping(bytes32 => bool) public feedbackUsed;
 
+    error InvalidPaymentToken();
+    error FeedbackUnavailable();
     error SelfFeedback(uint256 agentId);
     error InvalidScore(uint8 score);
     error InvalidPaymentRef();
@@ -23,8 +28,15 @@ contract ReputationRegistry {
         uint256 indexed agentId, address indexed reviewer, uint8 score, string tag, bytes32 indexed paymentRef
     );
 
-    constructor(IdentityRegistry identity_) {
+    constructor(IdentityRegistry identity_, MockUSDC token_) {
+        // Base Sepolia is proof-only. Never count unverified feedback there.
+        if (address(token_) == address(0)) {
+            if (block.chainid != 84532) revert InvalidPaymentToken();
+        } else if (address(token_).code.length == 0 || token_.identity() != identity_) {
+            revert InvalidPaymentToken();
+        }
         identity = identity_;
+        paymentToken = token_;
     }
 
     function submitFeedback(uint256 agentId, uint8 score, string calldata tag, bytes32 paymentRef) external {
@@ -32,10 +44,14 @@ contract ReputationRegistry {
             revert SelfFeedback(agentId);
         }
         if (score > 100) revert InvalidScore(score);
-        if (paymentRef == bytes32(0)) revert InvalidPaymentRef();
-        if (_feedbackUsed[agentId][msg.sender][paymentRef]) revert DuplicateFeedback(agentId, msg.sender, paymentRef);
+        if (address(paymentToken) == address(0)) revert FeedbackUnavailable();
+        (address payer,, uint256 paidAgent, uint256 amount) = paymentToken.payments(paymentRef);
+        if (paymentRef == bytes32(0) || payer != msg.sender || paidAgent != agentId || amount == 0) {
+            revert InvalidPaymentRef();
+        }
+        if (feedbackUsed[paymentRef]) revert DuplicateFeedback(agentId, msg.sender, paymentRef);
 
-        _feedbackUsed[agentId][msg.sender][paymentRef] = true;
+        feedbackUsed[paymentRef] = true;
         Summary storage summary = _summaries[agentId];
         summary.count += 1;
         summary.total += score;

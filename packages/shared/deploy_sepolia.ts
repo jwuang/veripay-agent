@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "dotenv";
-import { createPublicClient, createTestClient, createWalletClient, encodeDeployData, encodeFunctionData, formatEther, http, keccak256,
+import { zeroAddress, createPublicClient, createTestClient, createWalletClient, encodeDeployData, encodeFunctionData, formatEther, http, keccak256,
   parseAbi, parseEventLogs, parseTransaction, recoverTransactionAddress, TransactionNotFoundError, type Abi,
   type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
@@ -123,7 +123,7 @@ async function main() {
   }
   async function verifyDeployment() {
     const identity = await deploy("IdentityRegistry");
-    const reputation = await deploy("ReputationRegistry", [identity.address]);
+    const reputation = await deploy("ReputationRegistry", [identity.address, zeroAddress]);
     const verifier = await deploy("Halo2Verifier");
     const registry = await deploy("ValidationRegistry", [identity.address, verifier.address]);
     const hook = await canonical.readContract({ address: registry.address, abi: parseAbi(["function hook() view returns (address)"]), functionName: "hook" });

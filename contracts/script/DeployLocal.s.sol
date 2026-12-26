@@ -16,9 +16,9 @@ contract DeployLocal is Script {
         if (block.chainid != 31337) revert LocalChainOnly(block.chainid);
 
         vm.startBroadcast();
-        MockUSDC token = new MockUSDC();
         IdentityRegistry identity = new IdentityRegistry();
-        ReputationRegistry reputation = new ReputationRegistry(identity);
+        MockUSDC token = new MockUSDC(identity);
+        ReputationRegistry reputation = new ReputationRegistry(identity, token);
         Halo2Verifier verifier = new Halo2Verifier();
         ValidationRegistry validation = new ValidationRegistry(identity, address(verifier));
         uint256 providerAgentId = identity.register("urn:veripay:local:risk-provider");

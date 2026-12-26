@@ -57,7 +57,8 @@ function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
         <dt>Request ID</dt><dd>{row.id}</dd>
         {row.settlementTx && <><dt>Payment · {format.format(row.settlementGas!)} Gas</dt><dd>{row.settlementTx}</dd></>}
         {row.validationTx && <><dt>Validation · {format.format(row.validationGas!)} Gas</dt><dd>{row.validationTx}</dd></>}
-        {row.feedbackTx && <><dt>Feedback</dt><dd>{row.feedbackTx}</dd></>}
+        {row.paymentRef && <><dt>Payment reference</dt><dd>{row.paymentRef}</dd></>}
+        {row.feedbackTx && <><dt>Paid review</dt><dd>{row.feedbackTx}</dd></>}
       </dl>
     </div>
   </details>;
@@ -246,7 +247,7 @@ function App() {
         </div>
       </section>
       <section id="agents" className="section"><div className="section-title"><h2>Agent registry</h2><span>ERC-8004 · {state ? "block " + state.block : "awaiting block"}</span></div>
-        <div className="table-wrap"><table><thead><tr><th>Agent</th><th>Registered URI</th><th>Payment wallet</th><th>Reviews</th><th>Reputation</th></tr></thead>
+        <div className="table-wrap"><table><thead><tr><th>Agent</th><th>Registered URI</th><th>Payment wallet</th><th>Paid reviews</th><th>Reputation</th></tr></thead>
           <tbody>{state?.agents.map(agent => <tr key={agent.id}><td>#{agent.id}</td><td>{agent.uri}</td><td className="wallet">{agent.wallet}</td><td>{agent.reviews}</td><td>{agent.score === null ? "Unrated" : agent.score + " / 100"}</td></tr>)}</tbody>
         </table></div>{!state?.agents.length && <p className="empty">{state ? "No registrations at this block." : "Waiting for registry events."}</p>}
       </section>

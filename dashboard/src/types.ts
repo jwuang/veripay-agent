@@ -26,6 +26,7 @@ export interface Decision {
   nativeValid?: boolean;
   onchainValid?: boolean;
   feedbackTx?: string;
+  paymentRef?: string;
 }
 
 export const escrowScenarios = {

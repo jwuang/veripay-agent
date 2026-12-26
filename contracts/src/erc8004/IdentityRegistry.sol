@@ -10,7 +10,7 @@ contract IdentityRegistry is ERC721URIStorage {
 
     mapping(uint256 => address) public agentWallet;
     mapping(uint256 => address) public pendingAgentWallet;
-    mapping(address => uint256) private _agentByWallet;
+    mapping(address => uint256) public agentByWallet;
 
     error NotAgentOwner(uint256 agentId);
     error NotProposedWallet(uint256 agentId);
@@ -26,7 +26,7 @@ contract IdentityRegistry is ERC721URIStorage {
         agentId = ++_lastAgentId;
         _mint(msg.sender, agentId);
         _setTokenURI(agentId, agentURI);
-        if (_agentByWallet[msg.sender] == 0) _bindWallet(agentId, msg.sender);
+        if (agentByWallet[msg.sender] == 0) _bindWallet(agentId, msg.sender);
         emit Registered(agentId, agentURI, msg.sender);
     }
 
@@ -47,7 +47,7 @@ contract IdentityRegistry is ERC721URIStorage {
     }
 
     function getAgentByWallet(address wallet) external view returns (uint256 agentId, string memory uri, bool exists) {
-        agentId = _agentByWallet[wallet];
+        agentId = agentByWallet[wallet];
         if (agentId == 0) return (0, "", false);
         return (agentId, tokenURI(agentId), true);
     }
@@ -58,16 +58,16 @@ contract IdentityRegistry is ERC721URIStorage {
     }
 
     function _requireWalletAvailable(uint256 agentId, address wallet) private view {
-        uint256 existing = _agentByWallet[wallet];
+        uint256 existing = agentByWallet[wallet];
         if (existing != 0 && existing != agentId) revert WalletAlreadyBound(wallet);
     }
 
     function _bindWallet(uint256 agentId, address wallet) private {
         if (wallet != address(0)) _requireWalletAvailable(agentId, wallet);
         address previous = agentWallet[agentId];
-        if (previous != address(0)) delete _agentByWallet[previous];
+        if (previous != address(0)) delete agentByWallet[previous];
         agentWallet[agentId] = wallet;
-        if (wallet != address(0)) _agentByWallet[wallet] = agentId;
+        if (wallet != address(0)) agentByWallet[wallet] = agentId;
         delete pendingAgentWallet[agentId];
         emit AgentWalletChanged(agentId, wallet);
     }

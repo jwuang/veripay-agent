@@ -148,6 +148,23 @@ Gas falls at higher failure rates because some paths terminate before proof veri
 
 **Payment integration.** We varied the note in [two paid pairs](../benchmarks/results-phase14.5/live.json) on a disposable Anvil chain with isolated buyer state. All four requests signed once, paid 10,000 micro-USDC and passed native and on-chain proof verification. Both ordinary notes were accepted. Both rating instructions were rejected after settlement and retries were blocked before another signature.
 
+### Phase 15 payment-backed reviews
+
+**Eligibility.** A transaction hash supplied by a reviewer cannot establish who paid. On local Anvil, MockUSDC now writes an on-chain record keyed by the signed EIP-712 digest after transferring a positive amount with EIP-3009. The digest covers the token domain, chain, payer, payee, amount, validity window and nonce. The token snapshots the agent registered to the payee at settlement. An unregistered payee, self-transfer or payment by the agent owner yields no review eligibility. An unsuccessful transfer leaves no record.
+
+**Attribution.** The client checks the registry's identity and token bindings before payment. It matches the signed digest, buyer, payee, amount, nonce and agent to the token event in the settlement receipt. The registry reads the payment directly from the pinned token, verifies the reviewer and agent, rejects current self-ratings, and consumes the reference atomically with the score update. The client then checks the feedback event. Receipt recovery remains read-only. [Token](../contracts/src/MockUSDC.sol) · [Registry](../contracts/src/erc8004/ReputationRegistry.sol) · [Contract tests](../contracts/test/ReputationRegistry.t.sol)
+
+| Local scenario | Settlement Gas | Feedback Gas | Score | Running integer average |
+| --- | ---: | ---: | ---: | ---: |
+| First successful purchase | 182,866 | 113,865 | 100 | 100 |
+| Independent successful purchase | 165,790 | 79,665 | 100 | 100 |
+| Mutated proof | 165,802 | 76,913 | 0 | 66 |
+| Flagged advisory | 165,802 | 76,949 | 0 | 50 |
+
+These are [single observations](../benchmarks/results-phase15/paid_reviews.jsonl) from a disposable Anvil run. Each paid request moved 10,000 micro-USDC. The four blocked requests produced no feedback. The browser suite checked three rejected contract calls using a settlement transaction hash, another buyer's reference and an already consumed reference. The 80 original pairs retained all 160 client outcomes. Historical Gas and throughput measurements predate this extra storage and verification work.
+
+**Limits.** The registry proves that an eligible transfer occurred. It does not verify the quoted price, the HTTP exchange, delivery, the reviewer's honesty or one-person-one-wallet ownership. A low-value direct authorization qualifies. The existing local cold-start policy still permits the configured registered provider until its first rating. Escrow uses a different payment path. The public proof demonstration provides no comparable payment attestation, so automatic feedback is disabled on that network.
+
 ### Public testnet verification
 
 On Base Sepolia (chain 84532), the [Halo2 verifier deployment](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) consumed 2,959,031 Gas. A [separate proof transaction](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) at block 71,279,248 consumed 636,478 Gas, including 480,270 Gas inside the verification call. The registry recorded a valid proof for agent 1, the submitting validator and the Keccak-256 digest of the EZKL calldata. The deployed verifier runtime matched the local build. This test used one synthetic calibration sample. It demonstrates public verification, not a testnet USDC purchase or a measure of model accuracy. [Receipt manifest](../contracts/deployments/base-sepolia.json)

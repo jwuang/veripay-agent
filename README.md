@@ -33,8 +33,25 @@ flowchart LR
     A -->|"bind request and verify"| V["Native verifier and Halo2 hook"]
     V --> R["Validation registry"]
     A -->|"discover and rate"| I["Identity and reputation registries"]
+    I -->|"check the settled authorization"| T
     I -->|"block-pinned reads"| UI
 ```
+
+## Payment-backed reviews (Phase 15)
+
+On local Anvil, **one settled authorization gives its payer one review of the agent that received it**. Run `pnpm run demo:local` or expand a paid decision in the inspector. The **Payment reference** identifies the authorization recorded by MockUSDC. **Payment** and **Paid review** link the two transactions through that reference. A rejected response can still earn a zero score if settlement succeeded.
+
+| Field | What it identifies |
+| --- | --- |
+| `settlementTx` | Transaction that transferred MockUSDC |
+| `paymentRef` | EIP-712 digest of the signed EIP-3009 authorization, recorded on successful payment |
+| `feedbackTx` | Transaction that consumed the reference and recorded the score |
+
+[MockUSDC](contracts/src/MockUSDC.sol) records positive authorized transfers to a registered agent wallet, excluding self-transfers and payments by that agent's owner. A later wallet change cannot redirect a review to another agent. The [registry](contracts/src/erc8004/ReputationRegistry.sol) independently checks the payer, original agent and unused reference, and rejects current owner or wallet self-ratings. Ordinary transfers, minting and escrow funding do not issue references. A payment alone does not prove delivery, service quality or independence of the two parties. Even a small eligible transfer can support a review.
+
+**Existing local deployments need fresh contracts.** Keep the previous chain, manifest and ledger until outstanding payments or refunds are resolved. Start a separate Anvil and follow the [local deployment steps](#verify-phase-3) with a fresh ledger for the new deployment. The disposable launchers already deploy the updated contracts.
+
+This feature applies only to local upfront payments. The published Base Sepolia deployment is unchanged. The client skips automatic feedback on Base Sepolia and new proof-only deployments disable review submission. Earlier performance and Gas tables predate the extra payment record. [Measured local reviews](benchmarks/results-phase15/paid_reviews.jsonl) · [Technical report](docs/TECHNICAL_REPORT.md#phase-15-payment-backed-reviews) · [中文学习指南](learning/phase-15-guide.md)
 
 ## Proof-conditioned escrow
 
@@ -298,7 +315,7 @@ cat contracts/deployments/local.json
 
 Use the manifest after a successful broadcast. It identifies the six contracts and the example provider registered to the deployer. It is local state and must be regenerated when the Anvil chain is reset. `MockUSDC` implements the EOA `transferWithAuthorization` path with six decimals and the EIP-712 domain `MockUSDC` / `2`.
 
-The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. A feedback reference labels the payment. Establishing settlement requires its receipt.
+The registries use the project's ERC-8004-inspired interfaces. A new payee confirms a proposed wallet on-chain, and ERC-721 ownership transfer clears both active and pending wallet bindings. Local feedback requires an unused [payment reference](#payment-backed-reviews-phase-15) issued by the configured token.
 
 Each validation writes one immutable record keyed by agent, validator and request hash. The registry emits `ValidationRecorded` with the verdict and verification Gas, then `ValidationEvidence` with the indexed validator and the calldata digest. This lets a log reader locate the individual record even when several validators check the same request. The verdict covers the proof and its public instances. The client must also match the inputs, prediction and payment to its HTTP request. [Phase 3 guide](learning/phase-3-guide.md)
 

@@ -27,8 +27,8 @@ contract RiskEscrowTest is Test {
     bytes32 packetHash;
 
     function setUp() public {
-        token = new MockUSDC();
         identity = new IdentityRegistry();
+        token = new MockUSDC(identity);
         vm.prank(provider);
         agentId = identity.register("urn:veripay:escrow");
         registry = new ValidationRegistry(identity, address(new Halo2Verifier()));

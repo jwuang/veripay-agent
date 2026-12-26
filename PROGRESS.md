@@ -1,5 +1,22 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 15 — VERIFIED · 评价与实际付款绑定
+
+基线 `d0ef310`，功能提交 `451ab98`（2026-12-27T00:47:17+08:00）。[逐笔实测](benchmarks/results-phase15/paid_reviews.jsonl) · [评价合约](contracts/src/erc8004/ReputationRegistry.sol) · [技术报告](docs/TECHNICAL_REPORT.md#phase-15-payment-backed-reviews) · [中文指南](learning/phase-15-guide.md)
+
+- 本地 MockUSDC 在符合条件的 EIP-3009 转账成功后，按签名摘要记录买方、收款钱包、当时的 Agent ID 和金额。客户端核对签名、结算事件与评价回执。只有原始付款方可以用同一凭证给该 Agent 评价一次，服务商换绑钱包不会改变已有凭证的归属。
+- 合约测试覆盖未付款、余额不足、零金额、自转账、冒用评价、换绑收款人、所有权变更和重复评价。浏览器使用真实付款记录模拟提交，确认交易哈希、其他付款人和重复评价均被拒绝，链上汇总保持不变。
+- 2026-12-26T00:07:02+08:00 完成 80 对本地支付案例，160 条客户端判定与历史结果逐条一致。2026-12-27 复查本地演示，错误部署配置在付款前被拒绝。4 笔付款分别计 100、100、0、0 分，最终均分 50。首笔结算消耗 182,866 Gas，评价消耗 113,865 Gas。此前的历史 Gas 表未包含本阶段的凭证写入。
+- 范围限于本地授权转账。任意符合条件的正数金额都可能产生评价资格，不能证明服务交付、评分客观性或用户身份独立。托管不自动评价。新建的 Base Sepolia 验真部署不接受无凭证评分，已有公开部署未变更。旧本地环境需重新部署，详见 [README](README.md#payment-backed-reviews-phase-15)。
+
+审计自测 19、Vitest 169、pytest 38、Forge 55、Anvil HTTP 8、托管 4、Chromium 22、数据测试 6，共 **321 项通过**。另核对 96 条中英文判定，4 笔双语购买，7 个工作区类型检查，仪表盘构建和本地部署演练。Chromium 使用本机缓存的动态库和字体。未广播公开链交易，未重跑历史 CPU 扫描和并发实验。
+
+```text
+Paid reviews: mismatched deployment rejected before payment
+Phase 4 E2E: 4 required scenarios, 1 independent purchase, 3 blocked retries, 0 skipped
+Sepolia rehearsal: local valid proof, 636478 receipt Gas, 480270 verifier Gas, retry mined zero blocks
+```
+
 ## Phase 14.5 · 中文和英文
 
 2026-12-23 起只维护中文、英文及中英混合文本。仪表盘、实验输入、交付数据和文档均采用双语范围。通用结构、Unicode 和 Base64 检查仍对所有输入生效。下列文本指标仅统计中英文样本。
@@ -166,6 +183,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 12 — VERIFIED · 托管订单异常恢复与到期退款（2026-12-19T19:03:10+08:00）
 - [x] Phase 14 — VERIFIED · 中英文文本、并发购买与失败成本（2026-12-22）
 - [x] Phase 14.5 — VERIFIED · 中英文指令过滤与实付验收（2026-12-23）
+- [x] Phase 15 — VERIFIED · 评价与实际付款绑定（2026-12-27）
 
 ## 既有实现
 

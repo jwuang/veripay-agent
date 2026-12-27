@@ -1,5 +1,21 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 16 — VERIFIED · Base Sepolia 测试 USDC 实付与验真
+
+基线 `fde6694`，功能提交 `2745868`（2026-12-27T21:24:27+08:00）。[公开付款凭证](contracts/deployments/base-sepolia-payment.json) · [只读核验](README.md#base-sepolia-purchase) · [中文指南](learning/phase-16-guide.md) · [实验说明](docs/TECHNICAL_REPORT.md#phase-16-public-payment)
+
+- 复用 Phase 7 已部署的验证器与 Agent 1。使用独立测试买方，免费水龙头提供 20 测试 USDC 和 0.0005 测试 ETH。没有从部署钱包转出测试 ETH。网关和 CPU 证明服务运行在本机，中继结算、代币转账和验证记录使用 Base Sepolia（84532）。买方私钥保存在 Git 忽略的本机文件中。
+- 2026-12-27T19:39:14+08:00，[付款交易](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) 成功，区块 77,248,429，102,840 Gas。客户端观察到 HTTP 402 → 200，授权签名 1 次。USDC 合约发出授权使用与转账事件，买方和服务商在结算区块分别变化 −10,000 和 +10,000 个最小单位。
+- 2026-12-27T19:39:17+08:00，[买方验真交易](https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec) 成功，区块 77,248,444，636,478 Gas，其中验真段 480,270 Gas。验证记录为 `valid=true`，证明包对应 12 个合成输入。两笔交易均达到最终确认。既有测试网服务商尚无评分，本次只对固定地址、固定价格、已注册且评价数与分数均为零的服务商启用首次购买例外。公开链不自动评价。
+- 三次只读查询返回相同账单。买方钱包发出交易数仍为 1，余额为 19.99 测试 USDC 与 0.000496181031426289 测试 ETH。原部署钱包的测试 ETH 余额未变。测试网演示没有执行主网交易或重复付款。
+
+审计自测 19、Vitest 172、pytest 38、Forge 55、Anvil HTTP 8、托管 4、Chromium 23、数据测试 6，共 **325 项通过**。另通过 7 个工作区类型检查、仪表盘构建、390/1440 像素布局及测试网收据下载检查。买方私钥未进入 Git 暂存内容或仪表盘构建。未重跑历史并发、CPU 扫描与支付基准。
+
+```text
+Base Sepolia 84532: block 71279248, agent 1, valid=true
+Native proof and Base Sepolia eth_call passed. Buyer: 20 test USDC, 0.0005 test ETH
+```
+
 ## Phase 15 — VERIFIED · 评价与实际付款绑定
 
 基线 `d0ef310`，功能提交 `451ab98`（2026-12-27T00:47:17+08:00）。[逐笔实测](benchmarks/results-phase15/paid_reviews.jsonl) · [评价合约](contracts/src/erc8004/ReputationRegistry.sol) · [技术报告](docs/TECHNICAL_REPORT.md#phase-15-payment-backed-reviews) · [中文指南](learning/phase-15-guide.md)
@@ -184,6 +200,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 14 — VERIFIED · 中英文文本、并发购买与失败成本（2026-12-22）
 - [x] Phase 14.5 — VERIFIED · 中英文指令过滤与实付验收（2026-12-23）
 - [x] Phase 15 — VERIFIED · 评价与实际付款绑定（2026-12-27）
+- [x] Phase 16 — VERIFIED · Base Sepolia 测试 USDC 实付与验真（2026-12-27）
 
 ## 既有实现
 

@@ -28,6 +28,7 @@ export class SettledRequestError extends Error {
 
 export type TimedStep = "discovery" | "policyLookup" | "policyTotal" | "onchainVerify";
 export async function createAgent(runtime: Runtime, selected?: Address, options: {
+  sepoliaDemoRecipient?: Address;
   maxHourlySpendUsd?: number; observe?: (step: TimedStep, ms: number) => void;
 } = {}) {
   const reader = await chainReader(runtime);
@@ -35,6 +36,11 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
   const payer = wallet.account.address;
   const provider = runtime.manifest;
   const id = BigInt(provider.providerAgentId);
+  const demoRecipient = options.sepoliaDemoRecipient;
+  if (demoRecipient && (runtime.mode !== "base-sepolia" || runtime.chain.id !== 84532 ||
+      demoRecipient !== provider.providerWallet || demoRecipient === payer.toLowerCase())) {
+    throw new Error("Invalid testnet recipient");
+  }
   const ledger = new SqliteLedger(process.env.VERIPAY_LEDGER_DIR || join(repoRoot, ".veripay", "ledger"),
     { network: runtime.network, asset: runtime.asset, payer, payTo: provider.providerWallet });
   const denied = join(process.env.DENYLIST_DIR || join(repoRoot, ".cache", "denylist"),
@@ -51,9 +57,9 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
     allowedNetworks: [runtime.network], allowedAssets: [runtime.asset], allowedRecipients: [provider.providerWallet],
     blockedRecipients: [], requireErc8004Registration: true,
     minReputationScore: Number(process.env.MIN_REPUTATION_SCORE || 60),
-    maxSingleRequestUsd: 0.05, maxHourlySpendUsd: options.maxHourlySpendUsd ?? 0.5, maxDailySpendUsd: 2,
+    maxSingleRequestUsd: demoRecipient ? 0.01 : 0.05, maxHourlySpendUsd: options.maxHourlySpendUsd ?? 0.5, maxDailySpendUsd: 2,
     requireZkVerification: true, enablePromptFirewall: true,
-  }, { ledger, trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : undefined, lookupReputation: async (_network, recipient) => {
+  }, { ledger, trustedUnratedRecipient: runtime.mode === "local" ? provider.providerWallet : demoRecipient, lookupReputation: async (_network, recipient) => {
     const start = performance.now();
     const found = await discover(recipient);
     options.observe?.("policyLookup", performance.now() - start);
@@ -187,7 +193,7 @@ export async function createAgent(runtime: Runtime, selected?: Address, options:
 
       try {
         const result = await guardedX402Fetch(url.href, request, {
-          policy, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
+          policy, expectedAmount: demoRecipient ? "10000" : undefined, network: runtime.network, asset: runtime.asset, domainName: runtime.domainName, agentId: provider.providerAgentId,
           signer: { address: payer, signTypedData: async (message) => {
             authorizationDigest = hashTypedData(message as Parameters<typeof hashTypedData>[0]);
             ledger.startSigning(requestId, await reader.getBlockNumber({ cacheTime: 0 }));

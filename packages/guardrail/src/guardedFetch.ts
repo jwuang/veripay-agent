@@ -27,6 +27,7 @@ export interface PaymentGates {
   asset: Address;
   domainName: string;
   agentId: number;
+  expectedAmount?: string;
   onResponse?: (status: number) => void;
   onPolicyEvaluated?: (ms: number) => void;
   onFirewallHit?: (field: string, triggers: string[]) => void;
@@ -80,6 +81,10 @@ export async function guardedX402Fetch(url: string, input: RiskRequest, gates: P
   }
   const offer = required.accepts.find((q) => q.network === gates.network && q.scheme === "exact" &&
     q.asset.toLowerCase() === gates.asset.toLowerCase()) ?? required.accepts[0];
+  if (!offer) return { status: "blocked", reason: "INVALID_CHALLENGE" };
+  if (gates.expectedAmount !== undefined && offer.amount !== gates.expectedAmount) {
+    return { status: "blocked", reason: "UNEXPECTED_AMOUNT" };
+  }
   const extra = offer.extra;
   if (!extra || extra.name !== gates.domainName || extra.version !== "2" ||
     (extra.assetTransferMethod ?? "eip3009") !== "eip3009" ||

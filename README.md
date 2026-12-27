@@ -1,6 +1,8 @@
 # VeriPay-Agent
 
-VeriPay buys a credit-risk inference over HTTP 402, settles the authorized MockUSDC transfer on Anvil, and verifies the result with EZKL and an on-chain Halo2 verifier. The client checks the quote before signing and records a rating after checking the response.
+VeriPay buys a credit-risk inference over HTTP 402, checks the quote before signing and verifies the result with EZKL and an on-chain Halo2 verifier. Local Anvil purchases use MockUSDC and support payment-backed reviews.
+
+**Base Sepolia** · A separate buyer paid 0.01 test USDC for an inference and verified the result on-chain. [USDC settlement](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) · [Proof transaction](https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec) · [Check without a wallet](#base-sepolia-purchase)
 
 [中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
 
@@ -161,7 +163,30 @@ VeriPay stopped 30 cases before signing and rejected 30 responses after settleme
 
 ## Verification and Base Sepolia
 
-**Verified on Base Sepolia (chain 84532).** On 2026-12-13 at 16:01:58 UTC, the registry recorded `valid=true` for agent 1 and the digest of a synthetic EZKL proof packet. This was a public proof verification, not a USDC payment.
+### Base Sepolia purchase
+
+On 2026-12-27, a dedicated buyer used the local gateway, the public x402 test facilitator and [Circle test USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses) on [Base Sepolia](https://docs.base.org/get-started/connect-to-base) (84532). One HTTP 402 challenge led to one signed 0.01 USDC authorization and a 200 response. The buyer verified a CPU-generated proof locally and submitted it to the existing hook for agent 1. The testnet flow uses upfront settlement and sends no reputation transaction.
+
+| Operation | Time (UTC) | Block | Receipt Gas |
+| --- | --- | ---: | ---: |
+| [USDC settlement](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) | 11:39:14 | 77,248,429 | 102,840 |
+| [Buyer proof verification](https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec) | 11:39:17 | 77,248,444 | 636,478 |
+
+**Read-only check.** After installing the JS dependencies, run `pnpm run pay:sepolia --verify`. This checks the [recorded payment](contracts/deployments/base-sepolia-payment.json) using the official RPC. It needs Python 3 to launch the command, no wallet and no local model. It checks the token domain, authorization nonce, transfer, block-level balance changes (−10,000 / +10,000), 12 public inputs, request binding, registry events, finality and `valid=true`. The verifier segment used 480,270 Gas within the second receipt. The local [inspector](#run-the-payment-inspector) shows both links and the downloadable receipt.
+
+**Optional test purchase.** Use the published deployment and the matching [Phase 2 artifacts](#verify-phase-2). The command pins the chain, USDC contract, hook, agent, provider, facilitator and exact price. It refuses a different deployment. The provider had zero reviews, so this demo alone permits the explicitly pinned, registered first recipient when both count and score are zero. The ordinary client's reputation policy is unchanged.
+
+1. `pnpm run pay:sepolia --init-buyer` prints the test buyer address. It uses `BASE_SEPOLIA_CLIENT_PRIVATE_KEY` if configured, otherwise creates or reuses a private, plaintext `.veripay/sepolia-buyer.key` (0600). Use a separate test-only wallet. Never put real assets in it or share the key.
+2. Fund that address on Base Sepolia with [test USDC](https://faucet.circle.com/) and [test ETH](https://docs.base.org/get-started/get-funds) for the buyer's verification Gas. The facilitator submits the USDC transfer.
+3. `pnpm run pay:sepolia --check` starts a temporary local prover and gateway, obtains an unsigned quote and simulates a real proof with `eth_call`. This is the default mode. Check the printed buyer, recipient and funding status.
+4. **Only `pnpm run pay:sepolia --buy` authorizes a purchase.** It spends 0.01 test USDC plus verification Gas and publishes synthetic model inputs on-chain. It saves the request ID before signing. A recorded intent prevents a second authorization by that buyer in this workspace. Keep the journal and SQLite ledger together.
+5. `pnpm run pay:sepolia --recover` rechecks the saved transaction pair or looks for an unconfirmed payment. It sends no transaction. An interrupted paid request can still lack a result. Recovery cannot recreate delivery or refund the buyer. New verified receipts stay in `.veripay/` and never replace the published file.
+
+[Chinese walkthrough](learning/phase-16-guide.md) · [Technical report](docs/TECHNICAL_REPORT.md#phase-16-public-payment)
+
+### Original verifier deployment
+
+On 2026-12-13 at 16:01:58 UTC, the initial proof demonstration registered `valid=true` for agent 1 using a synthetic calibration sample. Phase 16 reused its contracts.
 
 | Transaction | Block | Receipt Gas |
 | --- | ---: | ---: |
@@ -185,7 +210,7 @@ bash scripts/audit_honesty.sh
 - `pnpm run deploy:sepolia --init-wallet` creates an ignored, owner-only `.env` with a fresh test key and the official RPC. It prints only the public address and refuses to replace an existing configuration. Alternatively, set `BASE_SEPOLIA_RPC_URL` and `BASE_SEPOLIA_DEPLOYER_PRIVATE_KEY` yourself.
 - Fund the address with [Base Sepolia test ETH](https://docs.base.org/get-started/get-funds#testnet-base-sepolia), then run `pnpm run deploy:sepolia --check` to read the network, address and balance without signing. No USDC is needed for proof verification.
 
-**Only the command without options broadcasts:** `pnpm run deploy:sepolia`. It checks chain 84532 and compares the block hash at the official RPC's finalized height, waits for confirmations on the official RPC, then reads back the verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print two Basescan links. Retries use the same signer and saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
+**The deployment command `pnpm run deploy:sepolia` broadcasts new deployment transactions.** It checks chain 84532 and compares the block hash at the official RPC's finalized height, waits for confirmations on the official RPC, then reads back the verdict and digest. Only then does it write `contracts/deployments/base-sepolia.json` and print two Basescan links. Retries use the same signer and saved signed transactions in the ignored broadcast directory. [Base network details](https://docs.base.org/get-started/connect-to-base)
 
 ## Prerequisites
 

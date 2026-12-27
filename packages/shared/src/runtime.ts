@@ -16,8 +16,8 @@ const manifestSchema = z.object({
   riskEscrow: AddressSchema.optional(),
 });
 
-export function readRuntime() {
-  loadEnv({ path: resolve(repoRoot, ".env"), quiet: true });
+export function readRuntime(options: { skipEnvFile?: boolean } = {}) {
+  if (!options.skipEnvFile) loadEnv({ path: resolve(repoRoot, ".env"), quiet: true });
   const mode = z.enum(["local", "base-sepolia"]).parse(process.env.NETWORK_MODE ?? "local");
   const local = mode === "local";
   const chain = local ? foundry : baseSepolia;
@@ -41,7 +41,7 @@ export function readRuntime() {
 export type Runtime = ReturnType<typeof readRuntime>;
 
 export async function chainReader(runtime: Runtime) {
-  const client = createPublicClient({ chain: runtime.chain, transport: http(runtime.rpc), pollingInterval: 100 });
+  const client = createPublicClient({ chain: runtime.chain, transport: http(runtime.rpc), pollingInterval: runtime.mode === "local" ? 100 : 1500 });
   if (await client.getChainId() !== runtime.chain.id) throw new Error("RPC chain mismatch");
   return client;
 }
@@ -62,5 +62,5 @@ export async function chainWallet(runtime: Runtime, role: "client" | "relayer", 
     account = AddressSchema.parse(selected ?? (configured || accounts[role === "client" ? 1 : 2]));
     if (!accounts.some((a) => a.toLowerCase() === account)) throw new Error("Local wallet must be unlocked on Anvil");
   }
-  return createWalletClient({ chain: runtime.chain, transport, account, pollingInterval: 100 });
+  return createWalletClient({ chain: runtime.chain, transport, account, pollingInterval: runtime.mode === "local" ? 100 : 1500 });
 }

@@ -1,5 +1,7 @@
 # VeriPay-Agent 公开链验真与 GPU 部署交接
 
+Phase 16 已完成一次 0.01 测试 USDC 购买和链上验真。只读复核用 `pnpm run pay:sepolia --verify`，无需新钱包或充值。[结算](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) · [买方验真](https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec) · [付款清单](../contracts/deployments/base-sepolia-payment.json) · [操作指南](../learning/phase-16-guide.md)。注意下方的重新部署会替换本地部署清单，与已发布的购买凭证不再匹配。
+
 Phase 7 已使用 CPU 证明完成公开链验真。[验证器部署](https://sepolia.basescan.org/tx/0xcfc1d27183138aedeffb21ed8308c35b8b10e2996eed0cfbe4392df21fa1c06c) · [证明验证](https://sepolia.basescan.org/tx/0xa6a34164ba50de050e27d560168abb9bc0ec252d7ca01ffc64462a31f44ce22e) · [部署清单](../contracts/deployments/base-sepolia.json)。GPU 实测仍待许可，与这次验真无关。
 
 **只想检查已发布的结果？** 在安装 JS 依赖后运行 `pnpm run verify:sepolia`，无需私钥或领币。应看到 `block 71279248, agent 1, valid=true` 和 `636478 receipt, 480270 verifier`。下方第一节是重新部署流程，使用新钱包重新部署会产生新交易并替换本地清单。

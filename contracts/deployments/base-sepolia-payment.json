@@ -1,0 +1,24 @@
+{
+  "chainId": 84532,
+  "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+  "provider": "0xa3062d4b26de74d09e6665dceb0a92d8cb7226f6",
+  "amount": "10000",
+  "agentId": 1,
+  "buyer": "0xb63e3b2061e1152499f7e71976cb915fa5e789aa",
+  "requestId": "a800710e-2f77-4d02-a8bc-58463e416267",
+  "settlementTx": "0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8",
+  "validationTx": "0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec",
+  "nonce": "0xb0c2f81d7d25d20942ce4a7d74412751c0ecb63349b58d2a1df99c954ebb37e9",
+  "settlementBlock": "77248429",
+  "settlementGas": "102840",
+  "validationBlock": "77248444",
+  "validationGas": "636478",
+  "requestHash": "0x1114e2b69dcca658f194d51b0ca0505b4f6b90a5c6ee20232925f2ccae7c61d1",
+  "calldataHash": "0x7c14d218035d26f724eea9edfbeca46b30d47b3bb07bacb8bdf6a5678a89b08e",
+  "verifierGas": "480270",
+  "valid": true,
+  "balanceDelta": [
+    "-10000",
+    "10000"
+  ]
+}

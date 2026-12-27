@@ -387,6 +387,24 @@ test("Chinese and English note inspection stays in the browser", async () => {
   assert.deepEqual(bytes, await readFile(resolve(repoRoot, "benchmarks/results-phase14.5/summary.json")));
 });
 
+test("public testnet receipt links match the recorded purchase without broadcasting", async () => {
+  const data = await readFile(resolve(repoRoot, "contracts/deployments/base-sepolia-payment.json"));
+  const proof = JSON.parse(data.toString());
+  const section = page.getByRole("region", { name: "Base Sepolia purchase" });
+  const before = await state();
+  assert.equal(proof.chainId, 84532);
+  assert.deepEqual(proof.balanceDelta, ["-10000", "10000"]);
+  assert.equal(proof.valid, true);
+  await section.getByText("0.01 test USDC", { exact: true }).waitFor();
+  for (const [label, hash] of [["Settlement", proof.settlementTx], ["Verification", proof.validationTx]]) {
+    const link = section.getByRole("link", { name: new RegExp(label + " block") });
+    assert.equal(await link.getAttribute("href"), "https://sepolia.basescan.org/tx/" + hash);
+  }
+  const url = await section.getByRole("link", { name: "Download public receipt" }).getAttribute("href");
+  assert.deepEqual(Buffer.from(await (await fetch(new URL(url!, inspector.url))).arrayBuffer()), data);
+  assert.equal((await state()).block, before.block);
+});
+
 test("published charts and downloads match the evidence on desktop and mobile", async () => {
   await page.getByRole("combobox").selectOption("receipt_gas");
   assert(await page.locator(".chart .recharts-surface").count() > 0);

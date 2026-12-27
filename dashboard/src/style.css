@@ -158,3 +158,17 @@ select { padding: 4px 8px; border: 1px solid #a5bac8; border-radius: 4px; color:
   .firewall-table th,.firewall-table td { white-space: normal; overflow-wrap: anywhere; padding: 9px 6px }
   .firewall-table th:first-child { width: 40% }
 }
+
+.public-receipt { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; padding: clamp(16px, 3vw, 30px); background: white; border: 1px solid var(--line); border-radius: 12px }
+.public-receipt strong { color: var(--teal); font-size: 26px; font-weight: 700 }
+.public-receipt p { margin: 5px 0 12px; color: var(--quiet); max-width: 45ch }
+.public-receipt dl { margin: 0; align-self: center }
+.public-receipt dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 10px 0 }
+.public-receipt dl div + div { border-top: 1px solid var(--line) }
+.public-receipt dt { font-weight: 600 }
+.public-receipt dd { margin: 0 }
+.public-receipt small { display: block; margin-top: 4px; color: var(--quiet); font: 12px var(--mono) }
+@media (max-width: 800px) {
+  .public-receipt { grid-template-columns: 1fr; gap: 10px }
+  #public-purchase .section-title { flex-wrap: wrap }
+}

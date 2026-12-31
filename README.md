@@ -1,14 +1,28 @@
 # VeriPay-Agent
 
-VeriPay buys a credit-risk inference over HTTP 402, checks the quote before signing and verifies the result with EZKL and an on-chain Halo2 verifier. Local Anvil purchases use MockUSDC and support payment-backed reviews.
+**What happens if an agent pays for a prediction and the proof fails?** VeriPay checks a provider’s quote before signing, verifies the returned inference with EZKL and Halo2, and compares two ways of settling a purchase. The client can reject a bad proof after an upfront transfer. Escrow can return the buyer’s principal instead.
+
+[Bilingual portfolio](docs/portfolio.html) · [Watch the demo · 2:08](docs/media/veripay-demo.mp4) · [One-page brief](docs/PROJECT_BRIEF.pdf) · [Technical report · 13 pages](docs/TECHNICAL_REPORT.pdf) · [中文导读](learning/phase-17-guide.md)
+
+[![The live Anvil inspector shows a denied quote, a paid invalid proof and a valid purchase. Open the demonstration video.](docs/media/inspector.png)](docs/media/veripay-demo.mp4)
+
+**Read the three decisions.** The control purchase passed both proof checks. The overcharge stopped before signing. The altered proof failed after 0.01 MockUSDC had already moved. [Mobile view](docs/media/inspector-mobile.png) · [English captions](docs/media/veripay-demo.en.srt) · [中文字幕](docs/media/veripay-demo.zh.srt)
+
+To browse offline, open `docs/portfolio.html` in a browser with the `media/` directory and both PDFs beside it. Jump to **00:49** for the invalid prepaid proof, **01:21** for an escrow refund or **01:47** for the separate testnet receipt. No wallet or running service is needed for playback.
+
+## What the experiment showed
+
+| Question | Observation | Evidence |
+| --- | --- | --- |
+| What did failed deliveries cost? | In 30 failed pairs, upfront buyers lost 0.30 MockUSDC. Escrow returned all principal. | [Matched orders](benchmarks/results-phase10/economics.json) |
+| What did protection cost? | In 10 successful pairs, escrow used 17.9% more median total Gas across the measured transactions. | [Gas comparison](benchmarks/results-phase10/fig_principal_gas.png) |
+| How did the system scale? | With four buyers, p95 latency was 6.30 s. With sixteen, it rose to 32.00 s at similar throughput. | [500 paid requests](benchmarks/results-phase14/fig_load.png) |
 
 **Base Sepolia** · A separate buyer paid 0.01 test USDC for an inference and verified the result on-chain. [USDC settlement](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) · [Proof transaction](https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec) · [Check without a wallet](#base-sepolia-purchase)
 
-[中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · Start with the recorded cases using only Python 3. No wallet or services required.
+The demonstration uses synthetic wallet data, a local Anvil chain and synthetic English narration with Chinese and English captions. [Six decisions from the recording](docs/media/recorded-session.json) are available for inspection. Its final segment shows the previously recorded testnet receipts. The public inputs expose the quantized features and outputs. A valid proof confirms a computation, while model quality and the provider’s free text need separate checks.
 
-[Phase 6.5 integration guide](learning/phase-6.5-guide.md) · The CPU benchmark, model preflight and paired-device measurements are separate modes. CUDA GPU benchmarking is [closed as deferred](BLOCKER.md) because the upstream ICICLE license server is unreachable globally; no GPU speedup is claimed.
-
-**Try proof-conditioned settlement:** `pnpm run demo:escrow` runs [four local escrow scenarios](#proof-conditioned-escrow) on a disposable Anvil chain. The original x402 flow remains upfront.
+[中文入门 · 用 Python 读懂五次请求](learning/first-payment.md) · [English overview](docs/PROJECT_BRIEF.md) · [Report source](docs/TECHNICAL_REPORT.md) · [Phase 6.5 integration notes](learning/phase-6.5-guide.md)
 
 ## Run the payment inspector
 
@@ -22,7 +36,14 @@ export PATH="$PWD/.tools/foundry:$PATH"
 pnpm run dashboard:local
 ```
 
-Open `http://127.0.0.1:4173`. Select **Control purchase** and expand its decision to see HTTP 402 → 200, the signed payment and the verification receipt. **Overcharge** exercises the spending cap. **Fake proof** and **Prompt injection** use separate registered providers and buyers. Repeating a rejected provider exercises that buyer's denylist. Under **Proof-conditioned escrow**, run **Valid proof**, **Mutated proof**, **Other inputs**, and **Expired order** directly against `RiskEscrow` on Anvil, and inspect the Phase 10 comparison, Phase 14 failure slider and downloadable figures under **CPU benchmarks**. The UI polls registry state every 2.5 seconds and shows the latest 100 decisions and 100 escrow orders, plus older unresolved deposits. Stopping the launcher closes its disposable chain. For the command-line demonstration run `pnpm run demo:local`. [Technical report](docs/TECHNICAL_REPORT.md) · [中文学习指南](learning/phase-6-guide.md)
+Open `http://127.0.0.1:4173`. The inspector polls Anvil every 2.5 seconds. Stopping the launcher closes this disposable chain.
+
+1. **Control purchase** runs HTTP 402 → 200. Follow the latest quote, signature, settlement and proof. Expand the receipt to see the payment reference and review.
+2. **Overcharge** stops before signing. **Fake proof** and **Prompt injection** test separate registered providers. Repeat a rejected provider to check the buyer’s denylist.
+3. **Escrow** lets you compare a matching proof, a one-byte mutation, unrelated inputs and an expired order. The log shows the buyer’s token change. It keeps older unresolved deposits alongside the latest 100 orders.
+4. **Testnet** links to the two published transactions. **Benchmarks** includes the failure-rate slider, Chinese and English text checker, charts and raw measurements.
+
+For terminal demonstrations use `pnpm run demo:local` or `pnpm run demo:escrow`. [中文实验指南](learning/phase-6-guide.md)
 
 ```mermaid
 flowchart LR
@@ -56,6 +77,8 @@ On local Anvil, **one settled authorization gives its payer one review of the ag
 This feature applies only to local upfront payments. The published Base Sepolia deployment is unchanged. The client skips automatic feedback on Base Sepolia and new proof-only deployments disable review submission. Earlier performance and Gas tables predate the extra payment record. [Measured local reviews](benchmarks/results-phase15/paid_reviews.jsonl) · [Technical report](docs/TECHNICAL_REPORT.md#phase-15-payment-backed-reviews) · [中文学习指南](learning/phase-15-guide.md)
 
 ## Proof-conditioned escrow
+
+![Anvil escrow returned the principal for a mutated proof and paid the provider for a valid proof.](docs/media/escrow.png)
 
 After the same local setup, run `pnpm run demo:escrow`. This alternative uses direct ERC-20 approval and funding on chain 31337, not the x402 facilitator or a public deployment. The buyer checks the quote and registry, then locks 0.01 MockUSDC **before** inference. The escrow pins the registered provider, amount, deadline and a digest of the 12 quantized features. The verifier is fixed through the registry's hook.
 

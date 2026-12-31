@@ -1,0 +1,115 @@
+1
+00:00:00,380 --> 00:00:02,990
+If an agent pays for a prediction,
+
+2
+00:00:03,190 --> 00:00:05,890
+what happens when the answer is wrong?
+
+3
+00:00:06,040 --> 00:00:08,700
+VeriPay lets us follow the money,
+
+4
+00:00:08,700 --> 00:00:12,000
+from the first quote to the final receipt.
+
+5
+00:00:14,000 --> 00:00:19,660
+Here, the agent is buying a credit risk score for a synthetic wallet.
+
+6
+00:00:20,250 --> 00:00:25,850
+On this local chain, the server asks for one cent in test tokens.
+
+7
+00:00:26,000 --> 00:00:31,980
+The client checks the network, the recipient and the amount before signing.
+
+8
+00:00:32,590 --> 00:00:36,890
+Once payment settles, the client verifies the proof twice.
+
+9
+00:00:37,000 --> 00:00:39,700
+First locally, then on the blockchain.
+
+10
+00:00:40,150 --> 00:00:43,660
+Now watch what changes when the quote exceeds the spending limit.
+
+11
+00:00:44,000 --> 00:00:47,950
+But the client stops before signing, so the buyer pays nothing.
+
+12
+00:00:48,700 --> 00:00:53,980
+But change one byte of the proof, and the payment has already gone through.
+
+13
+00:00:54,760 --> 00:00:57,970
+Both verifiers reject the altered proof.
+
+14
+00:00:58,000 --> 00:01:00,480
+The buyer still loses the fee.
+
+15
+00:01:02,650 --> 00:01:05,000
+Watch what happens on the next attempt.
+
+16
+00:01:05,200 --> 00:01:08,770
+The client refuses to sign a second payment.
+
+17
+00:01:09,270 --> 00:01:12,540
+Escrow changes the order of events.
+
+18
+00:01:12,600 --> 00:01:15,030
+The buyer locks the tokens first.
+
+19
+00:01:15,040 --> 00:01:19,370
+If the proof matches the requested inputs and passes verification,
+
+20
+00:01:19,400 --> 00:01:21,710
+the provider gets paid.
+
+21
+00:01:23,050 --> 00:01:28,510
+Change the proof, and the contract returns the principal to the buyer.
+
+22
+00:01:29,260 --> 00:01:31,250
+Across thirty failed deliveries,
+
+23
+00:01:31,280 --> 00:01:34,840
+upfront buyers lost thirty cents in test tokens.
+
+24
+00:01:34,950 --> 00:01:38,960
+Escrow returned the full principal in every one of those cases.
+
+25
+00:01:39,960 --> 00:01:45,930
+Successful escrow orders used about eighteen percent more gas in the paired experiment.
+
+26
+00:01:47,350 --> 00:01:52,850
+Finally, this receipt comes from a separate purchase on Base Sepolia.
+
+27
+00:01:52,900 --> 00:01:55,130
+The first link shows the transfer.
+
+28
+00:01:55,280 --> 00:01:58,850
+The second shows the buyer verifying the proof.
+
+29
+00:01:59,030 --> 00:02:03,400
+Anyone can check both transactions without connecting a wallet.

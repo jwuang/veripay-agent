@@ -1,3 +1,4 @@
+import DecisionTrace, { ScenarioIcon } from "./DecisionTrace";
 import PublicPurchase from "./PublicPurchase";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -37,6 +38,7 @@ function Receipt({ row, refresh }: { row: Decision; refresh: () => void }) {
   return <details className={"receipt " + row.status}>
     <summary>
       <span className="receipt-main"><span className="receipt-name">{scenarios[row.scenario]}</span><code>{row.rule}</code></span>
+      <span className="amount">{row.settlementTx && row.amount ? "−" + units(row.amount) + " MockUSDC" : row.status === "blocked" ? "No charge" : "Unconfirmed"}</span>
       <span className="outcome">{row.status === "error" && row.settlementTx ? "Paid · incomplete" : stages[row.status]}</span>
       <time dateTime={row.time}>{timeFormat.format(new Date(row.time))}</time>
     </summary>
@@ -88,6 +90,7 @@ function EscrowReceipt({ order, disabled, refresh }: { order: EscrowOrder; disab
         <span className="receipt-name">{escrowScenarios[order.scenario]}</span>
         <code>{order.orderId ? order.orderId.slice(0, 14) + "…" : "UNRECORDED"}</code>
       </span>
+      <span className="amount">{signedUnits(order.buyerDelta)}</span>
       <span className="outcome">{escrowStages[order.status]}</span>
       <time dateTime={order.time}>{timeFormat.format(new Date(order.time))}</time>
     </summary>
@@ -193,34 +196,42 @@ function App() {
   return <>
     <header className="mast"><div className="wrap mast-in">
       <a href="#overview" className="brand" aria-label="VeriPay overview"><i aria-hidden="true"/><b>VeriPay</b></a>
-      <nav aria-label="Inspector sections"><a href="#activity">Decisions</a><a href="#escrow">Escrow</a><a href="#agents">Agents</a><a href="#benchmarks">Benchmarks</a></nav>
+      <nav aria-label="Inspector sections"><a href="#activity">Decisions</a><a href="#escrow">Escrow</a><a href="#agents">Agents</a><a href="#public-purchase">Testnet</a><a href="#benchmarks">Benchmarks</a></nav>
     </div></header>
     <main className="wrap" id="overview">
-      <div className="title-line"><div><h1>Payment inspector</h1><p>Follow a paid inference from its HTTP quote to its on-chain verdict.</p></div>
+      <div className="title-line"><div><p className="eyebrow">x402 v2 &nbsp; / &nbsp; EZKL &nbsp; / &nbsp; Halo2</p><h1>Payment inspector</h1><p>Track a credit risk request from quote to payment and proof.</p></div>
         <div className={"connection " + connection}><i/>{connectionLabel}</div></div>
       {connection === "offline" && <p role="alert" className="warning">Live data unavailable. Start <code>pnpm run dashboard:local</code>. {state ? "Showing the last received block." : ""}</p>}
       <div className="desk">
         <section className="console" aria-labelledby="run-title">
           <h2 id="run-title">Run a local request</h2>
-          <p>Compare a control purchase with three guardrail simulations.</p>
+          <p>Pay 0.01 MockUSDC for a score or test how the client handles a faulty response.</p>
           <div className="actions">{(Object.keys(scenarios) as ScenarioName[]).map(name =>
             <button key={name} type="button" className={name === "normal" ? "control" : ""} disabled={!!busy || connection !== "live"}
               onClick={() => void run(name)} aria-label={scenarios[name]}>
-              <span>{scenarios[name]}</span><small>{hints[name]}</small>
+              <ScenarioIcon name={name}/><span>{scenarios[name]}</span><small>{hints[name]}</small>
             </button>)}</div>
           <p className="run-status" role="status">{activeLabel ? "Running " + activeLabel + "…" : notice || "Each proof or text simulation has its own provider and buyer."}</p>
         </section>
         <aside className="chain" aria-label="Local chain">
+          <svg className="chain-art" viewBox="0 0 124 106" fill="none" aria-hidden="true">
+            {[0, 22, 44].map(y => <g key={y} transform={`translate(0 ${y})`}>
+              <path d="M10 26L62 2l52 24-52 24z" fill="#153b4b" stroke="#67ddc7" strokeWidth="1.4"/>
+              <path d="M10 26v8l52 24 52-24v-8L62 50z" fill="#1a5360" stroke="#67ddc7"/>
+              <path d="M62 50v8M36 14l52 24M88 14L36 38" stroke="#67ddc7" opacity=".55"/>
+            </g>)}
+          </svg>
           <span className="chain-label">Anvil block</span><strong>{state ? "#" + state.block : "—"}</strong>
           <dl><div><dt>Chain ID</dt><dd>{state?.chainId ?? "—"}</dd></div>
             <div><dt>Registered agents</dt><dd>{state?.agents.length ?? "—"}</dd></div>
             <div><dt>Decisions in log</dt><dd>{rows?.length ?? "—"}</dd></div></dl>
         </aside>
       </div>
-      <section id="activity" className="section"><div className="section-title"><h2>Decision log</h2><span>Latest 100 requests</span></div>
+      {rows?.[0] && <DecisionTrace row={rows[0]}/>}
+      <section id="activity" className="section"><div className="section-title"><h2>Decision log</h2><span>Latest 100 requests · buyer balance changes</span></div>
         <div className="log">{rows?.length ? rows.map(row => <Receipt key={row.id} row={row}
           refresh={() => { setNotice(""); refresh(value => value + 1); }}/>) :
-          <p className="empty">{state ? "Run a local request to inspect its rule, HTTP exchange and receipts." : "Waiting for the local decision log."}</p>}</div>
+          <p className="empty">{state ? "Choose Control purchase to see the first payment and its proof." : "Waiting for the local decision log."}</p>}</div>
       </section>
       <section id="escrow" className="section">
         <div className="section-title">
@@ -228,13 +239,13 @@ function App() {
           <span>RiskEscrow · chain {state?.chainId ?? 31337}</span>
         </div>
         <div className="escrow-console">
-          <p>Lock 0.01 MockUSDC on-chain before inference, then settle only on a bound Halo2 proof or refund on mismatch, tamper or expiry.</p>
+          <p>Lock 0.01 MockUSDC before inference. A matching proof releases the funds. Invalid, unrelated or expired orders qualify for a refund.</p>
           {state?.escrowAddress && <p className="escrow-meta">Escrow contract: <code>{state.escrowAddress}</code></p>}
           <div className="actions">
             {(Object.keys(escrowScenarios) as EscrowScenarioName[]).map(name =>
               <button key={name} type="button" className={name === "valid" ? "control" : ""} disabled={!!busy || connection !== "live" || !state?.escrowAddress}
                 onClick={() => void runEscrow(name)} aria-label={escrowScenarios[name]}>
-                <span>{escrowScenarios[name]}</span><small>{escrowHints[name]}</small>
+                <ScenarioIcon name={name}/><span>{escrowScenarios[name]}</span><small>{escrowHints[name]}</small>
               </button>)}
           </div>
           <p className="run-status" role="status">

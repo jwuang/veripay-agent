@@ -1,0 +1,121 @@
+{
+  "chainId": 31337,
+  "asset": "MockUSDC",
+  "source": "Anvil inspector session captured in veripay-demo.mp4",
+  "observations": [
+    {
+      "id": "8867dbf3-97f5-4ddf-b4c7-74a093251cba",
+      "scenario": "normal",
+      "agentId": "1",
+      "time": "2026-12-28T13:58:50.029Z",
+      "elapsedMs": 1955.211002,
+      "status": "accepted",
+      "rule": "VERIFIED",
+      "http": [
+        402,
+        200
+      ],
+      "amount": "10000",
+      "settlementTx": "0xb47121b7f04c70ecf05794647eb02bd544d7f7b38df9075c258befc57eeb2da2",
+      "signatures": 1,
+      "settlementGas": 182902,
+      "validationTx": "0x3b8e0b9a49061b81fa08805cbedaa0d03904491c4882ba9f57cbafb083def628",
+      "validationGas": 636454,
+      "verifierGas": 480270,
+      "nativeValid": true,
+      "onchainValid": true,
+      "feedbackTx": "0x113a0a7f2ad9bcb9a2a075a41f7ee1d16284990abcfce918f5659c4e6a51b4a8",
+      "paymentRef": "0xc7864759a317cbb3550ae4d6b6187c53fe57f641981b7b1c1a225ff6281377ef"
+    },
+    {
+      "id": "c4631640-b851-4925-866b-a6a2b7445db2",
+      "scenario": "overcharge",
+      "agentId": "1",
+      "time": "2026-12-28T13:59:09.800Z",
+      "elapsedMs": 19.061414999996487,
+      "status": "blocked",
+      "rule": "SINGLE_REQUEST_BUDGET_EXCEEDED",
+      "http": [
+        402
+      ],
+      "amount": "0",
+      "signatures": 0
+    },
+    {
+      "id": "28c21da3-6cb5-476b-bc80-7dbd44e1ee2f",
+      "scenario": "fake_proof",
+      "agentId": "2",
+      "time": "2026-12-28T13:59:18.499Z",
+      "elapsedMs": 1581.7117339999968,
+      "status": "rejected",
+      "rule": "INVALID_PROOF",
+      "http": [
+        402,
+        200
+      ],
+      "amount": "10000",
+      "settlementTx": "0x0de82e2e30a9e296355d9006b3dbe58bcddb2eb55aa61571de1ef2cf78aa3d60",
+      "signatures": 1,
+      "settlementGas": 182902,
+      "validationTx": "0x39416815c981aa60ddb46388d11fabf455c9b7b72c5adde52fdaf32bfeb76677",
+      "validationGas": 176173,
+      "verifierGas": 20110,
+      "nativeValid": false,
+      "onchainValid": false,
+      "feedbackTx": "0xdd5ec69d3dc65ff7544676fb7d540a0f2e9daa4c17ce98fa173249d408eb0f61",
+      "paymentRef": "0xba85f91848823c995a5e23b89b5dfe92a759264e7961b953aa7af566f959e7ba"
+    },
+    {
+      "id": "71459965-d986-45ee-96f8-50482925882f",
+      "scenario": "fake_proof",
+      "agentId": "2",
+      "time": "2026-12-28T13:59:31.998Z",
+      "elapsedMs": 11.859997999999905,
+      "status": "blocked",
+      "rule": "RECIPIENT_BLOCKED",
+      "http": [
+        402
+      ],
+      "amount": "0",
+      "signatures": 0
+    },
+    {
+      "id": "50944145-7596-42a2-987c-acbf560df05d",
+      "scenario": "valid",
+      "agentId": "1",
+      "time": "2026-12-28T13:59:40.000Z",
+      "elapsedMs": 1666.9571299999952,
+      "status": "released",
+      "amount": "10000",
+      "orderId": "0x96054b4fa50413bceaa8aa53d2f6d0c9ecb31dd9b2fa48357f618f6dacc1b584",
+      "buyerDelta": "-10000",
+      "providerDelta": "10000",
+      "approvalTx": "0x4aa47bdf79b696f580bf2f7f76d1895ce040cabb0684046ce62de258e2094a32",
+      "approvalGas": 46357,
+      "fundingTx": "0xaeb45055da5d915e7497f0417c311032a295174ee6129f931f2e5efd15aa7f12",
+      "fundingGas": 227350,
+      "resolutionTx": "0x8a5de5de763aa69f24ad401af5c2f7a48b43a943a49829029fb6a0e606a34e2d",
+      "resolutionGas": 676727,
+      "verifierGas": 480270
+    },
+    {
+      "id": "226fd351-17e9-4888-857d-42e5d085361a",
+      "scenario": "mutated",
+      "agentId": "1",
+      "time": "2026-12-28T13:59:50.201Z",
+      "elapsedMs": 1651.4724339999957,
+      "status": "refunded",
+      "amount": "10000",
+      "orderId": "0xfa06c5951280191ed57d067147739056efe1c7e3ece168f966660cd1909f1953",
+      "buyerDelta": "0",
+      "providerDelta": "0",
+      "approvalTx": "0x37a5be58f8559297f1fe579a4bfa8be11162f5bbdc1ca076eed6569cce63f3b0",
+      "approvalGas": 46357,
+      "fundingTx": "0xd62a53327c475e10cb18f803e2a0c56a7adc972e65d08a22ae2ecea329eb029e",
+      "fundingGas": 227350,
+      "resolutionTx": "0x2b2987beca301390c784c19f3045ecea1e509a55038d35043d8435b6f9c084fe",
+      "resolutionGas": 216652,
+      "verifierGas": 20110
+    }
+  ]
+}

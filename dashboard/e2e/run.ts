@@ -113,7 +113,15 @@ async function exercise(scenario: ScenarioName, expected: Decision["status"], ru
     assert.equal(row.feedbackTx, undefined);
     assert.equal(row.paymentRef, undefined);
   }
+  const trace = page.getByRole("region", { name: "Latest request" });
+  await trace.getByText(scenarios[scenario], { exact: true }).waitFor();
+  const states = trace.locator("ol b");
+  const proofVerdict = !paid ? "No verdict" : scenario === "fake_proof" ? "Invalid" : "Verified";
+  await trace.getByText(paid ? "Signed" : "Blocked", { exact: true }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await states.allTextContents(), ["HTTP 402", paid ? "Signed" : "Blocked",
+    paid ? "Paid" : "No charge", proofVerdict]);
   const entry = page.locator(".receipt").filter({ has: page.getByText(rule, { exact: true }) }).first();
+  assert.equal(await entry.locator("summary .amount").innerText(), paid ? "−0.01 MockUSDC" : "No charge");
   await entry.locator("summary").click();
   await entry.getByText(row.id, { exact: true }).waitFor();
   if (row.settlementTx) await entry.getByText(row.settlementTx, { exact: true }).waitFor();
@@ -223,6 +231,9 @@ test("a body hash alone leaves settlement unconfirmed", async t => {
   assert.equal(row.settlementTx, undefined);
   assert.equal(row.settlementGas, undefined);
   assert.equal(row.feedbackTx, undefined);
+  const trace = page.getByRole("region", { name: "Latest request" });
+  await trace.locator("ol li").nth(2).getByText("Unconfirmed", { exact: true }).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator(".receipt .amount").first().innerText(), "Unconfirmed");
 });
 
 test("lost receipts reconcile by nonce without a second payment or review", async () => {
@@ -241,6 +252,8 @@ test("lost receipts reconcile by nonce without a second payment or review", asyn
   await entry.locator("summary").click();
   await entry.getByRole("button", { name: "Check payment" }).click();
   await entry.getByText("Paid · incomplete", { exact: true }).waitFor({ timeout: 15_000 });
+  assert.equal(await entry.locator("summary .amount").innerText(), "−0.01 MockUSDC");
+  assert.equal(await page.locator(".trace ol b").nth(2).innerText(), "Paid");
   const recovered = (await state()).decisions[0];
   assert.equal(recovered.rule, "SETTLED_INCOMPLETE");
   assert.equal(recovered.amount, "10000");
@@ -303,6 +316,7 @@ test("proof-conditioned escrow releases on valid proof and refunds on invalid, u
     assert.equal(valid, paid);
     if (paid) assert(verifierGas > 100_000n);
     const entry = page.locator(".escrow-receipt").filter({ hasText: order.orderId!.slice(0, 14) }).first();
+    assert.equal(await entry.locator("summary .amount").innerText(), paid ? "-0.01 MockUSDC" : "0 MockUSDC");
     await entry.locator("summary").click();
     await entry.getByText(order.orderId!, { exact: true }).waitFor();
     await entry.getByText(order.resolutionTx!, { exact: true }).waitFor();

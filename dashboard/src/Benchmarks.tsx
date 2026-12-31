@@ -1,6 +1,5 @@
-import FirewallReview from "./FirewallReview";
 import Phase14 from "./Phase14";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import csv from "../../benchmarks/results/zkml_bench.csv?raw";
 import csvUrl from "../../benchmarks/results/zkml_bench.csv?url";
@@ -14,6 +13,8 @@ import economicsUrl from "../../benchmarks/results-phase10/economics.json?url";
 import ablationFig from "../../benchmarks/results-phase10/fig_ablation.png";
 import principalGasFig from "../../benchmarks/results-phase10/fig_principal_gas.png";
 import cpuRepeatsFig from "../../benchmarks/results-phase10/fig_cpu_repeats.png";
+
+const FirewallReview = lazy(() => import("./FirewallReview"));
 
 interface Phase10ArmSummary {
   pairs: number;
@@ -92,6 +93,6 @@ export default function Benchmarks() {
         <img src={phase10Figures[phase10Figure].src} alt={phase10Figures[phase10Figure].alt}/></details>
     </div>
     <Phase14/>
-    <FirewallReview/>
+    <Suspense fallback={<p>Loading the text firewall…</p>}><FirewallReview/></Suspense>
   </div>;
 }

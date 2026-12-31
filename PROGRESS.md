@@ -1,5 +1,14 @@
 # VeriPay-Agent 阶段记录
 
+## Phase 17 — VERIFIED · 双语作品集、演示与技术报告
+
+基线 `d565e65`，交付提交 `4e77711`（2026-12-31T08:29:33+08:00）。[双语展示页](docs/portfolio.html) · [演示视频](docs/media/veripay-demo.mp4) · [一页英文简介](docs/PROJECT_BRIEF.pdf) · [英文技术报告](docs/TECHNICAL_REPORT.pdf) · [中文指南](learning/phase-17-guide.md)
+
+- 仪表盘分别展示最新请求的报价、签名、结算和证明状态。折叠行显示买方代币净变化。回执丢失时保留未确认状态，对账成功后更新付款状态。
+- 2026-12-28 在临时 Anvil 上录制正常购买、超额报价、坏证明、拒绝重试、托管放款和托管退款。[实机记录](docs/media/recorded-session.json)共六条。视频时长 2 分 08 秒，1440 × 810，25 fps，英文合成旁白，29 组中英字幕。片尾展示 Phase 16 的公开回执，本阶段未新增公开链交易。
+- 2026-12-29T08:26:30+08:00 完成 Chromium 测试，23 项通过、0 跳过。2026-12-29T23:51:42+08:00 完成其余回归检查。审计自测 19、数据测试 6、Vitest 172、pytest 38、Forge 55、Anvil HTTP 8、托管 4，加上 Chromium 合计 **325 项通过**。7 个工作区类型检查、生产构建及已保存基准数据校验通过。未重跑历史并发及 CPU 扫描。
+- 一页简介与 13 页 A4 报告均核对页数、关键数字和公开交易链接。离线展示页通过中英文切换、320 至 1440 像素布局及 9 个播放跳转检查。2026-12-31 逐字节核对离线包内容及本机提供的两份 PDF、视频和 ZIP。可分享压缩包保存在本机 `dist/VeriPay-Agent-Portfolio.zip`，Git 中保留原始交付文件。
+
 ## Phase 16 — VERIFIED · Base Sepolia 测试 USDC 实付与验真
 
 基线 `fde6694`，功能提交 `2745868`（2026-12-27T21:24:27+08:00）。[公开付款凭证](contracts/deployments/base-sepolia-payment.json) · [只读核验](README.md#base-sepolia-purchase) · [中文指南](learning/phase-16-guide.md) · [实验说明](docs/TECHNICAL_REPORT.md#phase-16-public-payment)
@@ -201,6 +210,7 @@ Gas: 636478 receipt, 480270 verifier. Read-only verification passed.
 - [x] Phase 14.5 — VERIFIED · 中英文指令过滤与实付验收（2026-12-23）
 - [x] Phase 15 — VERIFIED · 评价与实际付款绑定（2026-12-27）
 - [x] Phase 16 — VERIFIED · Base Sepolia 测试 USDC 实付与验真（2026-12-27）
+- [x] Phase 17 — VERIFIED · 双语作品集、演示与技术报告（2026-12-31）
 
 ## 既有实现
 

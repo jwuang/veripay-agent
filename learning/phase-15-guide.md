@@ -33,7 +33,7 @@ PY
 
 四次评分依次为 100、100、0、0。坏证明出现时已经结算，付款方仍可给零分。第三笔后的整数均分是 66，第四笔后是 50。重新执行 `pnpm run demo:local` 可以看到新的授权摘要和交易哈希。
 
-**实验 B · 尝试冒用和重复评价。** 使用 README 中的 Foundry 和 Solidity 配置。
+**实验 B · 尝试冒用和重复评价。** 使用[开发指南](../docs/DEVELOPER_GUIDE.md#verify-phase-3)中的 Foundry 和 Solidity 配置。
 
 ```sh
 export PATH="$PWD/.tools/foundry:$PATH"

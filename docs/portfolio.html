@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>VeriPay Agent Portfolio</title>
+<title>VeriPay-Agent · Who pays when a proof fails?</title>
+<meta name="description" content="Compare upfront payments and proof-conditioned escrow for one machine learning prediction. Inspect 40 matched orders and a public testnet purchase.">
 <style>
 :root{--ink:#132f42;--muted:#496172;--sea:#006b5b;--pale:#e4f4ee;--line:#d0dedf;--blue:#1b5279;--mono:"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box}
@@ -35,6 +36,13 @@ p{color:var(--muted);max-width:74ch}
 .kicker,small,.chapter time,code{font-family:var(--mono);font-weight:400}
 .kicker{color:var(--sea);font-size:12px;text-transform:uppercase;letter-spacing:.11em}
 .hero p{font-size:17px}
+.scenarios{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 14px}
+.scenarios button{border:1px solid #b7cccd;background:white;padding:9px 15px;border-radius:7px;font-weight:600;font-size:15px}
+.scenarios button:hover{background:var(--pale)}
+.scenarios button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.gas{font:15px var(--mono);margin:8px 0 0;color:var(--muted)}
+#compare p,.context{max-width:89ch}
+[hidden]{display:none!important}
 .actions{margin:23px 0 0;flex-wrap:wrap;gap:9px}
 .actions a{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid #bbcfd2;color:var(--ink);background:white;font-size:14px;font-weight:600;text-decoration:none;border-radius:6px}
 .actions a.feature{background:var(--sea);border-color:var(--sea);color:white}
@@ -50,10 +58,10 @@ video{display:block;border-radius:12px;width:100%;aspect-ratio:16/9;background:#
 .chapter:not([aria-current]):hover{background:var(--pale)}
 .chapter:focus-visible{outline-offset:-4px}
 section{padding:45px 0;border-bottom:1px solid var(--line)}
-.comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:25px 0 16px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:15px 0 16px}
 .card{display:flex;flex-direction:column;border-radius:10px;border:1px solid var(--line);padding:26px;background:white}
 .card p{margin-top:10px}
-.card small{margin:22px 0 6px;font-size:12px;color:var(--muted)}
+.card small{margin:auto 0 5px;padding-top:21px;font-size:12px;color:var(--muted)}
 .card strong{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.04em;color:#96324e}
 .card+.card{background:var(--pale);border-color:#beded1}
 .card+.card strong{color:var(--sea)}
@@ -70,7 +78,7 @@ section{padding:45px 0;border-bottom:1px solid var(--line)}
 .public p{color:#d1e2ea}
 .public .kicker{color:#85efd3}
 .public a{color:#a6f2e2}
-.public .source{margin-top:20px;display:flex;gap:10px 18px;flex-wrap:wrap}
+.public .source{color:#d1e2ea;margin-top:20px;display:flex;gap:10px 18px;flex-wrap:wrap}
 code{display:inline-block;max-width:100%;font-size:14px;overflow-wrap:anywhere;margin-top:15px;padding:8px 10px;background:#0c2333;border-radius:6px}
 .foot{padding:23px 0 36px}
 html[lang=zh] h1,html[lang=zh] h2{letter-spacing:-.015em;line-height:1.24}
@@ -87,6 +95,8 @@ html[lang=zh] p{line-height:1.75}
  .chapter{padding:12px}
  .chapter:last-child{grid-column:span 2}
  .comparison,.result{grid-template-columns:1fr}
+ .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .scenarios button{font-size:14px;padding:9px 6px}
  .result{gap:18px}
  .card,.public{padding:20px}
  .actions a{padding:10px;font-size:13px}
@@ -103,9 +113,9 @@ html[lang=zh] p{line-height:1.75}
 <main class="wrap">
 <div class="hero" id="demo">
   <div>
-    <div class="kicker">x402 v2 &nbsp; / &nbsp; EZKL &nbsp; / &nbsp; Halo2</div>
+    <div class="kicker">x402 &nbsp; / &nbsp; EZKL &nbsp; / &nbsp; Solidity</div>
     <h1 data-zh="证明无效，谁来承担损失？">Who pays when a proof fails?</h1>
-    <p data-zh="智能体购买一次信用风险预测。观察相同的证明错误，如何在预付和托管两条路径下产生不同的扣款结果。">An agent buys a credit risk prediction. Follow the same proof error through an upfront payment and an escrow contract, then compare the buyer’s balance.</p>
+    <p data-zh="智能体购买一次信用风险预测。只改动证明中的一个字节，两种结算方式都会发现问题。为什么只有托管订单能退回本金？">An agent buys a credit risk prediction. Change one byte of the proof and both payment flows catch the error. Why does only escrow return the buyer’s money?</p>
     <div class="actions"><a class="feature" href="PROJECT_BRIEF.pdf" data-zh="一页英文简介 · PDF">One-page brief · PDF</a><a href="TECHNICAL_REPORT.pdf" data-zh="英文技术报告 · 13 页">Technical report · 13 pages</a></div>
   </div>
   <div>
@@ -119,62 +129,120 @@ html[lang=zh] p{line-height:1.75}
   <button class="chapter" data-start="40"><time>00:40</time><span data-zh="超额报价">Price limit</span></button>
   <button class="chapter" data-start="54.5"><time>00:55</time><span data-zh="拒收与重试">Rejection</span></button>
   <button class="chapter" data-start="69"><time>01:09</time><span data-zh="证明托管">Escrow</span></button>
-  <button class="chapter" data-start="89"><time>01:29</time><span data-zh="配对实验">Paired results</span></button>
+  <button class="chapter" data-start="89"><time>01:29</time><span data-zh="两次实测">Two runs</span></button>
   <button class="chapter" data-start="107"><time>01:47</time><span data-zh="测试网购买">Testnet</span></button>
 </div>
 <p id="playback" hidden role="status" data-zh="当前播放器无法播放，请下载 MP4 使用系统播放器打开。">If your browser cannot play the recording, download the MP4 and open it in a video player.</p>
 <section id="compare">
-  <div class="kicker" data-zh="本地 Anvil 实录">Local Anvil recording</div>
-  <h2 data-zh="同一类错误，两种扣款结果">One altered byte, two outcomes</h2>
-  <p data-zh="两个场景都使用模拟钱包和本地测试代币，每笔价格为 0.01 MockUSDC。下方金额仅计代币本金。">Each scenario uses a synthetic wallet on a local chain. The price is 0.01 MockUSDC. Balance changes below exclude Gas.</p>
-  <div class="comparison">
-    <div class="card"><h3 data-zh="预付 · 拒绝响应">Upfront · Response rejected</h3>
-      <p data-zh="验证器发现证明被修改时，付款已完成。下一次请求在签名前被拒绝。">Both verifiers detect the altered proof after the transfer settles. The client blocks the next attempt before signing.</p>
+  <div class="kicker" data-zh="本地 Anvil · 每种情形 10 对订单">Local Anvil · 10 pairs per scenario</div>
+  <h2 data-zh="换一种交付结果，买方余额怎么变？">Follow the buyer’s balance</h2>
+  <p data-zh="选择一种交付情况，对比两笔单价均为 0.01 MockUSDC 的订单。每对使用相同的模拟钱包特征和初始余额。金额只计本金，Gas 一栏显示单笔订单各方合计消耗的中位数。">Choose an outcome for a 0.01 MockUSDC purchase. Each pair starts with the same synthetic inputs and balances. Balance changes show principal only. Gas is the median total across all parties’ transactions per order.</p>
+  <div class="scenarios" role="group" aria-label="Delivery outcome">
+    <button type="button" data-case="mutated" aria-pressed="true" data-zh="证明被改动">Altered proof</button>
+    <button type="button" data-case="unrelated" aria-pressed="false" data-zh="输入不符">Different inputs</button>
+    <button type="button" data-case="timeout" aria-pressed="false" data-zh="超时未交付">No delivery</button>
+    <button type="button" data-case="valid" aria-pressed="false" data-zh="正常交付">Valid proof</button>
+  </div>
+  <div class="comparison" aria-live="polite" aria-atomic="true">
+    <div class="card">
+      <h3 data-zh="x402 预付">Upfront x402</h3>
+      <p id="prepaid" data-zh="付款已完成。本地和链上验证器都拒绝了这份证明。客户端在下次购买前拦截了同一服务商。">Both verifiers reject the altered proof after the transfer settles. The buyer blocks the next attempt with this provider.</p>
       <small data-zh="买方余额变化">BUYER BALANCE CHANGE</small><strong>−0.01 MockUSDC</strong>
-      <button class="switch" data-start="49" data-zh="00:49 查看伪造证明">00:49 Watch the altered proof</button>
+      <div class="gas"><span data-zh="总 Gas 中位数">Median gas</span> · <b id="upfront-gas">453,100</b></div>
+      <button class="switch" data-start="49" data-zh="00:49 查看拒收">00:49 Watch the rejection</button>
     </div>
-    <div class="card"><h3 data-zh="托管 · 退回本金">Escrow · Principal refunded</h3>
-      <p data-zh="买方先锁款。服务商提交被修改的证明后，合约将本金退回买方。">The buyer locks the funds. When the provider submits an invalid proof, the escrow contract returns the principal.</p>
-      <small data-zh="买方余额变化">BUYER BALANCE CHANGE</small><strong>0.00 MockUSDC</strong>
+    <div class="card">
+      <h3 data-zh="ERC-20 托管">ERC-20 escrow</h3>
+      <p id="locked" data-zh="买方先锁款。服务商提交的证明未通过验证，合约把本金退回买方。">The buyer locks the price in escrow. When the provider submits the altered proof, the contract refunds the principal.</p>
+      <small data-zh="买方余额变化">BUYER BALANCE CHANGE</small><strong id="escrow-change">0.00 MockUSDC</strong>
+      <div class="gas"><span data-zh="总 Gas 中位数">Median gas</span> · <b id="escrow-gas">490,329</b></div>
       <button class="switch" data-start="81" data-zh="01:21 查看退款">01:21 Watch the refund</button>
     </div>
   </div>
   <div class="source"><a href="media/inspector.png" data-zh="桌面实机截图">Desktop capture</a><a href="media/inspector-mobile.png" data-zh="手机布局">Mobile layout</a><a href="media/escrow.png" data-zh="托管实录截图">Escrow capture</a><a href="media/recorded-session.json" data-zh="查看六次操作记录">Six recorded outcomes</a></div>
 </section>
 <section>
-  <div class="kicker" data-zh="独立实验">Separate experiments</div>
-  <h2 data-zh="保护本金的代价">The cost of protecting a payment</h2>
+  <div class="kicker" data-zh="实测 · 2027 年 1 月 1 日 · 7a558ca">Measurements · 1 Jan 2027 · 7a558ca</div>
+  <h2 data-zh="本金保护的代价">What did escrow cost?</h2>
   <div class="result">
-    <div><strong>0.30</strong><p data-zh="枚 MockUSDC 是 30 对失败订单中预付买方的合计损失，托管买方收回了全部本金。">MockUSDC lost upfront across 30 paired failures. Escrow returned the full principal after refunds.</p></div>
-    <div><strong>+17.9%</strong><p data-zh="在 10 对成功订单中，托管的总 Gas 中位数比预付高 17.9%。两条路径包含的操作不同。">Higher median total Gas for escrow across ten successful pairs. The two paths include different operations.</p></div>
-    <div><strong>6.30 → 32.00 s</strong><p data-zh="并发买方从 4 个增至 16 个时，p95 延迟上升，吞吐量约为每秒 0.67 笔。">p95 latency as concurrency rose from four to sixteen buyers. Throughput stayed near 0.67 purchases per second.</p></div>
+    <div><strong>0.30 → 0.00</strong><p data-zh="30 对失败订单合计损失的本金，单位为 MockUSDC。预付全部扣款，托管在退款后全部收回。">MockUSDC lost across 30 paired failures. Every upfront order paid out. Escrow returned all principal after refunds.</p></div>
+    <div><strong>+3.7%</strong><p data-zh="10 对成功订单的总 Gas 中位数，预付为 933,233，托管为 967,510。两条路径执行的操作不同。">Higher median total gas for escrow across ten successful pairs. Upfront used 933,233 and escrow used 967,510. The paths perform different operations.</p></div>
+    <div><strong>+17.9%</strong><p data-zh="视频旁白提到的早期对照结果。现版预付路径增加了付款凭证写入，预付开销上升，托管开销基本不变。">The earlier gap described in the narration. Recording payment references for reviews raised upfront costs. Escrow gas barely changed.</p></div>
   </div>
-  <p data-zh="有效证明只验证特定模型对给定输入的计算。输入和输出经过量化后公开。独立的双语文本检查在 12 条异常复核消息中只识别了 6 条。">A proof checks the computation for a specified model and inputs. Quantized features and outputs are public. The separate text filter caught six of twelve adverse messages in the Chinese and English review set.</p>
+  <p class="context" data-zh="有效证明能确认指定模型对给定输入的计算，无法保证预测准确。量化特征和输出公开。服务商附言单独检查，中英文规则在复核集的 12 条异常消息中只识别了 6 条。">A valid proof confirms how the model computed an output. Prediction quality needs separate evaluation. Quantized features and outputs are public. The text filter caught only six of twelve adverse notes in a separate Chinese and English review.</p>
+  <div class="source"><a href="../benchmarks/results-settlement/economics.json" data-zh="40 对订单记录">40 matched pairs</a><a href="../benchmarks/results-settlement/settlement.png" data-zh="按场景查看 Gas">Gas by scenario</a><a href="../benchmarks/results-phase10/economics.json" data-zh="早期订单记录">Original run</a><a href="../benchmarks/results-phase14.5/summary.json" data-zh="双语文本评测">Bilingual text results</a></div>
 </section>
 <section id="evidence">
   <div class="public">
     <div class="kicker" data-zh="单独的测试网记录 · 链 84532">Separate testnet record · Chain 84532</div>
     <h2 data-zh="Base Sepolia 上的 0.01 测试 USDC 购买">0.01 test USDC on Base Sepolia</h2>
-    <p data-zh="两个项目控制的钱包完成了购买。转账和证明验证是两笔不同的交易。下方链接可查看原始回执，不需要连接钱包。">Two project-controlled wallets completed this purchase. Settlement and proof verification produced separate transactions. You can inspect both receipts without a wallet.</p>
+    <p data-zh="两个项目控制的钱包完成了这笔预付购买。网关和证明服务运行在本地。转账和证明验证是两笔不同的交易。下方链接可查看原始回执，不需要连接钱包。">Two project-controlled wallets completed this upfront purchase. The gateway and prover ran locally. Settlement and proof verification produced separate transactions. You can inspect both receipts without a wallet.</p>
     <div class="source"><a href="https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8" target="_blank" rel="noreferrer" data-zh="转账 · 区块 77,248,429">Transfer · Block 77,248,429</a><a href="https://sepolia.basescan.org/tx/0xbb87b7cc76d93e7270541679d03165b9b7ce7f40ba51e65ebc264fbc500299ec" target="_blank" rel="noreferrer" data-zh="验真 · 区块 77,248,444">Proof · Block 77,248,444</a></div>
+    <div class="source"><a href="../contracts/deployments/base-sepolia-payment.json" data-zh="回执清单">Receipt manifest</a><span data-zh="安装项目依赖后可联网只读核对">Read-only check with project dependencies and network access</span></div>
     <code>pnpm run pay:sepolia --verify</code>
   </div>
 </section>
 </main>
 <footer class="wrap foot">
-  <span data-zh="英文合成旁白 · 本地链实录 · 2026 年 12 月">Synthetic English narration · Local screen capture · December 2026</span>
+  <span data-zh="英文合成旁白 · 2026 年 12 月录制 · 2027 年 1 月更新">Synthetic English narration · Recorded Dec 2026 · Updated Jan 2027</span>
   <div><a href="media/veripay-demo.en.srt">EN SRT</a> · <a href="media/veripay-demo.zh.srt">中文 SRT</a> · <a href="https://github.com/jwuang/veripay-agent" rel="noreferrer" target="_blank" data-zh="项目仓库">Repository</a></div>
 </footer>
 <script>
 const video=document.querySelector('#player'), language=document.querySelector('#language')
 const chapters=Array.from(document.querySelectorAll('.chapter'))
 for(const el of document.querySelectorAll('[data-zh]'))el.dataset.en=el.textContent
+const cases={
+  mutated:{
+    gas:[453100,490329],
+    upfront:[document.querySelector('#prepaid').dataset.en,document.querySelector('#prepaid').dataset.zh],
+    escrow:[document.querySelector('#locked').dataset.en,document.querySelector('#locked').dataset.zh]
+  },
+  unrelated:{
+    gas:[913399,423932],
+    upfront:['The proof is valid for a different input. The client compares it with the request and rejects the paid result.',
+             '证明本身有效，但用的是另一组输入。客户端比对原始请求后拒收，此时已经付款。'],
+    escrow:['The contract checks the committed inputs first. A mismatch returns the principal before the expensive proof call.',
+            '合约先核对买方承诺的输入，发现不一致后直接退款，省去了后续的证明验证开销。']
+  },
+  timeout:{
+    gas:[182902,323069],
+    upfront:['The transfer clears and the inference service fails. The buyer recovers a payment receipt but receives no prediction.',
+             '转账完成后，推理服务未能交付。买方可以找回付款回执，但没有收到预测。'],
+    escrow:['No proof arrives. The buyer’s funds stay locked until someone submits a refund transaction after the deadline.',
+            '服务商没有提交证明。资金会一直锁定，直到有人在到期后发起退款交易，本金才会退回买方。']
+  },
+  valid:{
+    gas:[933233,967510],
+    upfront:['The buyer pays, checks the proof and matches the inputs. The client accepts the prediction and records a review.',
+             '买方完成付款，验证证明并核对输入。客户端接受预测结果并提交评价。'],
+    escrow:['The submitted proof matches the committed inputs. The contract pays the provider and emits the proven outputs.',
+            '证明有效且输入与承诺一致。合约将款项转给服务商，并通过事件记录验证过的输出。']
+  }
+}
+const choices=document.querySelectorAll('[data-case]')
+function selectCase(key){
+  const scenario=cases[key], zh=document.documentElement.lang==='zh'
+  for(const button of choices)button.setAttribute('aria-pressed',String(button.dataset.case===key))
+  for(const [id,copy] of [['prepaid',scenario.upfront],['locked',scenario.escrow]]){
+    document.getElementById(id).textContent=copy[zh?1:0]
+  }
+  for(const [i,arm] of ['upfront','escrow'].entries()){
+    document.getElementById(arm+'-gas').textContent=scenario.gas[i].toLocaleString('en-US')
+  }
+  document.querySelector('#escrow-change').textContent=key==='valid'?'−0.01 MockUSDC':'0.00 MockUSDC'
+  for(const link of document.querySelectorAll('.switch'))link.hidden=key!=='mutated'
+}
+for(const button of choices)button.addEventListener('click',()=>selectCase(button.dataset.case))
 language.addEventListener('click',()=>{
   const lang=document.documentElement.lang==='en'?'zh':'en'
   document.documentElement.lang=lang
   language.textContent=lang==='en'?'中文':'English'
   language.lang=lang==='en'?'zh':'en'
   for(const el of document.querySelectorAll('[data-zh]'))el.textContent=el.dataset[lang]
+  selectCase(document.querySelector('[data-case][aria-pressed=true]').dataset.case)
+  document.querySelector('.scenarios').setAttribute('aria-label',lang==='zh'?'交付情况':'Delivery outcome')
+  document.querySelector('.chapters').setAttribute('aria-label',lang==='zh'?'视频章节':'Video chapters')
+  video.setAttribute('aria-label',lang==='zh'?'VeriPay-Agent 演示，英文旁白和中英字幕':'VeriPay-Agent demonstration with English narration and bilingual captions')
 })
 function setChapter(){
   const active=chapters.filter(b=>Number(b.dataset.start)<=video.currentTime).pop()

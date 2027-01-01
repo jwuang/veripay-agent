@@ -8,12 +8,12 @@ Phase 7 已使用 CPU 证明完成公开链验真。[验证器部署](https://se
 
 | 工作 | 你需要准备 | 完成时可以交给下一位读者的证据 |
 | --- | --- | --- |
-| Base Sepolia 公开链验证（Phase 7） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | README 中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
+| Base Sepolia 公开链验证（Phase 7） | 专用测试钱包、少量 Base Sepolia 测试 ETH、HTTPS RPC | 开发指南中两条可打开的 Basescan 交易链接，以及与其一致的公开部署清单 |
 | GPU 部署与性能优化 | 可运行 NVIDIA CUDA 的 Linux 主机、安装和运行权限 | 用 GPU 服务完成一次真实购买，同机 CPU/GPU 配对数据、CUDA 执行记录及端到端耗时 |
 
 ## 一、领取测试 ETH，在 Base Sepolia 验证一次
 
-1. **先在本地确认部署材料齐全。** 在仓库根目录按 README 安装锁定的 JS、Python、Solidity 依赖、Foundry 及原生 solc。在新机器上依次运行下面两条命令。第一条会生成缺失的模型、证明及与 Solidity 验证器配套的 calldata。初次生成需要联网下载公共 SRS。第二条在一次性 Anvil 上演练部署，成功输出包括 `wrong chain rejected before signing` 和 `retry mined zero blocks`。[环境与安装](../README.md#run-the-payment-inspector)
+1. **先在本地确认部署材料齐全。** 在仓库根目录按开发指南安装锁定的 JS、Python、Solidity 依赖、Foundry 及原生 solc。在新机器上依次运行下面两条命令。第一条会生成缺失的模型、证明及与 Solidity 验证器配套的 calldata。初次生成需要联网下载公共 SRS。第二条在一次性 Anvil 上演练部署，成功输出包括 `wrong chain rejected before signing` 和 `retry mined zero blocks`。[环境与安装](DEVELOPER_GUIDE.md#run-the-payment-inspector)
 
    ```sh
    pnpm run demo:local
@@ -38,7 +38,7 @@ Phase 7 已使用 CPU 证明完成公开链验真。[验证器部署](https://se
 
    余额不足时给原部署地址补测试 ETH。若 RPC 超时，保留同一签名者、合约版本、原来的 `calldata.hex` 和本机 `contracts/broadcast/veripay-sepolia/`，重跑同一命令会先查已签交易的哈希。若回执为 `reverted`、nonce 已被其他交易使用或出现 `Existing deployment intent differs`，保留签名记录并排查对应交易，再决定如何恢复。
 
-5. **把两条真实链接贴进 README。** 下列命令从刚生成的清单输出可粘贴的 Markdown。第一笔的合约创建地址应等于 `halo2Verifier`。第二笔的目标应等于 `zkValidationHook`。在该笔回执中，核对 `validationRegistry` 发出的 `ValidationRecorded` 为 `valid=true`，`ValidationEvidence` 的验证者和 calldata 摘要分别等于清单中的 `providerWallet`、`requestHash`。将两条链接贴到 README 的 **Verification and Base Sepolia** 段并更新待验证状态。在 `PROGRESS.md` 记录日期、链 ID、`gasUsed`（整笔验证交易）和 `verifierGas`（合约内验证段）。将公开 JSON 与文档一起提交，签名广播目录保留在本机。[README 回填位置](../README.md#verification-and-base-sepolia) · [链上事件定义](../contracts/src/erc8004/ValidationRegistry.sol)
+5. **把两条真实链接贴进开发指南。** 下列命令从刚生成的清单输出可粘贴的 Markdown。第一笔的合约创建地址应等于 `halo2Verifier`。第二笔的目标应等于 `zkValidationHook`。在该笔回执中，核对 `validationRegistry` 发出的 `ValidationRecorded` 为 `valid=true`，`ValidationEvidence` 的验证者和 calldata 摘要分别等于清单中的 `providerWallet`、`requestHash`。将两条链接贴到开发指南的 **Verification and Base Sepolia** 段并更新待验证状态。在 `PROGRESS.md` 记录日期、链 ID、`gasUsed`（整笔验证交易）和 `verifierGas`（合约内验证段）。将公开 JSON 与文档一起提交，签名广播目录保留在本机。[开发指南回填位置](DEVELOPER_GUIDE.md#verification-and-base-sepolia) · [链上事件定义](../contracts/src/erc8004/ValidationRegistry.sol)
 
    ```sh
    python3 - <<'PY'

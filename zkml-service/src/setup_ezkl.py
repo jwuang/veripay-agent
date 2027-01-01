@@ -72,7 +72,7 @@ async def setup(root=ARTIFACTS, verifier=VERIFIER, *, target="resources", scales
     if solc_dir.joinpath("solc").is_file():
         os.environ["PATH"] = str(solc_dir) + os.pathsep + os.environ["PATH"]
     if not shutil.which("solc"):
-        raise RuntimeError("Install solc using the Phase 2 instructions in README.md")
+        raise RuntimeError("Install solc as described in docs/DEVELOPER_GUIDE.md#verify-phase-2")
     start = perf_counter()
     with TemporaryDirectory(prefix="setup-", dir=root) as tmp:
         stage = Path(tmp) / "bundle"

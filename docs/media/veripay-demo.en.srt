@@ -96,7 +96,7 @@ Escrow returned the full principal in every one of those cases.
 
 25
 00:01:39,960 --> 00:01:45,930
-Successful escrow orders used about eighteen percent more gas in the paired experiment.
+In the original run, successful escrow orders used about 18% more gas.
 
 26
 00:01:47,350 --> 00:01:52,850

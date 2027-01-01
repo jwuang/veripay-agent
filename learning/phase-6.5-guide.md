@@ -18,7 +18,7 @@
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 
-在已完成 README 本地安装、具备 Chromium 运行库和现有模型制品的机器上执行。
+在已完成[开发指南](../docs/DEVELOPER_GUIDE.md#run-the-payment-inspector)本地安装、具备 Chromium 运行库和现有模型制品的机器上执行。
 
 **实验 A：让服务在扣款后中断。** 运行 `pnpm --filter @veripay/dashboard build && pnpm run dashboard:e2e`。测试只中断推理或验证接口，代币结算仍在一次性 Anvil 上真实执行。查找两条 `Outage observation`，HTTP 分别是 `[402,502]` 和 `[402,200]`，两者都应记录 `SETTLED_INCOMPLETE` 和 `["-10000","10000"]`。移除响应头的对照测试应显示未确认，不表示一定没有扣款。
 

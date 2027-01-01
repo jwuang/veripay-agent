@@ -55,4 +55,4 @@ PY
 
 ## 下一步
 
-先用 [Phase 1](phase-1-guide.md) 的单价实验看懂签名前检查。再按 [环境说明](../README.md#run-the-payment-inspector) 安装依赖，用 [Phase 4](phase-4-guide.md) 追踪一笔真实本地请求，用 [Phase 6](phase-6-guide.md) 展开回执。想弄清计算证明的原理，继续读 [Phase 2](phase-2-guide.md) 和 [Phase 3](phase-3-guide.md)。最后在 [Phase 5](phase-5-guide.md) 判断实验能支持哪些结论。
+先用 [Phase 1](phase-1-guide.md) 的单价实验看懂签名前检查。再按 [环境说明](../docs/DEVELOPER_GUIDE.md#run-the-payment-inspector) 安装依赖，用 [Phase 4](phase-4-guide.md) 追踪一笔真实本地请求，用 [Phase 6](phase-6-guide.md) 展开回执。想弄清计算证明的原理，继续读 [Phase 2](phase-2-guide.md) 和 [Phase 3](phase-3-guide.md)。最后在 [Phase 5](phase-5-guide.md) 判断实验能支持哪些结论。

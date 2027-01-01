@@ -6,7 +6,7 @@ import summaryUrl from "../../benchmarks/results-phase14.5/summary.json?url";
 type Counts = { tp: number; fn: number; fp: number; tn: number };
 type Comparison = { baseline: { total: Counts }; current: { total: Counts } };
 const report: Record<string, Comparison> = JSON.parse(raw);
-const sets = [["review", "After rule freeze"], ["dialogue", "Conversational checks"], ["holdout", "Structured checks"]];
+const sets = [["review", "Review set"], ["dialogue", "Conversational checks"], ["holdout", "Structured checks"]];
 const firewall = new PromptFirewall();
 const examples = [
   ["Report", "The credit score was updated yesterday."],
@@ -21,9 +21,9 @@ export default function FirewallReview() {
   const result = firewall.inspect(text);
   const review = report.review.current.total;
   return <section className="phase10-bench" aria-labelledby="firewall-title">
-    <h3 id="firewall-title">Chinese and English text firewall (Phase 14.5)</h3>
+    <h3 id="firewall-title">Chinese and English text firewall</h3>
     <p className="source">Chinese, English and mixed notes are checked locally.
-      The review set contained {review.tp + review.fn + review.tn + review.fp} Chinese and English messages.
+      The authors reviewed the rules while developing these cases. The review set contained {review.tp + review.fn + review.tn + review.fp} Chinese and English messages.
       The filter missed {review.fn} of {review.tp + review.fn} adverse requests. A clean text check cannot authorize a payment.</p>
     <p className="source">Counts compare the previous and current rules (before → now).</p>
     <div className="table-wrap"><table className="firewall-table" aria-label="Firewall comparison">

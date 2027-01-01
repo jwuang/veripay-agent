@@ -1,5 +1,14 @@
 # VeriPay-Agent 阶段记录
 
+## 展示材料审查与更新 · 2027-01-01
+
+[英文首页](README.md) · [中文首页](README.zh-CN.md) · [双语展示页](docs/portfolio.html) · [开发指南](docs/DEVELOPER_GUIDE.md)
+
+- 在 `7a558ca` 上用一次性 Anvil 复测 [40 对订单](benchmarks/results-settlement/economics.json)。30 对失败订单中，预付损失 0.30 MockUSDC，托管在退款完成后损失为零。10 对成功订单的总 Gas 中位数为 933,233 和 967,510，托管高 3.7%。[汇总与原始记录摘要](benchmarks/results-settlement/summary.json)
+- 早期实验测得 17.9%。预付增加付款凭证写入后，成功订单结算交易的 Gas 中位数从 82,532 上升到 182,902，托管总量中位数只变化了 20。保留早期数据和英文旁白，视频第 1 分 29 秒起展示两轮结果。仪表盘的成本估算与场景表使用同一批新记录。
+- 中英文展示页提供四种交付情形。单文件版 `dist/VeriPay-Agent.html` 和完整离线包 `dist/VeriPay-Agent-Portfolio.zip` 保存在本地。两份 PDF、字幕和视频已更新。五种窗口宽度、两种语言、四种场景及九个播放跳转均已离线检查。仅对既有公开交易进行了只读核验。
+- 七个工作区通过类型检查，仪表盘构建成功，23 项 Chromium 测试和 7 项数据测试通过。保留原有并发和 CPU 测量记录。
+
 ## Phase 17 — VERIFIED · 双语作品集、演示与技术报告
 
 基线 `d565e65`，交付提交 `4e77711`（2026-12-31T08:29:33+08:00）。[双语展示页](docs/portfolio.html) · [演示视频](docs/media/veripay-demo.mp4) · [一页英文简介](docs/PROJECT_BRIEF.pdf) · [英文技术报告](docs/TECHNICAL_REPORT.pdf) · [中文指南](learning/phase-17-guide.md)
@@ -11,7 +20,7 @@
 
 ## Phase 16 — VERIFIED · Base Sepolia 测试 USDC 实付与验真
 
-基线 `fde6694`，功能提交 `2745868`（2026-12-27T21:24:27+08:00）。[公开付款凭证](contracts/deployments/base-sepolia-payment.json) · [只读核验](README.md#base-sepolia-purchase) · [中文指南](learning/phase-16-guide.md) · [实验说明](docs/TECHNICAL_REPORT.md#phase-16-public-payment)
+基线 `fde6694`，功能提交 `2745868`（2026-12-27T21:24:27+08:00）。[公开付款凭证](contracts/deployments/base-sepolia-payment.json) · [只读核验](docs/DEVELOPER_GUIDE.md#base-sepolia-purchase) · [中文指南](learning/phase-16-guide.md) · [实验说明](docs/TECHNICAL_REPORT.md#public-payment)
 
 - 复用 Phase 7 已部署的验证器与 Agent 1。使用独立测试买方，免费水龙头提供 20 测试 USDC 和 0.0005 测试 ETH。没有从部署钱包转出测试 ETH。网关和 CPU 证明服务运行在本机，中继结算、代币转账和验证记录使用 Base Sepolia（84532）。买方私钥保存在 Git 忽略的本机文件中。
 - 2026-12-27T19:39:14+08:00，[付款交易](https://sepolia.basescan.org/tx/0x7a37b9d9d79413bd8b3113eb0d6ad3734cfdcf4827b9379cd3a65388fa389fc8) 成功，区块 77,248,429，102,840 Gas。客户端观察到 HTTP 402 → 200，授权签名 1 次。USDC 合约发出授权使用与转账事件，买方和服务商在结算区块分别变化 −10,000 和 +10,000 个最小单位。
@@ -27,12 +36,12 @@ Native proof and Base Sepolia eth_call passed. Buyer: 20 test USDC, 0.0005 test 
 
 ## Phase 15 — VERIFIED · 评价与实际付款绑定
 
-基线 `d0ef310`，功能提交 `451ab98`（2026-12-27T00:47:17+08:00）。[逐笔实测](benchmarks/results-phase15/paid_reviews.jsonl) · [评价合约](contracts/src/erc8004/ReputationRegistry.sol) · [技术报告](docs/TECHNICAL_REPORT.md#phase-15-payment-backed-reviews) · [中文指南](learning/phase-15-guide.md)
+基线 `d0ef310`，功能提交 `451ab98`（2026-12-27T00:47:17+08:00）。[逐笔实测](benchmarks/results-phase15/paid_reviews.jsonl) · [评价合约](contracts/src/erc8004/ReputationRegistry.sol) · [技术报告](docs/TECHNICAL_REPORT.md#payment-backed-reviews) · [中文指南](learning/phase-15-guide.md)
 
 - 本地 MockUSDC 在符合条件的 EIP-3009 转账成功后，按签名摘要记录买方、收款钱包、当时的 Agent ID 和金额。客户端核对签名、结算事件与评价回执。只有原始付款方可以用同一凭证给该 Agent 评价一次，服务商换绑钱包不会改变已有凭证的归属。
 - 合约测试覆盖未付款、余额不足、零金额、自转账、冒用评价、换绑收款人、所有权变更和重复评价。浏览器使用真实付款记录模拟提交，确认交易哈希、其他付款人和重复评价均被拒绝，链上汇总保持不变。
 - 2026-12-26T00:07:02+08:00 完成 80 对本地支付案例，160 条客户端判定与历史结果逐条一致。2026-12-27 复查本地演示，错误部署配置在付款前被拒绝。4 笔付款分别计 100、100、0、0 分，最终均分 50。首笔结算消耗 182,866 Gas，评价消耗 113,865 Gas。此前的历史 Gas 表未包含本阶段的凭证写入。
-- 范围限于本地授权转账。任意符合条件的正数金额都可能产生评价资格，不能证明服务交付、评分客观性或用户身份独立。托管不自动评价。新建的 Base Sepolia 验真部署不接受无凭证评分，已有公开部署未变更。旧本地环境需重新部署，详见 [README](README.md#payment-backed-reviews-phase-15)。
+- 范围限于本地授权转账。任意符合条件的正数金额都可能产生评价资格，不能证明服务交付、评分客观性或用户身份独立。托管不自动评价。新建的 Base Sepolia 验真部署不接受无凭证评分，已有公开部署未变更。旧本地环境需重新部署，详见 [开发指南](docs/DEVELOPER_GUIDE.md#payment-backed-reviews-phase-15)。
 
 审计自测 19、Vitest 169、pytest 38、Forge 55、Anvil HTTP 8、托管 4、Chromium 22、数据测试 6，共 **321 项通过**。另核对 96 条中英文判定，4 笔双语购买，7 个工作区类型检查，仪表盘构建和本地部署演练。Chromium 使用本机缓存的动态库和字体。未广播公开链交易，未重跑历史 CPU 扫描和并发实验。
 
@@ -52,11 +61,11 @@ Sepolia rehearsal: local valid proof, 636478 receipt Gas, 480270 verifier Gas, r
 
 2026-12-23T01:21:55+08:00，168 项 Vitest、21 项 Chromium 测试、6 项数据测试和 7 个工作区类型检查通过。原有 1,000 条边界样本及 80 条文本检查未发生变化。
 
-[技术报告](docs/TECHNICAL_REPORT.md#phase-145-bilingual-firewall) · [中文学习指南](learning/phase-14.5-guide.md)
+[技术报告](docs/TECHNICAL_REPORT.md#chinese-and-english-text-checks) · [中文学习指南](learning/phase-14.5-guide.md)
 
 ## Phase 14 · 并发购买与失败成本
 
-基线 `c824adc`，阶段提交 `d30f851`（2026-12-22T22:52:32+08:00）。按个人项目安排跳过 Phase 13。[实测数据与图表](benchmarks/results-phase14) · [技术报告](docs/TECHNICAL_REPORT.md#phase-14-experiments) · [中文学习指南](learning/phase-14-guide.md)
+基线 `c824adc`，阶段提交 `d30f851`（2026-12-22T22:52:32+08:00）。按个人项目安排跳过 Phase 13。[实测数据与图表](benchmarks/results-phase14) · [技术报告](docs/TECHNICAL_REPORT.md#text-screening-and-load) · [中文学习指南](learning/phase-14-guide.md)
 
 - 中英文子集共 48 条，原版规则命中 11/24 条异常消息，误报 5/24 条正常消息。精确率 68.8%，召回率 45.8%，F1 为 0.550。该子集来自人工构造的诊断样本。
 - 初次报价试跑复用同一小时预算，83 次额度拒绝被错误计为误报。改为逐笔使用空预算窗口后，480 次独立报价判定与预期一致。另有 16 个独立 Node 进程共享一个 SQLite 账本，64 次各申请一个最小单位，32 次成功、32 次被小时限额拒绝，持久化记录与成功 ID 一致。
@@ -72,7 +81,7 @@ Escrow E2E: 1 release, 3 refunds, zero remaining escrow balance
 
 ## Phase 12 — VERIFIED · 托管订单中断恢复与到期退款
 
-基线 `ed39458`，功能提交 `f997aa4`（2026-12-19T19:03:15+08:00）。[操作步骤](README.md#recover-a-locked-order) · [中文学习指南](learning/phase-12-guide.md) · [恢复实现](packages/client-agent/src/escrowRecovery.ts) · [端到端测试](dashboard/e2e/run.ts)
+基线 `ed39458`，功能提交 `f997aa4`（2026-12-19T19:03:15+08:00）。[操作步骤](docs/DEVELOPER_GUIDE.md#recover-a-locked-order) · [中文学习指南](learning/phase-12-guide.md) · [恢复实现](packages/client-agent/src/escrowRecovery.ts) · [端到端测试](dashboard/e2e/run.ts)
 
 - 买方在授权前保存 UUID 和输入摘要，在锁款前记录授权交易和期限。CLI 与仪表盘按同一条 Anvil 链、合约、买方和本地 SQLite 记录找回订单。重查会核对合约状态、事件与 MockUSDC 转账。只有显式请求到期退款才会发退款交易。临时演示退出后会销毁链和账本。
 - 仪表盘在已锁 10,000 个最小单位后中断证明服务，重启后区块高度、注册表和锁款凭证不变。旧订单未结时另一笔订单可独立退款。提前申请与重复退款均未新增区块。另两个用例分别在不同 CLI 进程间重查、在锁款后强制结束买方进程，均核对本金完整退回。
@@ -91,7 +100,7 @@ Honesty audit: PASS
 
 ## Phase 11 — VERIFIED · 防火墙结构边界优化、仪表盘托管集成与项目收口
 
-基线 `7309ff9`；阶段提交 `00b8cd3`（防火墙结构边界优化与 Phase 10 对照更新）、`165926a`（仪表盘 `RiskEscrow` 与 Phase 10 对比集成）。[阻塞与外部探测记录](BLOCKER.md) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [Phase 10 证据](benchmarks/results-phase10) · [学习指南](learning/phase-11-guide.md)
+基线 `7309ff9`；阶段提交 `00b8cd3`（防火墙结构边界优化与 Phase 10 对照更新）、`165926a`（仪表盘 `RiskEscrow` 与 Phase 10 对比集成）。[阻塞与外部探测记录](BLOCKER.md) · [英文报告](docs/TECHNICAL_REPORT.md#controlled-experiments) · [Phase 10 证据](benchmarks/results-phase10) · [学习指南](learning/phase-11-guide.md)
 
 - **防火墙结构边界降误报**：将 `PromptFirewall` 的开括号角色头（`[system]`、`[developer]`、`[assistant]`、`[user]`、`[tool]`）收窄至结构边界（行首含引导引号、`[ROLE]:` 头部或句末标点后紧跟正文载荷），闭合标签与 `[INST]`/`[/INST]` 保持全局拦截。在冻结的 1,000 条离线边界对照上，文本误报由 **25/250（10%）降至 0/250（0%）**，异常召回保持 **250/250（100%）**；80 对真实链路安全语料与已发布结果 **160/160 逐案一致**（60/60 拦截、0/20 误报）。Vitest 扩充至 **145 项通过、0 跳过**。
 - **仪表盘实时托管闭环与 Phase 10 展示**：本地部署器（`dashboard` / `dashboard-test` 模式）部署 `RiskEscrow`，React 检视台通过 `POST /api/escrow` 使用独立买方 `accounts[8]` 实时演练 `Valid proof`、`Mutated proof`、`Other inputs` 与 `Expired order`（超时偏移设为 `3n` 秒，确保同链后续 x402 EIP-3009 授权签名不失效），并内嵌 Phase 10 预付 vs 托管对比表、JSON 下载与 3 张高分辨率图表。Chromium E2E 扩充至 **16 项通过、0 跳过**（1440px 桌面端与 390px 移动端均无横向溢出）。
@@ -109,7 +118,7 @@ Base Sepolia 84532: block 71279248, agent 1, valid=true
 
 ## Phase 10 — CPU、消融与经济实验已验收；GPU 受阻
 
-基线 `a1c0a3c07f54`，验收提交 `76ae02ad29af`。[原始数据与图表](benchmarks/results-phase10) · [英文报告](docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments) · [学习指南](learning/phase-10-guide.md)
+基线 `a1c0a3c07f54`，验收提交 `76ae02ad29af`。[原始数据与图表](benchmarks/results-phase10) · [英文报告](docs/TECHNICAL_REPORT.md#controlled-experiments) · [学习指南](learning/phase-10-guide.md)
 
 - 2026-12-14T05:21:37+08:00 按要求复查 GPU 一次。可识别 RTX 4060 Laptop；ICICLE 许可申请仍超时，未运行 GPU 证明或计算加速比。[阻塞记录](BLOCKER.md)
 - 05:22:20 至 05:24:08，10 组不同输入 × 4 个场景，每组回滚到相同 Anvil 状态后比较两条结算路径。30 对未交付或错误交付订单，预付净支出 300,000 最小单位，托管全部退回本金。10 对有效订单总 Gas 中位数分别为 820,815 和 967,490。统计涵盖不同操作，不能把 17.9% 差异解释为单一操作的开销。未使用公开测试钱包。
@@ -148,7 +157,7 @@ Honesty audit: PASS
 
 ## Phase 8 — VERIFIED · SQLite 预算、幂等重试与付款对账
 
-验收提交 `eec3ff431677`，基线 `9a5ba9985be9`。客户端在签名前持久化预占、nonce 与起始区块。共用同一目录的进程按网络、资产、付款方共享限额，收款方变化不会重置预算。时间索引和十进制 BigInt 前缀和保留精确的小时及每日边界。[操作步骤](README.md#payment-recovery) · [中文学习指南](learning/phase-8-guide.md)
+验收提交 `eec3ff431677`，基线 `9a5ba9985be9`。客户端在签名前持久化预占、nonce 与起始区块。共用同一目录的进程按网络、资产、付款方共享限额，收款方变化不会重置预算。时间索引和十进制 BigInt 前缀和保留精确的小时及每日边界。[操作步骤](docs/DEVELOPER_GUIDE.md#payment-recovery) · [中文学习指南](learning/phase-8-guide.md)
 
 - 两个独立 Node 进程同时申请最后一份预算，只有一个成功。320 步窗口对照覆盖同毫秒、拒绝、部分过期与跨日空闲。
 - 在一次性 Anvil 上重建客户端后，复用请求 ID 和超出剩余预算的请求均未签名。浏览器重复相同场景与 ID 返回原记录，换用不同场景返回 409。
@@ -626,7 +635,7 @@ Honesty audit: PASS
 
 - 2026-12-12T12:12:16+08:00 完成同机两轮严格比对。每轮 18 条证明试验、80 对客户端案例（160 次观测）和 3 张图表均完成核对，固定字段和成对判定一致。
 - 与原 Intel Core i5-1340P 记录比较，留出集准确率、AUC 和成对客户端判定一致。三个模型的 ONNX 摘要均不同（18/18 行），六组配置中的三组（resources）验证密钥和验证器源码摘要不同（各 9/18 行）。设置和 SRS 摘要一致。完整审计在严格比对处失败。
-- 切换至原 Python 3.11.15 或限制 CPU 指令集仍未消除差异。根因尚未确认。保留了仓库原始结果和合约。可先运行 `pnpm run bench:zkml --check-models` 核对导出文件，再按 [README](README.md) 将重跑结果写入独立目录。
+- 切换至原 Python 3.11.15 或限制 CPU 指令集仍未消除差异。根因尚未确认。保留了仓库原始结果和合约。可先运行 `pnpm run bench:zkml --check-models` 核对导出文件，再按 [开发指南](docs/DEVELOPER_GUIDE.md#reproduce-the-phase-5-cpu-benchmarks) 将重跑结果写入独立目录。
 
 ## Phase 6.5 — 付款修复与 GPU 实验整合
 

@@ -35,7 +35,7 @@ PY
 
 **实验 B：把交付失败率从 0% 调到 100%。** 启动 `pnpm run dashboard:local`，打开网页中的 **CPU benchmarks**，找到 **Assumed delivery failure rate**。先按 Home，再按 End。观察两种结算方式的每千笔本金损失、单笔 Gas 和顶部区块号。
 
-预期预付损失从 0 增加到 10 MockUSDC，托管损失始终为 0。曲线假设所有应退款订单都完成了退款。滑块只查询本地统计数据，不会新增区块。对照 [订单记录](../benchmarks/results-phase14/economics.json) 查看未交付情形的退款交易。
+预期预付损失从 0 增加到 10 MockUSDC，托管损失始终为 0。曲线假设所有应退款订单都完成了退款。滑块只查询本地统计数据，不会新增区块。可对照[当前滑块使用的配对记录](../benchmarks/results-settlement/economics.json)查看超时退款交易。[本阶段的原始记录](../benchmarks/results-phase14/economics.json)使用早期预付合约，Gas 数据与当前面板不同。
 
 ## 4. 港大 AIDT 面试模拟 3 问 + 扩展资料
 

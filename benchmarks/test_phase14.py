@@ -1,10 +1,31 @@
 """Regression tests using the recorded observations, including deliberately damaged copies."""
+from hashlib import sha256
 import unittest
+
+from check_results import HASH, check_figures, reconcile
+from phase10 import economics
 
 from phase14 import PUBLISHED, controls, failure_cost, load, metrics, performance, wilson
 
 
 class Phase14Tests(unittest.TestCase):
+    def test_settlement_with_payment_references(self):
+        directory = PUBLISHED.parent / "results-settlement"
+        raw = directory / "economics.json"
+        data = load(raw)
+        summary = load(directory / "summary.json")
+        self.assertEqual(summary["sha256"], sha256(raw.read_bytes()).hexdigest())
+        for key in ("chainId", "amount", "generatedAt"):
+            self.assertEqual(summary[key], data[key])
+        reconcile(summary["economics"], economics(data), "settlement outcomes")
+        reconcile(summary["costs"], failure_cost(data), "failure estimates")
+        reviewed = [r["result"] for r in data["rows"] if r["arm"] == "upfront" and r["scenario"] != "timeout"]
+        self.assertEqual(len({r["paymentRef"] for r in reviewed}), 30)
+        for row in reviewed:
+            self.assertRegex(row["paymentRef"], HASH)
+            self.assertNotEqual(row["paymentRef"], row["settlementTx"])
+        check_figures(directory, ("settlement", "failure_cost"))
+
     def test_intervals_and_zero_predicted_positives(self):
         self.assertAlmostEqual(wilson(0, 10)[1], 0.27754, places=4)
         self.assertAlmostEqual(wilson(10, 10)[0], 0.72246, places=4)

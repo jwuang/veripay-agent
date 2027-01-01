@@ -7,7 +7,12 @@ import securityUrl from "../../benchmarks/results/security_bench.json?url";
 import tradeoff from "../../benchmarks/results/fig1_zkml_tradeoff.png";
 import security from "../../benchmarks/results/fig2_security_comparison.png";
 import latency from "../../benchmarks/results/fig3_latency_breakdown.png";
-import phase10Raw from "../../benchmarks/results-phase10/summary.json?raw";
+import snapshot from "../../benchmarks/results-settlement/summary.json";
+import snapshotUrl from "../../benchmarks/results-settlement/summary.json?url";
+import pairsUrl from "../../benchmarks/results-settlement/economics.json?url";
+import settlementFig from "../../benchmarks/results-settlement/settlement.png";
+import costFig from "../../benchmarks/results-settlement/failure_cost.png";
+import { controls, economics as original } from "../../benchmarks/results-phase10/summary.json";
 import phase10SummaryUrl from "../../benchmarks/results-phase10/summary.json?url";
 import economicsUrl from "../../benchmarks/results-phase10/economics.json?url";
 import ablationFig from "../../benchmarks/results-phase10/fig_ablation.png";
@@ -16,19 +21,8 @@ import cpuRepeatsFig from "../../benchmarks/results-phase10/fig_cpu_repeats.png"
 
 const FirewallReview = lazy(() => import("./FirewallReview"));
 
-interface Phase10ArmSummary {
-  pairs: number;
-  failedDeliveries: number;
-  chargedFailures: number;
-  failureDebitMicro: number;
-  failureChargeRate: number;
-  medianGas: { valid: number; mutated: number; unrelated: number; timeout: number };
-}
-interface Phase10Summary {
-  controls: { quote: { fp: number; tn: number; tp: number; fn: number }; text: { fp: number; tn: number; tp: number; fn: number } };
-  economics: { upfront: Phase10ArmSummary; escrow: Phase10ArmSummary };
-}
-const phase10: Phase10Summary = JSON.parse(phase10Raw);
+const premium = (arms: typeof snapshot.economics) =>
+  ((arms.escrow.medianGas.valid / arms.upfront.medianGas.valid - 1) * 100).toFixed(1);
 const formatInt = new Intl.NumberFormat("en-US");
 const formatUsd = (micro: number) => (micro / 1e6).toFixed(2) + " MockUSDC";
 
@@ -51,17 +45,20 @@ const figures = [
   { title: "Guardrail recall", src: security, alt: "Baseline and guarded rejection rates across four categories of labeled cases" },
   { title: "Request latency", src: latency, alt: "Mean stage durations for baseline and guarded clients across 20 pairs of benign requests" },
 ];
-const phase10Figures = [
+const comparisonFigures = [
+  { title: "Settlement outcomes", src: settlementFig, alt: "Buyer loss after refunds and median total gas per scenario" },
+  { title: "Failure estimates", src: costFig, alt: "Estimated principal loss and mean gas by assumed delivery failure rate" },
   { title: "Decision ablation", src: ablationFig, alt: "Adverse detection across policy, text, EVM and bound verification checks alongside offline control false alarms" },
-  { title: "Upfront vs. escrow", src: principalGasFig, alt: "Paired failed-delivery buyer debits and median total Gas for upfront x402 versus proof-conditioned escrow" },
+  { title: "Earlier settlement", src: principalGasFig, alt: "Paired failed-delivery buyer debits and median total Gas for upfront x402 versus proof-conditioned escrow" },
   { title: "CPU repeats", src: cpuRepeatsFig, alt: "Cold, warm p50 and warm p95 CPU proving latencies across six model and calibration configurations" },
 ];
 export default function Benchmarks() {
   const [metric, setMetric] = useState("prove_ms");
   const [figure, setFigure] = useState(0);
-  const [phase10Figure, setPhase10Figure] = useState(0);
+  const [comparisonFigure, setComparisonFigure] = useState(0);
   const unit = metric === "prove_ms" ? "ms" : "Gas";
-  const { upfront, escrow } = phase10.economics;
+  const [percent, setPercent] = useState(10);
+  const { upfront, escrow } = snapshot.economics;
   return <div className="bench">
     <div className="chart-title"><h3>Median cost by model</h3><label>Measure <select value={metric} onChange={e => setMetric(e.target.value)}>
       <option value="prove_ms">Proving time (ms)</option><option value="receipt_gas">Verification Gas</option></select></label></div>
@@ -77,20 +74,49 @@ export default function Benchmarks() {
       {figures.map((f,i) => <button key={f.title} aria-pressed={i === figure} onClick={() => setFigure(i)}>{f.title}</button>)}</div>
       <img src={figures[figure].src} alt={figures[figure].alt}/></details>
     <div className="phase10-bench">
-      <h3>Upfront vs. proof-conditioned escrow (Phase 10)</h3>
+      <h3>What does escrow cost?</h3>
       <p className="source">
-        {upfront.pairs} paired Anvil orders across four scenarios ({upfront.failedDeliveries} failed deliveries per arm). Offline controls: {phase10.controls.quote.fp}/{phase10.controls.quote.fp + phase10.controls.quote.tn} quote and {phase10.controls.text.fp}/{phase10.controls.text.fp + phase10.controls.text.tn} text false alarms.{" "}
-        <a href={phase10SummaryUrl} download="summary.json">Phase 10 summary JSON</a> · <a href={economicsUrl} download="economics.json">Paired settlement JSON</a>
+        {upfront.pairs} matched pairs on Anvil · {snapshot.generatedAt.slice(0, 10)} · {snapshot.revision.slice(0, 7)}.
+        Escrow returned the principal on all {escrow.failedDeliveries} failed deliveries, including explicit refunds after expiry.
+        Across {upfront.pairs - upfront.failedDeliveries} successful pairs, median total gas was {premium(snapshot.economics)}% higher with escrow.
       </p>
-      <div className="table-wrap phase10-table"><table><thead><tr><th>Metric</th><th>Upfront x402</th><th>Proof-conditioned escrow</th></tr></thead><tbody>
+      <p className="source">
+        <a href={snapshotUrl} download="settlement-summary.json">Settlement summary</a> · <a href={pairsUrl} download="settlement-pairs.json">Matched orders</a>
+      </p>
+      <div className="table-wrap phase10-table"><table aria-label="Settlement outcomes"><thead><tr><th>Metric</th><th>Upfront x402</th><th>Proof-conditioned escrow</th></tr></thead><tbody>
         <tr><td>Failed-delivery buyer debits</td><td>{formatUsd(upfront.failureDebitMicro)}</td><td>{formatUsd(escrow.failureDebitMicro)}</td></tr>
         <tr><td>Failure charge rate</td><td>{(upfront.failureChargeRate * 100).toFixed(0)}% ({upfront.chargedFailures}/{upfront.failedDeliveries})</td><td>{(escrow.failureChargeRate * 100).toFixed(0)}% ({escrow.chargedFailures}/{escrow.failedDeliveries})</td></tr>
-        <tr><td>Valid median total Gas</td><td>{formatInt.format(upfront.medianGas.valid)}</td><td>{formatInt.format(escrow.medianGas.valid)}</td></tr>
-        <tr><td>Mutated-proof median Gas</td><td>{formatInt.format(upfront.medianGas.mutated)}</td><td>{formatInt.format(escrow.medianGas.mutated)}</td></tr>
+        <tr><td>Successful order · median gas</td><td>{formatInt.format(upfront.medianGas.valid)}</td><td>{formatInt.format(escrow.medianGas.valid)}</td></tr>
+        <tr><td>Altered proof · median gas</td><td>{formatInt.format(upfront.medianGas.mutated)}</td><td>{formatInt.format(escrow.medianGas.mutated)}</td></tr>
+        <tr><td>Different inputs · median gas</td><td>{formatInt.format(upfront.medianGas.unrelated)}</td><td>{formatInt.format(escrow.medianGas.unrelated)}</td></tr>
+        <tr><td>No delivery · median gas</td><td>{formatInt.format(upfront.medianGas.timeout)}</td><td>{formatInt.format(escrow.medianGas.timeout)}</td></tr>
       </tbody></table></div>
-      <details className="figures"><summary>Phase 10 figures</summary><div role="group" aria-label="Choose a Phase 10 figure">
-        {phase10Figures.map((f, i) => <button key={f.title} aria-pressed={i === phase10Figure} onClick={() => setPhase10Figure(i)}>{f.title}</button>)}</div>
-        <img src={phase10Figures[phase10Figure].src} alt={phase10Figures[phase10Figure].alt}/></details>
+      <div className="failure-model">
+        <label htmlFor="failure-rate">Assumed delivery failure rate</label>
+        <strong>{percent}%</strong>
+        <input id="failure-rate" type="range" min="0" max="100" value={percent}
+          aria-valuetext={percent + "%"} onChange={event => setPercent(event.target.valueAsNumber)}/>
+        <div className="failure-outcomes" aria-live="polite">
+          {(["upfront", "escrow"] as const).map(arm => {
+            const point = snapshot.costs[arm].curve[percent];
+            return <div key={arm}><b>{arm === "upfront" ? "Upfront" : "Escrow"}</b>
+              <strong>{(point.lossMicro / 1000).toFixed(2)} MockUSDC</strong>
+              <span>lost per 1,000 orders</span>
+              <span>{formatInt.format(Math.round(point.gas))} Gas / order</span>
+            </div>;
+          })}
+        </div>
+        <p>Estimates use the {upfront.pairs} pairs above and an equal mix of invalid proofs, other inputs and non-delivery.
+          The model assumes every refund completes. Loss excludes successful purchases and gas. Moving the slider sends no transactions.</p>
+      </div>
+      <p className="source">
+        In the earlier run the gap was {premium(original)}%. The upfront path now records payment references for reviews.
+        The original study recorded {controls.quote.fp}/{controls.quote.fp + controls.quote.tn} quote and {controls.text.fp}/{controls.text.fp + controls.text.tn} text false alarms.{" "}
+        <a href={phase10SummaryUrl} download="summary.json">Original study summary</a> · <a href={economicsUrl} download="economics.json">Original matched orders</a>
+      </p>
+      <details className="figures"><summary>Settlement and control charts</summary><div role="group" aria-label="Choose a comparison figure">
+        {comparisonFigures.map((f, i) => <button key={f.title} aria-pressed={i === comparisonFigure} onClick={() => setComparisonFigure(i)}>{f.title}</button>)}</div>
+        <img src={comparisonFigures[comparisonFigure].src} alt={comparisonFigures[comparisonFigure].alt}/></details>
     </div>
     <Phase14/>
     <Suspense fallback={<p>Loading the text firewall…</p>}><FirewallReview/></Suspense>

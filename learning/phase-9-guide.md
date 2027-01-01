@@ -16,7 +16,7 @@
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 
-先按 README 安装本地依赖。若模型制品尚未生成，先运行一次 `pnpm run demo:local`。无需测试网私钥或测试币。
+先按[开发指南](../docs/DEVELOPER_GUIDE.md#run-the-payment-inspector)安装本地依赖。若模型制品尚未生成，先运行一次 `pnpm run demo:local`。无需测试网私钥或测试币。
 
 **实验 A：让证明答非所问。**
 

@@ -35,7 +35,7 @@ pnpm run dashboard:e2e
 
 观察 `a body hash alone leaves settlement unconfirmed` 与 `lost receipts reconcile by nonce`。前一项断言不相信正文里的哈希；后一项尝试另一笔同金额的交易，必须被拒绝。浏览器点 `Check payment` 后，原交易变为 `Paid · incomplete`；新 CLI 进程重查和重试均不改变余额、区块高度或评分。
 
-手动操作可参考 [CLI 对账步骤](../README.md#payment-recovery)。长期运行时请备份 `.veripay/ledger`，不要删除它来处理失败请求。演示启动器为每条一次性链创建独立临时目录，退出后不保留。
+手动操作可参考 [CLI 对账步骤](../docs/DEVELOPER_GUIDE.md#payment-recovery)。长期运行时请备份 `.veripay/ledger`，不要删除它来处理失败请求。演示启动器为每条一次性链创建独立临时目录，退出后不保留。
 
 ## 4. 港大 AIDT 面试模拟 3 问 + 扩展资料
 

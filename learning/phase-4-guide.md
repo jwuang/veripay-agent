@@ -23,7 +23,7 @@
 
 ## 10 分钟动手实验（Break-It Labs）
 
-使用 README 的持久本地栈、已生成的 Phase 2 产物和一条新部署的 Anvil 链。按 README 给默认买方铸造 100,000 个最小单位。启动网关的终端使用 `LOCAL_FAULTS=1 pnpm --filter @veripay/server-gateway start`。下面两项实验在仓库根目录的同一个终端依次操作。也可以运行 `pnpm run demo:local` 查看自动化对照的逐案 JSON。[本地启动与铸币命令](../README.md#verify-phase-4)
+使用开发指南的持久本地栈、已生成的 Phase 2 产物和一条新部署的 Anvil 链。按开发指南给默认买方铸造 100,000 个最小单位。启动网关的终端使用 `LOCAL_FAULTS=1 pnpm --filter @veripay/server-gateway start`。下面两项实验在仓库根目录的同一个终端依次操作。也可以运行 `pnpm run demo:local` 查看自动化对照的逐案 JSON。[本地启动与铸币命令](../docs/DEVELOPER_GUIDE.md#verify-phase-4)
 
 **实验一 · 把报价从 0.10 调回 0.01。** 先建独立的实验目录，避免沿用旧链里该钱包留下的拒绝记录。两个辅助函数只负责启动客户端并缩短终端输出。
 
@@ -50,7 +50,7 @@ pay > "$lab_dir/happy.json"
 show_result "$lab_dir/happy.json"
 ```
 
-第一条 CLI 退出 2，打印 `blocked SINGLE_REQUEST_BUDGET_EXCEEDED [402] signatures 0`。第二条退出 0，显示 `accepted`、`[402, 200]`、`signatures 1` 和 `native/on-chain True True`。用 README 中的 `rpc`、`token`、`buyer` 运行 `cast call --rpc-url "$rpc" "$token" 'balanceOf(address)(uint256)' "$buyer"`。实跑时，超额报价前后都是 100,000，正常请求后为 90,000。单笔上限是 50,000。第一次请求在钱包签名前就返回了。
+第一条 CLI 退出 2，打印 `blocked SINGLE_REQUEST_BUDGET_EXCEEDED [402] signatures 0`。第二条退出 0，显示 `accepted`、`[402, 200]`、`signatures 1` 和 `native/on-chain True True`。用开发指南中的 `rpc`、`token`、`buyer` 运行 `cast call --rpc-url "$rpc" "$token" 'balanceOf(address)(uint256)' "$buyer"`。实跑时，超额报价前后都是 100,000，正常请求后为 90,000。单笔上限是 50,000。第一次请求在钱包签名前就返回了。
 
 **实验二 · 改一个证明字节，再重开客户端。** 保留上一步的链、钱包与 `DENYLIST_DIR`。网关的 `fake_proof` 开关让证明服务先生成真实证明，再翻转末字节并重新编码 calldata。
 

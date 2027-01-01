@@ -17,7 +17,7 @@
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 
-准备一个独立的本地 Anvil。按 [README](../README.md#recover-a-locked-order) 设置 `VERIPAY_ESCROW=true` 后部署、给买方铸造测试币并启动证明服务。以下两个实验共用这条链和同一个终端。若已启动一次性演示，请另开独立环境。
+准备一个独立的本地 Anvil。按 [开发指南](../docs/DEVELOPER_GUIDE.md#recover-a-locked-order) 设置 `VERIPAY_ESCROW=true` 后部署、给买方铸造测试币并启动证明服务。以下两个实验共用这条链和同一个终端。若已启动一次性演示，请另开独立环境。
 
 **实验 A：锁款后断开推理服务。** 临时将这一次购买的推理地址设为本地 Anvil RPC。该端口不会返回推理结果。命令退出 1 符合预期。
 

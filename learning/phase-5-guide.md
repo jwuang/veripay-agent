@@ -20,7 +20,7 @@
 
 **本机复测前先检查模型。** 在仓库根目录执行 `pnpm run bench:zkml --check-models`。它用临时目录重训三个模型，逐一比较导出的 ONNX 与本机基准 CSV 中的 SHA-256。模型一致后还需核对设置、验证密钥、SRS 和 Solidity 源码，才能确认电路产物一致。
 
-本项目以本机 AMD Ryzen 9 7945HX 的测量为唯一验收基准。如果输出 `ONNX exports differ`，先记录 Python、PyTorch、CPU 和两份摘要。分类准确率相同也可能对应不同的模型字节。按 [独立目录复测步骤](../README.md#reproduce-the-phase-5-cpu-benchmarks) 保存新结果，排查差异，不要用新文件覆盖参考值。
+本项目以本机 AMD Ryzen 9 7945HX 的测量为唯一验收基准。如果输出 `ONNX exports differ`，先记录 Python、PyTorch、CPU 和两份摘要。分类准确率相同也可能对应不同的模型字节。按 [独立目录复测步骤](../docs/DEVELOPER_GUIDE.md#reproduce-the-phase-5-cpu-benchmarks) 保存新结果，排查差异，不要用新文件覆盖参考值。
 
 **实验一。保持 proof 不变，只改公开输入。** 在仓库根目录运行。已有 Phase 2 产物和本机工具即可复现。
 

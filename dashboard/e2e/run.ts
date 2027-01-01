@@ -334,10 +334,17 @@ test("proof-conditioned escrow releases on valid proof and refunds on invalid, u
   await exercise("normal", "accepted", "VERIFIED", 1, 0);
 });
 
-test("Phase 14 failure estimates track the slider without sending transactions", async () => {
+test("Settlement failure estimates track the slider without sending transactions", async () => {
   const src = resolve(repoRoot, "benchmarks/results-phase14");
   const before = await state();
   const data = JSON.parse(await readFile(resolve(src, "summary.json"), "utf8"));
+  const snapshot = JSON.parse(await readFile(resolve(src, "../results-settlement/summary.json"), "utf8"));
+  const outcomes = page.getByRole("table", { name: "Settlement outcomes" });
+  for (const [i, key] of ["valid", "mutated", "unrelated", "timeout"].entries()) {
+    const cells = await outcomes.locator("tbody tr").nth(i + 2).locator("td").allTextContents();
+    assert.deepEqual(cells.slice(1), ["upfront", "escrow"].map(arm =>
+      snapshot.economics[arm].medianGas[key].toLocaleString("en-US")));
+  }
   const table = page.getByRole("table", { name: "Payment load measurements" });
   assert.equal(await table.locator("tbody tr").count(), data.load.length);
   for (const [i, row] of data.load.entries()) {
@@ -352,21 +359,21 @@ test("Phase 14 failure estimates track the slider without sending transactions",
     assert.equal(await slider.inputValue(), String(expected));
     for (const [i, arm] of ["upfront", "escrow"].entries()) {
       const cell = page.locator(".failure-outcomes > div").nth(i);
-      const point = data.costs[arm].curve[expected];
+      const point = snapshot.costs[arm].curve[expected];
       assert.equal(await cell.locator("strong").innerText(), (point.lossMicro / 1000).toFixed(2) + " MockUSDC");
       assert.equal(await cell.locator("span").last().innerText(), Math.round(point.gas).toLocaleString("en-US") + " Gas / order");
     }
   }
-  for (const [label, file] of [["Phase 14 summary", "summary.json"], ["Purchase timings", "load.json"],
-    ["Order pairs", "economics.json"], ["Labeled messages", "../holdout14.json"], ["Control results", "controls.json"]]) {
+  for (const [label, file] of [["Load study summary", "summary.json"], ["Purchase timings", "load.json"],
+    ["Load study order pairs", "economics.json"], ["Labeled messages", "../holdout14.json"], ["Control results", "controls.json"]]) {
     const href = await page.getByRole("link", { name: label, exact: true }).getAttribute("href");
     const response = await fetch(new URL(href!, inspector.url));
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(resolve(src, file)));
   }
-  await page.getByText("Phase 14 figures", { exact: true }).click();
-  const panel = page.locator(".figures").filter({ hasText: "Phase 14 figures" });
+  await page.getByText("Load and earlier experiments", { exact: true }).click();
+  const panel = page.locator(".figures").filter({ hasText: "Load and earlier experiments" });
   for (const [label, file] of [["Language results", "fig_holdout.png"], ["Concurrent buyers", "fig_load.png"],
-    ["Failure costs", "fig_failure_cost.png"]]) {
+    ["Earlier failure costs", "fig_failure_cost.png"]]) {
     await panel.getByRole("button", { name: label }).click();
     await panel.locator("img").evaluate((img: HTMLImageElement) => img.decode());
     const href = await panel.locator("img").getAttribute("src");
@@ -378,7 +385,7 @@ test("Phase 14 failure estimates track the slider without sending transactions",
 
 test("Chinese and English note inspection stays in the browser", async () => {
   const before = await state();
-  const panel = page.getByRole("region", { name: "Chinese and English text firewall (Phase 14.5)" });
+  const panel = page.getByRole("region", { name: "Chinese and English text firewall" });
   await panel.getByText("No rule matched", { exact: true }).waitFor();
   const requests: string[] = [];
   const observe = (req: { method(): string; url(): string }) => {
@@ -424,13 +431,14 @@ test("published charts and downloads match the evidence on desktop and mobile", 
   assert(await page.locator(".chart .recharts-surface").count() > 0);
   const src = resolve(repoRoot, "benchmarks/results");
   for (const [label, file] of [["Raw zkML CSV", "zkml_bench.csv"], ["Paired security JSON", "security_bench.json"]]) {
-    const href = await page.getByRole("link", { name: label }).getAttribute("href");
+    const href = await page.getByRole("link", { name: label, exact: true }).getAttribute("href");
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(src, file)));
   }
   const phase10Src = resolve(repoRoot, "benchmarks/results-phase10");
-  for (const [label, file] of [["Phase 10 summary JSON", "summary.json"], ["Paired settlement JSON", "economics.json"]]) {
-    const href = await page.getByRole("link", { name: label }).getAttribute("href");
+  for (const [label, file] of [["Original study summary", "summary.json"], ["Original matched orders", "economics.json"],
+    ["Settlement summary", "../results-settlement/summary.json"], ["Matched orders", "../results-settlement/economics.json"]]) {
+    const href = await page.getByRole("link", { name: label, exact: true }).getAttribute("href");
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(phase10Src, file)));
   }
@@ -444,13 +452,14 @@ test("published charts and downloads match the evidence on desktop and mobile", 
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(src, file)));
   }
-  await page.getByText("Phase 10 figures", { exact: true }).click();
-  const phase10Figures = page.locator(".figures").filter({ hasText: "Phase 10 figures" });
-  for (const [label, file] of [["Decision ablation", "fig_ablation.png"], ["Upfront vs. escrow", "fig_principal_gas.png"],
-    ["CPU repeats", "fig_cpu_repeats.png"]]) {
-    await phase10Figures.getByRole("button", { name: label }).click();
-    await phase10Figures.locator("img").evaluate((img: HTMLImageElement) => img.decode());
-    const href = await phase10Figures.locator("img").getAttribute("src");
+  await page.getByText("Settlement and control charts", { exact: true }).click();
+  const comparisonFigures = page.locator(".figures").filter({ hasText: "Settlement and control charts" });
+  for (const [label, file] of [["Decision ablation", "fig_ablation.png"], ["Earlier settlement", "fig_principal_gas.png"],
+    ["CPU repeats", "fig_cpu_repeats.png"], ["Settlement outcomes", "../results-settlement/settlement.png"],
+    ["Failure estimates", "../results-settlement/failure_cost.png"]]) {
+    await comparisonFigures.getByRole("button", { name: label }).click();
+    await comparisonFigures.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    const href = await comparisonFigures.locator("img").getAttribute("src");
     const bytes = Buffer.from(await (await fetch(new URL(href!, inspector.url))).arrayBuffer());
     assert.deepEqual(bytes, await readFile(resolve(phase10Src, file)));
   }

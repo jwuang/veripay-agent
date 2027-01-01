@@ -44,4 +44,4 @@ pnpm run bench:check10
 2. **为什么把 `RiskEscrow` 集成进共享 Anvil 的 Dashboard 时不能直接复用 `deadline + 300s`？** 因为 `anvil_setNextBlockTimestamp` 会永久前移共享链的区块时间，超过 x402 `maxTimeoutSeconds: 120` 后会导致同链后续 EIP-3009 授权签名过期失败；在测试/演示中将超时窗口缩至 3 秒可在不重置链状态的前提下完成跨流程共存验证。
 3. **面对第三方闭源 GPU 许可服务器不可达，工程上应如何取舍与论证？** 首先用独立外部节点+阳性对照实验证伪“本地代理/网络问题”，排除可恢复的本机配置故障；其次评估收益边界（本项目小电路 CPU 热测 p50 仅 0.40–1.82 s，核心安全与链上 Gas 不受硬件后端影响）；最后诚实记录阻塞证据与边界，不修改或伪造基准数据，保持实验可复现性。
 
-延伸阅读：[阻塞与外部探测记录](../BLOCKER.md) · [英文技术报告](../docs/TECHNICAL_REPORT.md#phase-10-controlled-experiments)
+延伸阅读：[阻塞与外部探测记录](../BLOCKER.md) · [英文技术报告](../docs/TECHNICAL_REPORT.md#controlled-experiments)

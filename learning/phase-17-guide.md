@@ -46,20 +46,21 @@ mutated refunded 0
 
 第三次与第四次请求都使用坏证明场景。第三次已付款，随后客户端把服务商列入本地拒绝名单。第四次在签名前停止。最后一行的零代表本金退回。
 
-**实验 B · 检验结论是否超出了样本范围。** 打开[英文技术报告](../docs/TECHNICAL_REPORT.pdf)第 7 页，用表内成功订单的 Gas 中位数核对视频中“约 18%”的说法。以下命令读取配对实验的汇总。
+**实验 B · 检验结论是否超出了样本范围。** 打开[英文技术报告](../docs/TECHNICAL_REPORT.pdf)第 7 页，用表内成功订单的 Gas 中位数核对视频中的两次实验。旁白中的“约 18%”指早期版本。
 
 ```sh
 python3 - <<'PY'
 import json
 from pathlib import Path
-d = json.loads(Path('benchmarks/results-phase10/summary.json').read_text())['economics']
-a, b = (d[k] for k in ('upfront', 'escrow'))
-print(a['failedDeliveries'], a['failureDebitMicro'], b['failureDebitMicro'])
-print(f"{b['medianGas']['valid'] / a['medianGas']['valid'] - 1:.1%}")
+for folder in ('results-phase10', 'results-settlement'):
+    d = json.loads((Path('benchmarks') / folder / 'summary.json').read_text())['economics']
+    a, b = (d[k] for k in ('upfront', 'escrow'))
+    print(a['failedDeliveries'], a['failureDebitMicro'], b['failureDebitMicro'])
+    print(f"{b['medianGas']['valid'] / a['medianGas']['valid'] - 1:.1%}")
 PY
 ```
 
-预期得到 `30 300000 0` 和 `17.9%`。前者来自 30 对失败订单，后者来自另外 10 对成功订单。两种路径包含不同的合约操作，不能把差值全部归因于某一次调用。
+两次都应得到 `30 300000 0`，对应 30 对失败订单的本金。另 10 对成功订单的 Gas 差距分别为 `17.9%` 和 `3.7%`。现版预付路径增加了付款凭证写入，预付成本升高，托管开销基本没变。两种路径包含不同的合约操作，不能把差值全部归因于某一次调用。
 
 ## 4. 港大 AIDT 面试模拟 3 问 + 扩展资料
 

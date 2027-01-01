@@ -25,7 +25,7 @@
 
 ## 3. 10 分钟动手实验（Break-It Labs）
 
-先按 README 生成 Phase 2 产物并安装 Foundry 依赖。从仓库根目录执行以下命令，两个实验都使用临时副本，只复制本次需要的 calldata。
+先按[开发指南](../docs/DEVELOPER_GUIDE.md#verify-phase-2)生成 Phase 2 产物并安装 Foundry 依赖。从仓库根目录执行以下命令，两个实验都使用临时副本，只复制本次需要的 calldata。
 
 ```sh
 export PATH="$PWD/.tools/foundry:$PATH"
